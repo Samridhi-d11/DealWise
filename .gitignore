@@ -18,3 +18,6 @@
 *.log
 .local/
 *.sql.gz
+*.dump
+*.sql.bak
+*.tsbuildinfo

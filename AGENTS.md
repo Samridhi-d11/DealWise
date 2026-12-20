@@ -22,6 +22,13 @@ Read README.md, docs/ROADMAP.md, docs/development/standards.md, docs/development
 - React with strict TypeScript, ASP.NET Core 10 modular monolith and MySQL 8.0. Observe frontend/AGENTS.md and backend/AGENTS.md. Use database/AGENTS.md for all SQL, EF mappings and migrations, regardless of path. Detailed architecture and schema require separate approval.
 - Keep credentials, OTPs, tokens, full addresses and sensitive payloads out of Git, logs, fixtures and provider calls. Use synthetic or sanitized fixtures. No paid calls or sharing personal data with providers without specific authorization.
 
+## Database change workflow
+
+- Design the complete conceptual ER diagram in Mermaid under database/diagrams/ before implementing entities. Obtain approval for the diagram and each module's schema. Keep the diagram current with each change.
+- Use EF Core Code First with C# entities and Fluent API mappings. Versioned migrations are the sole schema history. Never create or alter application tables manually, use EnsureCreated() or run migrations automatically at startup.
+- Follow database/AGENTS.md for SQL review, disposable migration and rollback tests, explicit approval before persistent changes and verification in HeidiSQL. Keep reference data separate from user transactions.
+- Commit each approved schema change with its diagram, entities, mappings, named migration, designer metadata and model snapshot. Preserve shared or applied migrations. Make corrections in a new migration.
+
 ## Business invariants
 
 - Store card product references only. Never collect payment card numbers, CVV or banking PINs. Postal PIN codes belong to addresses. Assume full remaining monthly benefits, disclose the assumption and label savings estimates.

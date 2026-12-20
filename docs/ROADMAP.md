@@ -1,6 +1,6 @@
 # Draft delivery plan
 
-DW-001 covers engineering rules and frontend checks. DW-002 finalized the local technology choices. DW-003 and DW-004 completed local review and received approval for the [backend foundation](decisions/0001-backend-architecture.md) and [frontend foundation](decisions/0002-frontend-architecture.md). The database schema and shopping features require separate approval.
+DW-001 covers engineering rules and frontend checks. DW-002 finalized the local technology choices. DW-003, DW-004 and DW-005 completed local review with approval for the [backend foundation](decisions/0001-backend-architecture.md), [frontend foundation](decisions/0002-frontend-architecture.md), [repository structure](decisions/0003-repository-structure.md) and [local setup](development/local-setup.md). The database schema and shopping features require separate approval.
 
 Deliver one small, verified change per branch. Every row is a milestone, not a single large commit. Split each into schema, API contract, behaviour and UI tickets where appropriate. Record the evidence in the review.
 
