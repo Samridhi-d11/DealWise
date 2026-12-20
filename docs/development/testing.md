@@ -16,10 +16,16 @@
 
 ## Accepted page register
 
-No production page has been approved yet. The test harness is tracked separately.
+The Phase 0.4 local review approved the connection overview. The tooling smoke test remains separate.
 
 | Case ID | Page and preconditions | Action | Expected result | Approval reference | Test file |
 | --- | --- | --- | --- | --- | --- |
+| DW-004-AC01 | Overview, healthy API | Check again | Connected state, Swagger link and repeat health request | Phase 0.4 | [Test][connection] |
+| DW-004-AC02 | Overview, previously connected | Simulate network failure and retry | Stale response disappears, retry restores connection | Phase 0.4 | [Test][connection] |
+| DW-004-AC03 | Overview, malformed response | Open page | Invalid response reported | Phase 0.4 | [Test][connection] |
+| DW-004-AC04 | Unknown route | Open missing URL | Link back to overview | Phase 0.4 | [Test][connection] |
+
+[connection]: ../../frontend/src/features/system/ConnectionPage.test.tsx
 
 ## Definition of done
 

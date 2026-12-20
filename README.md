@@ -2,7 +2,7 @@
 
 DealWise is a shopping assistant in development for shoppers in India. It will compare the same product variant across retailers and show two figures side by side — **what you pay at checkout** and **what the purchase may cost after cashback and rewards**.
 
-**Project status · Phase 0.3** — The backend foundation includes a local health endpoint, Swagger UI and automated tests. The frontend has quality checks and a React test environment. Shopping features and the database schema are pending.
+**Project status · Phase 0.4** — A React connection screen calls the local ASP.NET Core health endpoint. Both projects have automated tests. Shopping features and the database schema are pending.
 
 ## The problem
 
@@ -33,7 +33,7 @@ External data providers are still under evaluation. The [draft roadmap](docs/ROA
 
 | Directory | Scope |
 | --- | --- |
-| [frontend/](frontend/) | React dependencies, TypeScript configuration and test tooling |
+| [frontend/](frontend/) | React client, shared API layer and test tooling |
 | [frontend/tests/](frontend/tests/) | Test setup and keyboard interaction smoke test |
 | [backend/](backend/) | .NET solution, four application projects and two xUnit projects |
 | [database/](database/) | Database design conventions |
@@ -56,7 +56,7 @@ dotnet run --project backend/src/DealWise.Api --launch-profile http --no-build
 
 Open [Swagger UI](http://localhost:5091/swagger/index.html) and execute [GET /api/v1/health](http://localhost:5091/api/v1/health). Expect HTTP 200 and `{"status":"ok"}`. This checks API liveness only. Stop the server with Ctrl+C. In Visual Studio, open `backend/DealWise.slnx` and select DealWise.Api as the startup project. See the [architecture decision](docs/decisions/0001-backend-architecture.md) for project boundaries and pending work.
 
-### Frontend checks
+### Frontend
 
 Use Node.js 24 and npm 11. From the repository root run the following commands.
 
@@ -64,9 +64,13 @@ Use Node.js 24 and npm 11. From the repository root run the following commands.
 cd frontend
 npm ci
 npm run check
+npm run build
+npm run dev
 ```
 
-In PowerShell, use `npm.cmd` if script execution is restricted.
+Keep the backend running in a separate terminal. Open [DealWise](http://localhost:5173/) and select **Check again**. The page shows the API response, round-trip time and most recent success. **Swagger UI** opens the interactive API documentation. If the API is offline, start it and select **Retry connection**.
+
+The development proxy targets `http://localhost:5091`. To change the port, copy `frontend/.env.example` to `frontend/.env.local`, update `DEALWISE_API_ORIGIN` and restart Vite. Keep provider credentials on the backend. In PowerShell, use `npm.cmd` if script execution is restricted.
 
 ## Development and testing
 
@@ -81,7 +85,7 @@ Run these commands from `frontend/`.
 | `npm test` | Run the test suite once |
 | `npm run test:watch` | Rerun affected tests during development |
 
-The [smoke test](frontend/tests/tooling.test.tsx) verifies that pressing Enter on a focused button changes its accessible state. It covers the test environment only. Each approved page will have regression tests for its accepted workflows.
+The [connection tests](frontend/src/features/system/ConnectionPage.test.tsx) cover the first application workflow using controlled API responses. The [frontend decision](docs/decisions/0002-frontend-architecture.md) describes module boundaries and planned extensions.
 
 See the [engineering standards](docs/development/standards.md) for naming and code organization, and the [testing guide](docs/development/testing.md) for acceptance criteria and regression checks.
 
