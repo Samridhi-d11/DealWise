@@ -64,4 +64,6 @@ See the [engineering standards](docs/development/standards.md) for naming and co
 
 ## Project progress
 
+See the [contribution guide](CONTRIBUTING.md) for task planning, local checks and pull requests.
+
 Follow the [development history](https://github.com/Samridhi-d11/DealWise/commits/dev/) or [compare dev with main](https://github.com/Samridhi-d11/DealWise/compare/main...dev).

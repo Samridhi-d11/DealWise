@@ -1,0 +1,49 @@
+name: Bug report
+description: Report a reproducible problem with DealWise.
+title: "[DW-###] "
+body:
+  - type: markdown
+    attributes:
+      value: Replace DW-### with the assigned task ID if known. Use synthetic examples and redact sensitive details.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include branch, commit, OS and relevant browser or tool versions.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction-steps
+    attributes:
+      label: Reproduction steps
+      description: Use numbered steps with synthetic inputs.
+    validations:
+      required: true
+  - type: textarea
+    id: expected-result
+    attributes:
+      label: Expected result
+      description: Describe the accepted behaviour and any existing test ID.
+    validations:
+      required: true
+  - type: textarea
+    id: actual-result
+    attributes:
+      label: Actual result
+      description: Describe the failure, frequency and impact.
+    validations:
+      required: true
+  - type: textarea
+    id: regression-check
+    attributes:
+      label: Regression check
+      description: How will we verify the fix and catch a recurrence?
+    validations:
+      required: true
+  - type: textarea
+    id: api-and-database-impact
+    attributes:
+      label: API and database impact
+      description: Identify contract or schema changes. Enter None if unaffected.
+    validations:
+      required: true

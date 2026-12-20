@@ -17,7 +17,7 @@ Apply single responsibility, open/closed extension, substitutability, small inte
 | C# | PascalCase types, methods and properties, I-prefixed interfaces, Async suffix for async methods, camelCase parameters and _camelCase private fields |
 | React | PascalCase components and files, useCamelCase hooks, camelCase functions and variables, kebab-case feature folders |
 | Cross-cutting | is/has/can for predicates, UPPER_SNAKE_CASE environment keys, explicit units on amounts and durations |
-| Git | Small conventional commits with feat, fix, docs, refactor, test, chore, build, ci, perf or style and a meaningful optional scope |
+| Git | Follow the [Git workflow](git-workflow.md) for task IDs, branch names, Conventional Commits and pull requests |
 
 ## Size review thresholds
 

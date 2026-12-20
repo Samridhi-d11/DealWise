@@ -12,7 +12,8 @@ Read README.md, docs/ROADMAP.md, docs/development/standards.md, docs/development
 
 ## Git and reporting
 
-- Work on an agreed topic branch. Use setup/, feature/, fix/, refactor/ or docs/ with kebab-case names. No changes on main, history rewrites, backdating, force pushes, merges, commits or pushes without explicit permission for the action. Obtain push approval separately.
+- Follow [the Git workflow](docs/development/git-workflow.md). Use setup/, feature/, fix/, refactor/, docs/, test/ or hotfix/ with a DW ID and kebab-case description, for example setup/DW-006-git-workflow. Start ordinary work from current dev. Never develop directly on dev or main.
+- Preserve published history. Never backdate or force push. Obtain explicit authorization for commits, pushes, PR creation, merges, branch cleanup and publishing tracker changes. Use merge commits for approved PRs into dev. Release and hotfix work requires separate approval.
 - Keep one logical concern per commit. Include related tests, docs and lockfiles. Exclude generated builds, unrelated edits, secrets and formatting churn. Inspect explicit paths and staged changes. Run git diff --check and git diff --cached --check. Propose conventional messages such as feat(wallet): validate card ownership.
 - Report task ID, status, files, decisions, checks actually run, skipped checks, limitations, local review steps and proposed commit. Never claim an unexecuted check passed. Keep technical decisions, requirements and setup docs current within the approved scope.
 
