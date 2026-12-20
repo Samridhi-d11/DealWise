@@ -1,0 +1,25 @@
+# Delivery plan
+
+Deliver one small, verified change per branch. Every row is a milestone, not a single large commit. Split each into schema, API contract, behaviour and UI tickets where appropriate. Record the evidence in the review.
+
+| Phase | Scope | Exit check |
+| --- | --- | --- |
+| 0 | Repository rules, React, .NET health endpoint, database blueprint | Clean builds, tests, browser-to-API smoke check, disposable DDL check |
+| 1 | Provider feasibility before paid commitments | Test one exact phone, shoe size and skincare pack against merchant pages. Record PIN, latency, cost, missing fields and variant errors. Never rank unknown totals. |
+| 2 | Identity and addresses | Register, sign in, reset, edit profile, switch default PIN. Prove owner isolation. |
+| 3 | Admin catalog and wallet | Import verified Indian debit/credit card variants, memberships and dated benefits. Test Prime and fallback rates. |
+| 4 | Search and compare | Name and URL input, validated variants, delivery status, up to three direct merchants and handoff links |
+| 5 | Offers and payments | Coupons, bank promotions, vouchers and rewards. Test exclusions, caps, order of application and payable vs effective totals. |
+| 6 | Lists and budget | Quantities, thresholds and split orders. Verify against exhaustive results for small baskets. |
+| 7 | Wishlist and search history | Save, reopen and delete user-owned records |
+| 8 | Reviews and alternatives | Merchant-specific counts, evidence-backed sentiment and comparable alternatives |
+| 9 | Price history | Trailing 12 months, partial coverage, low, high, percent above low and rule-based suggestion only |
+| 10 | Release readiness | Accessibility, security, performance, deployment and tested recovery |
+
+## First ticket after setup
+
+Create a read-only provider probe for Samsung Galaxy S25 Mint 12 GB / 256 GB in India. Start with one SerpApi Shopping request. Use Tavily only for missing merchant detail. Record anonymized fixtures. Reject Plus/Ultra, wrong storage, refurbished listings and aggregators. Require two distinct eligible offers before declaring a comparison winner. No checkout or personal data.
+
+## Integration boundaries
+
+React calls the .NET API. SerpApi discovers candidates. Merchant sources verify prices and delivery. Tavily helps extract accessible pages. Evaluate CouponAPI, Keepa and YouTube Data API separately for coverage. Gift voucher rates start with reviewed admin records. Gemini is optional for ambiguous matches, parsing terms, review summaries and explanations. Treat its output as untrusted. MySQL holds application state. No provider is assumed available until tested.
