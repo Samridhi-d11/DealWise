@@ -12,6 +12,9 @@
 .env.*
 !.env.example
 *.local.json
+secrets.json
+appsettings.Local.json
+*.p12
 *.pfx
 *.pem
 *.key

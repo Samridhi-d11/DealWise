@@ -23,10 +23,15 @@ internal sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger)
             return true;
         }
 
-        logger.LogError("Request {TraceId} failed with {ErrorType}",
-            context.TraceIdentifier, exception.GetType().Name);
-        await Results.Problem(statusCode: StatusCodes.Status500InternalServerError,
-            title: "An unexpected error occurred.").ExecuteAsync(context);
+        var (status, title) = exception switch
+        {
+            TimeoutException => (StatusCodes.Status504GatewayTimeout, "A dependency timed out."),
+            HttpRequestException => (StatusCodes.Status502BadGateway, "An upstream request failed."),
+            _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred.")
+        };
+        logger.LogError("Request {TraceId} failed with {ErrorType} ({StatusCode})",
+            context.TraceIdentifier, exception.GetType().Name, status);
+        await Results.Problem(statusCode: status, title: title).ExecuteAsync(context);
         return true;
     }
 }

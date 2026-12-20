@@ -12,6 +12,12 @@ public sealed class TestErrorsController : ControllerBase
     [HttpGet("failure")]
     public IActionResult Failure() => throw new InvalidOperationException("private diagnostic");
 
+    [HttpGet("timeout")]
+    public IActionResult TimeoutFailure() => throw new TimeoutException("private diagnostic");
+
+    [HttpGet("upstream")]
+    public IActionResult UpstreamFailure() => throw new HttpRequestException("private diagnostic");
+
     [HttpGet("invalid")]
     public IActionResult Invalid() =>
         throw new ValidationException(new[] { new ValidationFailure("Name", "Required") });

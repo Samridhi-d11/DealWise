@@ -6,6 +6,8 @@ DW-006 introduces the [Git workflow](development/git-workflow.md), issue forms a
 
 DW-007 · Phase 0.7 [database design](../database/README.md) passed ERD review. Provider configuration, entities, migrations and disposable database checks remain pending.
 
+Phases 0.8–0.12 cover [configuration](development/configuration.md), safe error responses and logging, regression tests, local verification and [foundation acceptance](development/foundation.md). Phase 0 passed local acceptance.
+
 Deliver one small, verified change per branch. Each row represents a milestone. Split each into schema, API contract, behaviour and UI tickets where appropriate. Record the evidence in the review.
 
 | Phase | Scope | Exit check |

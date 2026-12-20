@@ -2,15 +2,14 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace DealWise.IntegrationTests;
 
-public sealed class HealthTests : IClassFixture<WebApplicationFactory<Program>>
+public sealed class HealthTests : IClassFixture<TestApiFactory>
 {
-    private readonly WebApplicationFactory<Program> _app;
+    private readonly TestApiFactory _app;
 
-    public HealthTests(WebApplicationFactory<Program> app) => _app = app;
+    public HealthTests(TestApiFactory app) => _app = app;
 
     [Fact]
     public async Task Health_returns_ok_without_external_dependencies()
@@ -23,7 +22,8 @@ public sealed class HealthTests : IClassFixture<WebApplicationFactory<Program>>
     [Fact]
     public async Task Swagger_documents_the_health_controller_in_development()
     {
-        using var client = _app.CreateClient();
+        using var development = _app.WithWebHostBuilder(host => host.UseEnvironment("Development"));
+        using var client = development.CreateClient();
         var doc = await client.GetFromJsonAsync<JsonElement>("/swagger/v1/swagger.json");
         Assert.True(doc.GetProperty("paths").TryGetProperty("/api/v1/health", out _));
         Assert.Equal("DealWise API", doc.GetProperty("info").GetProperty("title").GetString());

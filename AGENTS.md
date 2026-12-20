@@ -12,7 +12,7 @@ Read README.md, docs/ROADMAP.md, docs/development/standards.md, docs/development
 
 ## Git and reporting
 
-- Follow [the Git workflow](docs/development/git-workflow.md). Use setup/, feature/, fix/, refactor/, docs/, test/ or hotfix/ with a DW ID and kebab-case description, for example setup/DW-006-git-workflow. Start ordinary work from current dev. Never develop directly on dev or main.
+- Follow [the Git workflow](docs/development/git-workflow.md). Use setup/, feature/, fix/, refactor/, docs/, test/ or hotfix/ with a descriptive kebab-case name, for example setup/local-development-foundation. Keep ticket numbers out of branch names. Start ordinary work from current dev. Never develop directly on dev or main.
 - Preserve published history. Never backdate or force push. Obtain explicit authorization for commits, pushes, PR creation, merges, branch cleanup and publishing tracker changes. Use merge commits for approved PRs into dev. Release and hotfix work requires separate approval.
 - Keep one logical concern per commit. Include related tests, docs and lockfiles. Exclude generated builds, unrelated edits, secrets and formatting churn. Inspect explicit paths and staged changes. Run git diff --check and git diff --cached --check. Propose conventional messages such as feat(wallet): validate card ownership.
 - Report task ID, status, files, decisions, checks actually run, skipped checks, limitations, local review steps and proposed commit. Never claim an unexecuted check passed. Keep technical decisions, requirements and setup docs current within the approved scope.
@@ -22,6 +22,12 @@ Read README.md, docs/ROADMAP.md, docs/development/standards.md, docs/development
 - Apply SOLID, DRY, KISS and YAGNI proportionately. Use focused classes, short methods, high cohesion, low coupling, clear naming and reusable components. Prefer composition. Never invent layers, interfaces, future features or generic utilities to meet a metric. Follow the size review thresholds in docs/development/standards.md.
 - React with strict TypeScript, ASP.NET Core 10 modular monolith and MySQL 8.0. Observe frontend/AGENTS.md and backend/AGENTS.md. Use database/AGENTS.md for all SQL, EF mappings and migrations, regardless of path. Detailed architecture and schema require separate approval.
 - Keep credentials, OTPs, tokens, full addresses and sensitive payloads out of Git, logs, fixtures and provider calls. Use synthetic or sanitized fixtures. No paid calls or sharing personal data with providers without specific authorization.
+
+## Configuration and secrets
+
+- Follow [local configuration](docs/development/configuration.md). Commit only non-sensitive defaults. Bind typed options, validate enabled modules at startup and default external providers to disabled. Keep frontend settings public.
+- Keep backend development credentials in .NET User Secrets. Never ask for credentials in chat, print secret values, dump configuration or include private values in shell history. Review staged changes for exposure. Revoke or rotate exposed credentials immediately.
+- Use the isolated Testing host, synthetic data, fake providers and disposable database targets. Keep runtime, migration and test identities separate.
 
 ## Database change workflow
 
