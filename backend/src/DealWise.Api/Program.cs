@@ -19,8 +19,9 @@ builder.Services.AddProblemDetails(options =>
     options.CustomizeProblemDetails = details =>
         details.ProblemDetails.Extensions["traceId"] = details.HttpContext.TraceIdentifier);
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
-builder.Services.AddOptions<ApiOptions>().BindConfiguration("Api")
-    .Validate(options => !string.IsNullOrWhiteSpace(options.Title), "API title is required.")
+builder.Services.AddOptions<ApiOptions>()
+    .BindConfiguration("Api", binder => binder.ErrorOnUnknownConfiguration = true)
+    .Validate(options => !string.IsNullOrWhiteSpace(options.Title), "Api:Title is required.")
     .ValidateOnStart();
 
 if (builder.Environment.IsDevelopment())
@@ -35,9 +36,11 @@ if (builder.Environment.IsDevelopment())
 }
 
 var app = builder.Build();
+app.UseMiddleware<RequestDiagnosticsMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() &&
+    app.Services.GetRequiredService<IOptions<ApiOptions>>().Value.SwaggerEnabled)
 {
     app.UseSwagger();
     app.UseSwaggerUI();
