@@ -4,6 +4,8 @@ DW-001 covers engineering rules and frontend checks. DW-002 finalized the local 
 
 DW-006 introduces the [Git workflow](development/git-workflow.md), issue forms and pull request checklist. Phase 0.6 passed local review.
 
+DW-007 · Phase 0.7 [database design](../database/README.md) passed ERD review. Provider configuration, entities, migrations and disposable database checks remain pending.
+
 Deliver one small, verified change per branch. Each row represents a milestone. Split each into schema, API contract, behaviour and UI tickets where appropriate. Record the evidence in the review.
 
 | Phase | Scope | Exit check |

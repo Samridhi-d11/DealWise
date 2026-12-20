@@ -1,5 +1,13 @@
 # Database ownership
 
+## Phase 0.7 · DW-007 approved design
+
+1. Trace a purchase through the [conceptual ER diagram](diagrams/dealwise-erd.md).
+2. Review the [logical data dictionary](data-dictionary.md) and [design decisions](design.md).
+3. Check the [migration sequence and acceptance cases](migration-plan.md) before approving any implementation.
+
+The proposed tables are design specifications. The live API currently checks process health only.
+
 DealWise targets MySQL 8.0. HeidiSQL is an optional client for inspecting the server. The current health check runs without MySQL. This phase creates no tables or connections.
 
 ## Planned locations
