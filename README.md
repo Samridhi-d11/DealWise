@@ -2,7 +2,7 @@
 
 DealWise is a shopping assistant in development for shoppers in India. It will compare the same product variant across retailers and show two figures side by side — **what you pay at checkout** and **what the purchase may cost after cashback and rewards**.
 
-**Project status · Phase 0.5 complete** — A React connection screen calls the local ASP.NET Core health endpoint. Both projects have automated tests. Shopping features and the database schema are pending.
+**Project status · Phase 0.7 design approved** — The React connection screen calls the local ASP.NET Core health endpoint. The [database blueprint](database/README.md) has been approved. Persistence and shopping features are pending.
 
 ## The problem
 
