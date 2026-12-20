@@ -1,0 +1,26 @@
+# Local acceptance and regression testing
+
+## Before review
+
+1. Agree on acceptance examples before coding. Cover a successful workflow, invalid and boundary inputs, loading, empty and failed requests, retries and access restrictions when relevant.
+2. Add behaviour tests during implementation. Exercise real controls using accessible roles, labels and user events. Stub the network boundary with sanitized data. Test API authorization and financial rules separately. No paid or production calls.
+3. Run the slice locally. Check desktop, mobile, keyboard navigation and relevant integrations. Report URL, steps, sample input, expected outcome, actual result and limitations. Stop for the user's review.
+
+## After the user approves a page
+
+- Record each accepted workflow in the register below. Use one stable ID per behaviour, for example DW-012-AC01. Record page, preconditions, actions, visible outcome, approval reference and test path. Never mark an unreviewed screen approved.
+- Add or confirm executable tests named with that ID under frontend/src/features/<feature>/ beside the component as *.test.tsx. Include expected text, state, navigation and outgoing request as relevant. Cover existing behaviour across changes. Use browser-level tests for critical cross-page journeys once the browser suite is approved.
+- Verify a new assertion detects the intended regression, then rerun the clean suite. For bug fixes, reproduce the failure first. Avoid implementation-specific snapshots. Visual acceptance remains manual unless a separate visual suite is approved.
+- Run npm run check from frontend on every relevant change. npm run test:watch gives immediate local feedback. For cross-layer changes also run the backend build, tests and integration checks once available.
+- A failed acceptance case blocks completion. Report the ID, expected versus observed behaviour and reproduction steps. Do not skip tests, relax assertions or refresh baselines to conceal a failure. Intentional behaviour changes require approval, updated criteria, new evidence and renewed local review.
+
+## Accepted page register
+
+No production page has been approved yet. The test harness is tracked separately.
+
+| Case ID | Page and preconditions | Action | Expected result | Approval reference | Test file |
+| --- | --- | --- | --- | --- | --- |
+
+## Definition of done
+
+Verify the approved scope, tests, build where available, validation, errors, security, accessibility, responsiveness, updated documentation and clean diffs. Report skipped checks with reasons. Confirm user acceptance and regression evidence separately from Git permissions. Provide a proposed commit message and wait before proceeding.
