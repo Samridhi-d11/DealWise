@@ -2,7 +2,7 @@
 
 DealWise is a shopping assistant in development for shoppers in India. It will compare the same product variant across retailers and show two figures side by side — **what you pay at checkout** and **what the purchase may cost after cashback and rewards**.
 
-**Project status · Phase 0.1** — The `dev` branch includes frontend quality checks, a React test environment and engineering documentation. The shopping application, backend API and database schema are still in development planning.
+**Project status · Phase 0.3** — The backend foundation includes a local health endpoint, Swagger UI and automated tests. The frontend has quality checks and a React test environment. Shopping features and the database schema are pending.
 
 ## The problem
 
@@ -35,22 +35,38 @@ External data providers are still under evaluation. The [draft roadmap](docs/ROA
 | --- | --- |
 | [frontend/](frontend/) | React dependencies, TypeScript configuration and test tooling |
 | [frontend/tests/](frontend/tests/) | Test setup and keyboard interaction smoke test |
-| [backend/](backend/) | Backend development conventions |
+| [backend/](backend/) | .NET solution, four application projects and two xUnit projects |
 | [database/](database/) | Database design conventions |
 | [docs/](docs/) | Roadmap, engineering standards and acceptance criteria |
 
 ## Getting started
 
-Use Git, Node.js 24 and npm 11 to run the current checks. No database or API credentials are required.
+No database or API credentials are required for the current checks.
+
+### Backend
+
+Use the .NET 10 SDK. From the repository root run the following commands.
 
 ```sh
-git clone --branch dev https://github.com/Samridhi-d11/DealWise.git
-cd DealWise/frontend
+dotnet restore backend/DealWise.slnx --locked-mode
+dotnet build backend/DealWise.slnx --no-restore
+dotnet test backend/DealWise.slnx --no-build
+dotnet run --project backend/src/DealWise.Api --launch-profile http --no-build
+```
+
+Open [Swagger UI](http://localhost:5091/swagger/index.html) and execute [GET /api/v1/health](http://localhost:5091/api/v1/health). Expect HTTP 200 and `{"status":"ok"}`. This checks API liveness only. Stop the server with Ctrl+C. In Visual Studio, open `backend/DealWise.slnx` and select DealWise.Api as the startup project. See the [architecture decision](docs/decisions/0001-backend-architecture.md) for project boundaries and pending work.
+
+### Frontend checks
+
+Use Node.js 24 and npm 11. From the repository root run the following commands.
+
+```sh
+cd frontend
 npm ci
 npm run check
 ```
 
-If you already have the `dev` branch checked out, run the last two commands from `frontend/`. In PowerShell, use `npm.cmd` if script execution is restricted.
+In PowerShell, use `npm.cmd` if script execution is restricted.
 
 ## Development and testing
 

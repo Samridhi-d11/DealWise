@@ -1,6 +1,6 @@
 # Draft delivery plan
 
-Only Phase 0.1 (DW-001, engineering rules and frontend quality checks) is in scope. The remaining milestones below are proposals. Confirm sequencing, architecture, schema and local setup independently before implementation.
+DW-001 covers engineering rules and frontend checks. DW-002 finalized the local technology choices. DW-003 completed local review and received approval for the [backend foundation](decisions/0001-backend-architecture.md). The schema, frontend application and later milestones require separate approval.
 
 Deliver one small, verified change per branch. Every row is a milestone, not a single large commit. Split each into schema, API contract, behaviour and UI tickets where appropriate. Record the evidence in the review.
 

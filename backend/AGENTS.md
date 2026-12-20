@@ -1,6 +1,6 @@
 # ASP.NET Core and C#
 
-Follow the root agreement and ../database/AGENTS.md for persistence. No application or schema design is approved by this document.
+Follow the root agreement, ../docs/decisions/0001-backend-architecture.md and ../database/AGENTS.md for persistence. New features and schema work require separate approval.
 
 - Keep one deployable modular monolith. Organize src by capability and tests by behaviour. Introduce separate assemblies only for approved dependencies. Endpoints handle HTTP, use cases coordinate work, domain types own invariants, and infrastructure implements persistence and external calls.
 - Apply OOP through encapsulated state, meaningful value objects and focused abstractions. Prefer composition and dependency injection. Use inheritance for true substitutability and polymorphism for interchangeable behaviour. Avoid static mutable state, speculative factories, trivial interface wrappers and generic EF repositories.

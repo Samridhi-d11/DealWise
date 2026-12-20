@@ -1,0 +1,48 @@
+using DealWise.Api.Configuration;
+using DealWise.Api.Errors;
+using DealWise.Application;
+using DealWise.Infrastructure;
+using Microsoft.Extensions.Options;
+using Microsoft.OpenApi;
+using Swashbuckle.AspNetCore.SwaggerGen;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseDefaultServiceProvider(options =>
+{
+    options.ValidateScopes = true;
+    options.ValidateOnBuild = true;
+});
+
+builder.Services.AddApplication().AddInfrastructure();
+builder.Services.AddControllers();
+builder.Services.AddProblemDetails(options =>
+    options.CustomizeProblemDetails = details =>
+        details.ProblemDetails.Extensions["traceId"] = details.HttpContext.TraceIdentifier);
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.AddOptions<ApiOptions>().BindConfiguration("Api")
+    .Validate(options => !string.IsNullOrWhiteSpace(options.Title), "API title is required.")
+    .ValidateOnStart();
+
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddSwaggerGen();
+    builder.Services.AddOptions<SwaggerGenOptions>().Configure<IOptions<ApiOptions>>(
+        (swagger, api) => swagger.SwaggerDoc("v1", new OpenApiInfo
+        {
+            Title = api.Value.Title,
+            Version = "v1"
+        }));
+}
+
+var app = builder.Build();
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+app.MapControllers();
+app.Run();
+
+public partial class Program;
