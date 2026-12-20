@@ -10,7 +10,7 @@ Use two terminals opened at the repository root. The first restore and installat
 
 The frontend declares these ranges in [package.json](../../frontend/package.json). npm may only warn on a mismatch. Check versions before installation. If your Node version manager supports .nvmrc, select the version from the repository root.
 
-No database or API credentials are required for the current checks.
+No database or API credentials are required for the current checks. See [local configuration and secrets](configuration.md) for environment overrides, test isolation and handling sensitive settings.
 
 ## Terminal 1 · Backend
 

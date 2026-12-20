@@ -4,7 +4,7 @@ DealWise uses simplified Git Flow. Keep approved development work on `dev` and p
 
 ## Plan and track
 
-Give each task a unique DW identifier. Keep it stable across the issue, branch, acceptance cases and PR. GitHub assigns its own issue number. For example, DW-006 could be tracked by issue #31.
+Give each task a unique DW identifier. Keep it stable across the issue, acceptance cases and PR. GitHub assigns its own issue number. For example, DW-006 could be tracked by issue #31.
 
 Use [issue forms](../../.github/ISSUE_TEMPLATE/) for features, defects and technical work. Assign a milestone matching the [roadmap](../ROADMAP.md) phase and a type label such as `enhancement`, `bug` or `documentation`. Group setup work under Phase 0. Use a GitHub Projects board grouped by Status and filtered by milestone. Track one issue per task and link its PR.
 
@@ -24,14 +24,14 @@ Board updates are manual. Record failed checks and return to In Progress for cor
 
 ## Branches
 
-Use `<type>/DW-###-short-description` with a lowercase kebab-case description. Confirm the working tree is clean and the base is current. Stop on unexpected divergence. The following example starts DW-006 once after approval.
+Use `<type>/short-description` with a lowercase kebab-case description and no ticket number. Confirm the working tree is clean and the base is current. Stop on unexpected divergence. The following example starts a workflow change after approval.
 
 ```sh
 git status -sb
 git fetch origin
 git switch dev
 git merge --ff-only origin/dev
-git switch -c setup/DW-006-git-workflow
+git switch -c setup/git-workflow
 ```
 
 | Prefix | Scope |

@@ -1,0 +1,53 @@
+# DW-008 · Local configuration and secrets
+
+The [local setup](local-setup.md) runs without keys, MySQL or SMTP. Use Development for the interactive app and Testing for integration tests. No deployment or cloud vault setup is required.
+
+## Active settings
+
+| Key | Default and override | Consumer |
+| --- | --- | --- |
+| `Api:Title` | DealWise API, required and nonblank | Swagger document title |
+| `Api:SwaggerEnabled` | false in shared settings, true in Development | Swagger UI and JSON require both Development and this flag |
+| `DEALWISE_API_ORIGIN` | http://localhost:5091 | Vite proxies /api/ and /swagger/ to the same loopback origin |
+
+The API uses the default ASP.NET Core configuration builder. For these application keys later sources override earlier ones. Shared appsettings.json → environment JSON → Development User Secrets → process environment → command line. Use double underscores for nested environment keys. Bind module settings to typed options, reject unknown Api keys and validate required values at startup. Report the setting name without its value.
+
+Keep shared defaults in the API project. Keep local non-sensitive differences in appsettings.Development.json. The http launch profile selects Development. Keep launch profiles free of credentials. The existing UserSecretsId is a project identifier safe to share.
+
+## Try a safe override
+
+Stop the local API first or use a separate terminal and port. From the repository root in a fresh PowerShell terminal run the following.
+
+```powershell
+$env:Api__SwaggerEnabled = 'false'
+dotnet run --project backend/src/DealWise.Api --launch-profile http -- --urls http://localhost:5092
+```
+
+Expect [health](http://localhost:5092/api/v1/health) to return HTTP 200 and [Swagger JSON](http://localhost:5092/swagger/v1/swagger.json) to return HTTP 404. Stop with Ctrl+C and close that terminal to discard the override. Launch normally for the default Swagger UI.
+
+For a different development port, copy [the frontend template](../../frontend/.env.example) to frontend/.env.local if absent. Set DEALWISE_API_ORIGIN to the matching loopback origin and restart Vite. Use HTTP or HTTPS on localhost, 127.0.0.1 or [::1]. Omit credentials, path, query and fragment. HTTPS requires a trusted local certificate. A missing setting uses the default. An explicit blank or malformed value fails validation. React uses relative URLs. Treat every frontend setting as public, including values under VITE_.
+
+## Secrets and planned integrations
+
+When a module is implemented, use **Manage User Secrets** on DealWise.Api in Visual Studio. Enter values privately in the local editor, save and restart the API. The user profile store is unencrypted and intended only for development. Do not copy its contents into the repository, commands, logs, screenshots, chat or support tickets. Do not dump configuration to diagnose a missing key. Check the active environment, project and key spelling instead.
+
+The following keys are reserved conventions. There are no active database, authentication, mail or provider clients yet.
+
+| Future module | Public settings | Private backend settings |
+| --- | --- | --- |
+| MySQL | Database name dealwise_dev | ConnectionStrings:DealWise with application credentials |
+| JWT | Issuer, audience, 15-minute access and seven-day refresh lifetimes | Jwt:SigningKey |
+| MailKit | Mailpit on localhost port 1025, inbox on 8025 | No local password. Use Email:Password only for authenticated mail |
+| External providers | Providers:{name}:Enabled, timeout, model or limits | Providers:{name}:ApiKey |
+
+Use separate provider sections for SerpApi, Tavily, Gemini, YouTube, Keepa and any approved coupon service. Default each to disabled. Register outbound clients only for enabled integrations and validate their required credentials and positive bounded timeouts before use. Disabled providers must make no calls. Keep provider-specific settings alongside their modules.
+
+Keep administrator credentials outside application configuration. Use separate identities for runtime CRUD, approved EF migrations and disposable integration tests. The API must never acquire schema administration privileges. Require a positive check of server, disposable database name and test identity before any future database tests. Fail closed if the test target cannot be verified.
+
+## Regression checks and incident handling
+
+The [test factory](../../backend/tests/DealWise.IntegrationTests/TestApiFactory.cs) defaults to Testing and replaces application configuration with tracked JSON and explicit in-memory test settings. Only Development contract tests include the Development JSON. Use disposable fixtures and fake mail and provider clients. Never use development credentials or live paid calls in automated tests.
+
+Run the backend and frontend checks in the local guide. [Backend cases](../../backend/tests/DealWise.IntegrationTests/ConfigurationTests.cs) cover host isolation, option failures, Swagger gating and User Secrets registration. [Proxy cases](../../frontend/tests/apiOrigin.test.ts) cover defaults, valid local overrides and redacted failures.
+
+Review staged paths and diffs before each commit. If a real credential is exposed, revoke or rotate it immediately, update its private source and check for unauthorized use. Remove exposed copies and coordinate any necessary history cleanup with the repository owner. Deleting the latest copy alone cannot invalidate a credential.

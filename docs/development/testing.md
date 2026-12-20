@@ -2,6 +2,8 @@
 
 ## Before review
 
+Follow the [foundation verification guide](foundation.md) for the cross-project checks. Use xUnit for domain and architecture tests, TestApiFactory for HTTP behaviour, Vitest and Testing Library for React workflows, and a real browser for the local connection check. Use synthetic fixtures and test both failure and recovery. The MySQL engine check is separate from future EF migration tests.
+
 1. Agree on acceptance examples before coding. Cover a successful workflow, invalid and boundary inputs, loading, empty and failed requests, retries and access restrictions when relevant.
 2. Add behaviour tests during implementation. Exercise real controls using accessible roles, labels and user events. Stub the network boundary with sanitized data. Test API authorization and financial rules separately. No paid or production calls.
 3. Run the slice locally. Check desktop, mobile, keyboard navigation and relevant integrations. Report URL, steps, sample input, expected outcome, actual result and limitations. Stop for the user's review.
