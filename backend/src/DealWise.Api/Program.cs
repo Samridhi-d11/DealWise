@@ -26,6 +26,7 @@ builder.Services.AddOptions<ApiOptions>()
 
 if (builder.Environment.IsDevelopment())
 {
+    builder.Services.AddDevelopmentDatabase(builder.Configuration);
     builder.Services.AddSwaggerGen();
     builder.Services.AddOptions<SwaggerGenOptions>().Configure<IOptions<ApiOptions>>(
         (swagger, api) => swagger.SwaggerDoc("v1", new OpenApiInfo
@@ -36,6 +37,13 @@ if (builder.Environment.IsDevelopment())
 }
 
 var app = builder.Build();
+if (app.Environment.IsDevelopment() && args.Contains("--check-database"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.CheckDevelopmentDatabaseAsync();
+    return;
+}
+
 app.UseMiddleware<RequestDiagnosticsMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();

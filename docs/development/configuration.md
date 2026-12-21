@@ -31,11 +31,17 @@ For a different development port, copy [the frontend template](../../frontend/.e
 
 When a module is implemented, use **Manage User Secrets** on DealWise.Api in Visual Studio. Enter values privately in the local editor, save and restart the API. The user profile store is unencrypted and intended only for development. Do not copy its contents into the repository, commands, logs, screenshots, chat or support tickets. Do not dump configuration to diagnose a missing key. Check the active environment, project and key spelling instead.
 
-The following keys are reserved conventions. Phase 2.1 registers Identity stores only when persistence is explicitly configured. The health-only host still starts without a database. See the [account migration checks](../../database/diagrams/account-persistence-erd.md) for isolated testing.
+## Local MySQL (DW-018)
+
+Development loads the password-free connection string from appsettings.Development.json. For a migrated local database, run `./scripts/setup-local-database.ps1` once in a private Windows terminal. Enter the local administrator password only at the MySQL prompt. The script creates a localhost-only application account and saves its generated password in API User Secrets. It stops if that account already exists. The app has table-level DML permissions and read-only migration history. Keep migrations separate.
+
+Run `dotnet run --project backend/src/DealWise.Api --launch-profile http -- --check-database` to check migration history and read access without applying migrations. The DealWise HeidiSQL profile targets 127.0.0.1 port 3306, user dealwise_app and database filter dealwise_dev. Enter the generated password privately from Manage User Secrets.
+
+Without Database:Password, persistence stays disabled. The health-only host still starts without a database. See the [account migration checks](../../database/diagrams/account-persistence-erd.md) for isolated testing.
 
 | Future module | Public settings | Private backend settings |
 | --- | --- | --- |
-| MySQL | Database name dealwise_dev | ConnectionStrings:DealWise with application credentials |
+| MySQL | Database name dealwise_dev | Database:Password in API User Secrets |
 | JWT | Issuer, audience, 15-minute access and seven-day refresh lifetimes | Jwt:SigningKey |
 | MailKit | Mailpit on localhost port 1025, inbox on 8025 | No local password. Use Email:Password only for authenticated mail |
 | External providers | Providers:{name}:Enabled, timeout, model or limits | Providers:{name}:ApiKey |
