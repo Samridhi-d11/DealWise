@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useForm, type UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { schema, personalFields, type Registration } from '../validation/registration';
@@ -27,6 +27,14 @@ async function save(
   form.setError('root', { message });
 }
 
+function useStepFocus(step: number) {
+  const previous = useRef(step);
+  useLayoutEffect(() => {
+    if (previous.current !== step) document.getElementById('signup-title')?.focus();
+    previous.current = step;
+  }, [step]);
+}
+
 export function useSignup() {
   const form = useForm<Registration>({
     resolver: zodResolver(schema),
@@ -34,10 +42,10 @@ export function useSignup() {
   });
   const [step, setStep] = useState(1);
   const lock = useRef(false);
+  useStepFocus(step);
   function move(n: number) {
     form.clearErrors('root');
     setStep(n);
-    requestAnimationFrame(() => document.getElementById('signup-title')?.focus());
   }
   async function advance() {
     if (await form.trigger([...personalFields], { shouldFocus: true })) move(2);

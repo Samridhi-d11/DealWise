@@ -22,10 +22,10 @@ The Phase 0.4 local review approved the connection overview. The tooling smoke t
 
 | Case ID | Page and preconditions | Action | Expected result | Approval reference | Test file |
 | --- | --- | --- | --- | --- | --- |
-| DW-004-AC01 | Overview, healthy API | Check again | Connected state, Swagger link and repeat health request | Phase 0.4 | [Test][connection] |
-| DW-004-AC02 | Overview, previously connected | Simulate network failure and retry | Stale response disappears, retry restores connection | Phase 0.4 | [Test][connection] |
-| DW-004-AC03 | Overview, malformed response | Open page | Invalid response reported | Phase 0.4 | [Test][connection] |
-| DW-004-AC04 | Unknown route | Open missing URL | Link back to overview | Phase 0.4 | [Test][connection] |
+| DW-004-AC01 | /system, healthy API | Check again | Connected state, Swagger link and repeat health request | Phase 0.4 | [Test][connection] |
+| DW-004-AC02 | /system, previously connected | Simulate network failure and retry | Stale response disappears, retry restores connection | Phase 0.4 | [Test][connection] |
+| DW-004-AC03 | /system, malformed response | Open page | Invalid response reported | Phase 0.4 | [Test][connection] |
+| DW-004-AC04 | Unknown route | Open missing URL | Link back to /system in development | Phase 0.4 | [Test][connection] |
 | DW-016-AC01 | Signup, Empty signup | Submit invalid details | Field errors prevent navigation | Phase 2.2 | [Test][signup] |
 | DW-016-AC02 | Signup, Personal details | Toggle password visibility by keyboard | Confirmation remains masked | Phase 2.2 | [Test][signup] |
 | DW-016-AC03 | Signup, Completed address | Go back and continue | Both steps retain values | Phase 2.2 | [Test][signup] |
@@ -33,7 +33,18 @@ The Phase 0.4 local review approved the connection overview. The tooling smoke t
 | DW-016-AC05 | Signup, Valid Office address | Submit twice | One request without confirmation, then success | Phase 2.2 | [Test][signup] |
 | DW-016-AC06 | Signup, Duplicate email | Correct email and resubmit | Address retained and account created | Phase 2.2 | [Test][signup] |
 | DW-016-AC07 | Signup, Network failure | Retry | Error clears on success | Phase 2.2 | [Test][signup] |
+| DW-019-AC01 | Signed out | Open /home | One refresh check and redirect to login | Phase 2.3 | [Test][sessions] |
+| DW-019-AC02 | Login form | Submit invalid details and toggle visibility | Inline errors and reversible masking | Phase 2.3 | [Test][sessions] |
+| DW-019-AC03 | Invalid credentials | Retry with Remember me | Correct request and signed-in welcome | Phase 2.3 | [Test][sessions] |
+| DW-019-AC04 | Active session | Reopen the site | Refresh and load profile before showing home | Phase 2.3 | [Test][sessions] |
+| DW-019-AC05 | Signed in | Log out | Clear profile and return to login | Phase 2.3 | [Test][sessions] |
+| DW-019-AC06 | Logout offline | Retry logout | Keep profile until confirmed | Phase 2.3 | [Test][sessions] |
+| DW-019-AC07 | Expired access | Request profile | Renew and retry once | Phase 2.3 | [Test][sessions] |
+| DW-019-AC08 | Expired session | Fail renewal | Return to login without looping | Phase 2.3 | [Test][sessions] |
+| DW-019-AC09 | Login and signup | Follow links | Navigate in both directions | Phase 2.3 | [Test][sessions] |
+| DW-019-AC10 | Two tabs | Log out elsewhere | Clear the other tab | Phase 2.3 | [Test][sessions] |
 
+[sessions]: ../../frontend/src/features/authentication/SessionRoutes.test.tsx
 [signup]: ../../frontend/src/features/registration/pages/SignupPage.test.tsx
 [connection]: ../../frontend/src/features/system/ConnectionPage.test.tsx
 

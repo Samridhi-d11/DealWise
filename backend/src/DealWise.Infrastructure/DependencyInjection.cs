@@ -19,6 +19,7 @@ public static class DependencyInjection
     public static IServiceCollection AddPersistence(
         this IServiceCollection services, Action<DbContextOptionsBuilder> configureProvider)
     {
+        services.AddScoped<IAccountSessions, AccountSessions>();
         services.AddScoped<IRegistrationStore, RegistrationStore>();
         services.AddScoped<AuditSaveChangesInterceptor>();
         services.AddDbContext<DealWiseDbContext>((provider, options) =>
@@ -29,6 +30,8 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<DealWiseDbContext>());
         services.AddIdentityCore<ApplicationUser>(options =>
         {
+            options.Lockout.MaxFailedAccessAttempts = 5;
+            options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
             options.Password.RequiredLength = 8;
             options.User.RequireUniqueEmail = true;
             options.SignIn.RequireConfirmedEmail = false;

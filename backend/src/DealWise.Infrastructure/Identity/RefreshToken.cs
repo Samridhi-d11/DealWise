@@ -12,4 +12,11 @@ internal sealed class RefreshToken
     public DateTime? RevokedAt { get; private set; }
     public string? RevocationReason { get; private set; }
     public long? ReplacedByTokenId { get; private set; }
+
+    internal void Revoke(DateTime now, string reason, long? replacement = null)
+    {
+        RevokedAt = now;
+        RevocationReason = reason;
+        ReplacedByTokenId = replacement;
+    }
 }

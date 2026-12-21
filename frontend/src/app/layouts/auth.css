@@ -238,3 +238,30 @@
     margin: 0;
   }
 }
+
+.dw-fields label.dw-remember {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 0;
+  cursor: pointer;
+  font-weight: 500;
+}
+.dw-remember input {
+  accent-color: var(--primary);
+  width: 17px;
+  height: 17px;
+}
+.dw-signup .dw-link {
+  text-align: center;
+  font-size: 15px;
+  margin-top: 22px;
+  color: var(--muted-foreground);
+}
+.dw-link a {
+  color: var(--primary);
+  font-weight: 650;
+}
+.dw-link a:hover {
+  text-decoration: underline;
+}
