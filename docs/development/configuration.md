@@ -31,7 +31,7 @@ For a different development port, copy [the frontend template](../../frontend/.e
 
 When a module is implemented, use **Manage User Secrets** on DealWise.Api in Visual Studio. Enter values privately in the local editor, save and restart the API. The user profile store is unencrypted and intended only for development. Do not copy its contents into the repository, commands, logs, screenshots, chat or support tickets. Do not dump configuration to diagnose a missing key. Check the active environment, project and key spelling instead.
 
-The following keys are reserved conventions. There are no active database, authentication, mail or provider clients yet.
+The following keys are reserved conventions. Phase 2.1 registers Identity stores only when persistence is explicitly configured. The health-only host still starts without a database. See the [account migration checks](../../database/diagrams/account-persistence-erd.md) for isolated testing.
 
 | Future module | Public settings | Private backend settings |
 | --- | --- | --- |

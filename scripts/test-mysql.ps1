@@ -1,5 +1,5 @@
 # Standalone Windows engine check. Never connect to an installed MySQL service.
-param([string]$Bin = "$env:ProgramFiles\MySQL\MySQL Server 8.0\bin")
+param([string]$Bin = "$env:ProgramFiles\MySQL\MySQL Server 8.0\bin", [switch]$Accounts)
 
 $ErrorActionPreference = 'Stop'
 $server = Join-Path $Bin 'mysqld.exe'
@@ -33,6 +33,28 @@ try {
     $actual = & $client @localArgs --raw -N -B -e 'SELECT @@datadir'
     if ($LASTEXITCODE -or $actual.TrimEnd('\','/') -ne $work) {
         throw 'Unexpected MySQL data directory. No DDL executed.'
+    }
+
+    if ($Accounts) {
+        $password = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+        $setup = @"
+CREATE DATABASE $name CHARACTER SET utf8mb4;
+CREATE USER 'dw_migration_test'@'localhost' IDENTIFIED BY '$password';
+GRANT ALL ON $name.* TO 'dw_migration_test'@'localhost';
+"@
+        $setup | & $client @localArgs -N -B 2>$null
+        if ($LASTEXITCODE) { throw 'Disposable account provisioning failed.' }
+        try {
+            $env:DEALWISE_TEST_INSTANCE = $name
+            $env:DEALWISE_TEST_PASSWORD = $password
+            $tests = Join-Path $PSScriptRoot '../backend/tests/DealWise.IntegrationTests'
+            dotnet test $tests --no-restore --filter 'FullyQualifiedName~AccountMigrationTests'
+            if ($LASTEXITCODE) { throw 'Account migration verification failed.' }
+        }
+        finally {
+            Remove-Item Env:DEALWISE_TEST_INSTANCE, Env:DEALWISE_TEST_PASSWORD -ErrorAction SilentlyContinue
+        }
+        return
     }
 
     $sql = @'
