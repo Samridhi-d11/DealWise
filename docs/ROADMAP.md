@@ -24,7 +24,9 @@ Deliver one small, verified change per branch. Each row represents a milestone. 
 | 9 | Price history | Trailing 12 months, partial coverage, low, high, percent above low and rule-based suggestion only |
 | 10 | Release readiness | Accessibility, security, performance, deployment and tested recovery |
 
-## First ticket after setup
+## Phase 1.1 · Product discovery
+
+The [seven-store probe](feasibility/serpapi-shopping.md) combines SerpApi discovery, Tavily Extract and Playwright for the fixed S25 variant. Record live observations separately from offline fixtures. General product matching and PIN delivery verification remain pending.
 
 Create a read-only provider probe for Samsung Galaxy S25 Mint 12 GB / 256 GB in India. Start with one SerpApi Shopping request. Use Tavily only for missing merchant detail. Record anonymized fixtures. Reject Plus/Ultra, wrong storage, refurbished listings and aggregators. Require two distinct eligible offers before declaring a comparison winner. No checkout or personal data.
 
