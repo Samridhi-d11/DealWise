@@ -24,6 +24,7 @@
     "npm": "11.x"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.24",
     "@radix-ui/react-slot": "^1.5.4",
     "@reduxjs/toolkit": "^2.16.0",
     "axios": "^1.22.0",
@@ -35,7 +36,8 @@
     "react-hook-form": "^7.94.0",
     "react-redux": "^9.3.2",
     "react-router-dom": "^7.18.8",
-    "tailwind-merge": "^3.7.3"
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

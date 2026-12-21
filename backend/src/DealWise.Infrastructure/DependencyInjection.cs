@@ -1,3 +1,4 @@
+using DealWise.Application.Accounts;
 using DealWise.Application.Abstractions.Persistence;
 using DealWise.Infrastructure.Persistence;
 using DealWise.Infrastructure.Identity;
@@ -18,6 +19,7 @@ public static class DependencyInjection
     public static IServiceCollection AddPersistence(
         this IServiceCollection services, Action<DbContextOptionsBuilder> configureProvider)
     {
+        services.AddScoped<IRegistrationStore, RegistrationStore>();
         services.AddScoped<AuditSaveChangesInterceptor>();
         services.AddDbContext<DealWiseDbContext>((provider, options) =>
         {
@@ -27,8 +29,9 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<DealWiseDbContext>());
         services.AddIdentityCore<ApplicationUser>(options =>
         {
+            options.Password.RequiredLength = 8;
             options.User.RequireUniqueEmail = true;
-            options.SignIn.RequireConfirmedEmail = true;
+            options.SignIn.RequireConfirmedEmail = false;
         }).AddUserStore<AccountStore>();
         return services;
     }
