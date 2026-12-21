@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Link, Route, Routes } from 'react-router-dom';
 import { SystemLayout } from './layouts/SystemLayout';
 
+const SignupPage = lazy(() => import('@/features/registration/pages/SignupPage'));
 const ConnectionPage = lazy(() => import('@/features/system/ConnectionPage'));
 
 export function App() {
@@ -14,6 +15,7 @@ export function App() {
       }
     >
       <Routes>
+        <Route path="/signup" element={<SignupPage />} />
         <Route element={<SystemLayout />}>
           <Route index element={<ConnectionPage />} />
           <Route

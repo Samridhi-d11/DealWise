@@ -54,6 +54,7 @@ public sealed class AccountMigrationTests
         await migrator.MigrateAsync();
         await VerifySchemaAsync(db, 3, 5);
         Assert.Empty(await db.Users.AsNoTracking().ToListAsync());
+        await RegistrationChecks.VerifyAsync(connection);
     }
 
     private static async Task VerifyStoreAsync(IServiceProvider services, ApplicationUser original)
@@ -89,7 +90,8 @@ public sealed class AccountMigrationTests
             FullName = "Test Customer", Email = "test@example.invalid",
             UserName = "test@example.invalid", PhoneNumber = "0000000000"
         };
-        Assert.True(users.Options.SignIn.RequireConfirmedEmail);
+        Assert.False(users.Options.SignIn.RequireConfirmedEmail);
+        Assert.False(users.Options.SignIn.RequireConfirmedAccount);
         Assert.True((await users.CreateAsync(customer)).Succeeded);
         Assert.NotEqual(default, customer.CreatedAt);
         Assert.False(users.SupportsUserRole);

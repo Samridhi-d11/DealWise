@@ -26,7 +26,15 @@ The Phase 0.4 local review approved the connection overview. The tooling smoke t
 | DW-004-AC02 | Overview, previously connected | Simulate network failure and retry | Stale response disappears, retry restores connection | Phase 0.4 | [Test][connection] |
 | DW-004-AC03 | Overview, malformed response | Open page | Invalid response reported | Phase 0.4 | [Test][connection] |
 | DW-004-AC04 | Unknown route | Open missing URL | Link back to overview | Phase 0.4 | [Test][connection] |
+| DW-016-AC01 | Signup, Empty signup | Submit invalid details | Field errors prevent navigation | Phase 2.2 | [Test][signup] |
+| DW-016-AC02 | Signup, Personal details | Toggle password visibility by keyboard | Confirmation remains masked | Phase 2.2 | [Test][signup] |
+| DW-016-AC03 | Signup, Completed address | Go back and continue | Both steps retain values | Phase 2.2 | [Test][signup] |
+| DW-016-AC04 | Signup, Delivery address | Submit missing fields and invalid PIN | No request is sent | Phase 2.2 | [Test][signup] |
+| DW-016-AC05 | Signup, Valid Office address | Submit twice | One request without confirmation, then success | Phase 2.2 | [Test][signup] |
+| DW-016-AC06 | Signup, Duplicate email | Correct email and resubmit | Address retained and account created | Phase 2.2 | [Test][signup] |
+| DW-016-AC07 | Signup, Network failure | Retry | Error clears on success | Phase 2.2 | [Test][signup] |
 
+[signup]: ../../frontend/src/features/registration/pages/SignupPage.test.tsx
 [connection]: ../../frontend/src/features/system/ConnectionPage.test.tsx
 
 ## Definition of done
