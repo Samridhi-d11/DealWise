@@ -27,12 +27,6 @@ Postal offices provide suggestions by PIN. Saved addresses retain the confirmed 
 
 ```mermaid
 erDiagram
-    USERS ||--o{ USER_ROLES : user_id
-    ROLES ||--o{ USER_ROLES : role_id
-    USERS ||--o{ USER_CLAIMS : user_id
-    ROLES ||--o{ ROLE_CLAIMS : role_id
-    USERS ||--o{ USER_LOGINS : user_id
-    USERS ||--o{ USER_TOKENS : user_id
     USERS ||--o{ REFRESH_TOKENS : user_id
     REFRESH_TOKENS |o--o| REFRESH_TOKENS : replaced_by_token_id
     USERS |o--o{ AUTHENTICATION_EVENTS : user_id

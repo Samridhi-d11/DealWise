@@ -35,14 +35,40 @@ public sealed class AccountMigrationTests
         Assert.Single(await db.Users.AsNoTracking().ToListAsync());
         await VerifyConstraintsAsync(db, user);
 
+        await db.Database.ExecuteSqlRawAsync("INSERT INTO roles (name) VALUES ('GuardFixture')");
+        var blocked = await Assert.ThrowsAsync<MySqlException>(() => migrator.MigrateAsync());
+        Assert.Equal(1242, blocked.Number);
+        await VerifySchemaAsync(db, 2, 11);
+        Assert.Equal(1, await db.Database.ExecuteSqlRawAsync("DELETE FROM roles WHERE name = 'GuardFixture'"));
+        await migrator.MigrateAsync();
+        await VerifySchemaAsync(db, 3, 5);
+        Assert.Equal(3, await db.Set<UserAddress>().CountAsync());
+        await VerifyStoreAsync(scope.ServiceProvider, user);
+        await migrator.MigrateAsync("AddAddresses");
+        await VerifySchemaAsync(db, 2, 11);
         await migrator.MigrateAsync("InitialIdentity");
         await VerifySchemaAsync(db, 1, 9);
         Assert.Equal(user.Email, (await db.Users.AsNoTracking().SingleAsync()).Email);
         await migrator.MigrateAsync("0");
         await VerifySchemaAsync(db, 0, 0);
         await migrator.MigrateAsync();
-        await VerifySchemaAsync(db, 2, 11);
+        await VerifySchemaAsync(db, 3, 5);
         Assert.Empty(await db.Users.AsNoTracking().ToListAsync());
+    }
+
+    private static async Task VerifyStoreAsync(IServiceProvider services, ApplicationUser original)
+    {
+        var users = services.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = await users.FindByEmailAsync(original.Email!);
+        Assert.NotNull(user);
+        Assert.Equal(original.Id, user.Id);
+        var password = Guid.NewGuid().ToString("N") + "Aa1!";
+        Assert.True((await users.AddPasswordAsync(user, password)).Succeeded);
+        services.GetRequiredService<DealWiseDbContext>().ChangeTracker.Clear();
+        var saved = await users.FindByIdAsync(await users.GetUserIdAsync(user));
+        Assert.NotNull(saved);
+        Assert.True(await users.CheckPasswordAsync(saved, password));
+        Assert.False(await users.CheckPasswordAsync(saved, Guid.NewGuid().ToString()));
     }
 
     private static async Task VerifySchemaAsync(DealWiseDbContext db, int migrations, int tables)
@@ -58,18 +84,17 @@ public sealed class AccountMigrationTests
     private static async Task<ApplicationUser> CreateCustomerAsync(IServiceProvider services)
     {
         var users = services.GetRequiredService<UserManager<ApplicationUser>>();
-        var roles = services.GetRequiredService<RoleManager<ApplicationRole>>();
         var customer = new ApplicationUser
         {
             FullName = "Test Customer", Email = "test@example.invalid",
             UserName = "test@example.invalid", PhoneNumber = "0000000000"
         };
         Assert.True(users.Options.SignIn.RequireConfirmedEmail);
-        Assert.True((await roles.CreateAsync(new ApplicationRole { Name = "Customer" })).Succeeded);
         Assert.True((await users.CreateAsync(customer)).Succeeded);
-        Assert.True((await users.AddToRoleAsync(customer, "Customer")).Succeeded);
-        Assert.True(await users.IsInRoleAsync(customer, "Customer"));
         Assert.NotEqual(default, customer.CreatedAt);
+        Assert.False(users.SupportsUserRole);
+        Assert.False(users.SupportsUserLogin);
+        Assert.False(users.SupportsUserClaim);
         return customer;
     }
 
