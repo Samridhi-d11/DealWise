@@ -1,3 +1,4 @@
+using DealWise.Api.Authentication;
 using DealWise.Api.Configuration;
 using DealWise.Api.Errors;
 using DealWise.Application;
@@ -14,6 +15,7 @@ builder.Host.UseDefaultServiceProvider(options =>
 });
 
 builder.Services.AddApplication().AddInfrastructure();
+AccessTokens.Configure(builder);
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails(options =>
     options.CustomizeProblemDetails = details =>
@@ -53,6 +55,8 @@ if (app.Environment.IsDevelopment() &&
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 app.Run();
 

@@ -1,11 +1,11 @@
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2 } from 'lucide-react';
 import { FormProvider } from 'react-hook-form';
 import { Button } from '@/shared/components/ui/button';
 import { PersonalDetails } from '../components/PersonalDetails';
 import { AddressDetails } from '../components/AddressDetails';
 import { useSignup } from '../hooks/useSignup';
-import art from './shopping.svg';
-import './signup.css';
+import { AuthLayout } from '@/app/layouts/AuthLayout';
+import { Link } from 'react-router-dom';
 
 function Progress({ first }: { first: boolean }) {
   return (
@@ -26,73 +26,63 @@ export default function SignupPage() {
   const first = step === 1;
   const action = first ? 'Continue' : 'Create account';
   return (
-    <main className="dw-signup">
+    <AuthLayout>
       <title>Sign up · DealWise</title>
-      <aside>
-        <div className="dw-brand">
-          <ShoppingBag size={31} strokeWidth={2.4} />
-          DealWise
+
+      {step === 3 ? (
+        <div role="status" className="dw-success">
+          <CheckCircle2 size={52} />
+          <h1 id="signup-title" tabIndex={-1}>
+            Account created
+          </h1>
+          <p>Your default delivery address has been saved.</p>
+          <Button asChild className="mt-6">
+            <Link to="/login">Log in</Link>
+          </Button>
         </div>
-        <div className="dw-intro">
-          <h2>
-            Shop smarter.
-            <br />
-            <em>Save more.</em>
-          </h2>
-          <p>Compare prices, find offers and see what you'll pay, all in one place.</p>
-        </div>
-        <img src={art} alt="" />
-      </aside>
-      <section>
-        {step === 3 ? (
-          <div role="status" className="dw-success">
-            <CheckCircle2 size={52} />
-            <h1 id="signup-title" tabIndex={-1}>
-              Account created
+      ) : (
+        <FormProvider {...form}>
+          <form
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (first) void advance();
+              else void submit();
+            }}
+          >
+            <Progress first={first} />
+            <h1 tabIndex={-1} id="signup-title">
+              {first ? 'Create your account' : 'Delivery address'}
             </h1>
-            <p>Your default delivery address has been saved.</p>
-          </div>
-        ) : (
-          <FormProvider {...form}>
-            <form
-              noValidate
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (first) void advance();
-                else void submit();
-              }}
-            >
-              <Progress first={first} />
-              <h1 tabIndex={-1} id="signup-title">
-                {first ? 'Create your account' : 'Delivery address'}
-              </h1>
-              <p>
-                {first
-                  ? 'Enter your details to get started.'
-                  : 'We’ll use this as your default delivery address.'}
+            <p>
+              {first
+                ? 'Enter your details to get started.'
+                : 'We’ll use this as your default delivery address.'}
+            </p>
+            {first ? <PersonalDetails /> : <AddressDetails />}
+            {errors.root?.message && (
+              <p role="alert" className="dw-error">
+                {errors.root.message}
               </p>
-              {first ? <PersonalDetails /> : <AddressDetails />}
-              {errors.root?.message && (
-                <p role="alert" className="dw-error">
-                  {errors.root.message}
-                </p>
-              )}
-              <div className="dw-actions">
-                {!first && (
-                  <Button type="button" disabled={isSubmitting} variant="outline" onClick={back}>
-                    <ArrowLeft size={17} />
-                    Back
-                  </Button>
-                )}
-                <Button type="submit" className="grow" disabled={isSubmitting}>
-                  {isSubmitting ? 'Creating account…' : action}
-                  <ArrowRight size={18} />
+            )}
+            <div className="dw-actions">
+              {!first && (
+                <Button type="button" disabled={isSubmitting} variant="outline" onClick={back}>
+                  <ArrowLeft size={17} />
+                  Back
                 </Button>
-              </div>
-            </form>
-          </FormProvider>
-        )}
-      </section>
-    </main>
+              )}
+              <Button type="submit" className="grow" disabled={isSubmitting}>
+                {isSubmitting ? 'Creating account…' : action}
+                <ArrowRight size={18} />
+              </Button>
+            </div>
+            <p className="dw-link">
+              Already have an account? <Link to="/login">Log in</Link>
+            </p>
+          </form>
+        </FormProvider>
+      )}
+    </AuthLayout>
   );
 }

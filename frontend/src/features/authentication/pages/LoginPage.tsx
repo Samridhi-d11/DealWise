@@ -1,0 +1,87 @@
+import { ArrowRight } from 'lucide-react';
+import { isAxiosError } from 'axios';
+import { useForm, FormProvider } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useDispatch } from 'react-redux';
+import { Link } from 'react-router-dom';
+import { Button } from '@/shared/components/ui/button';
+import { AuthLayout } from '@/app/layouts/AuthLayout';
+import { Field } from '@/shared/components/Field';
+import { loginSchema, type Credentials } from '../validation/login';
+import { login } from '../api/session';
+import { signedIn } from '../sessionSlice';
+
+export function LoginPage() {
+  const dispatch = useDispatch();
+  const form = useForm<Credentials>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { rememberMe: false },
+  });
+  const {
+    register,
+    formState: { errors, isSubmitting },
+  } = form;
+  async function submit(data: Credentials) {
+    try {
+      dispatch(signedIn(await login(data)));
+    } catch (error) {
+      const denied = isAxiosError(error) && error.response?.status === 401;
+      form.setError('root', {
+        message: denied ? 'Invalid email or password.' : 'Unable to log in. Please try again.',
+      });
+    }
+  }
+  return (
+    <AuthLayout>
+      <title>Log in · DealWise</title>
+      <FormProvider {...form}>
+        <form
+          noValidate
+          onSubmit={(event) => {
+            void form.handleSubmit(submit)(event);
+          }}
+        >
+          <h1>Welcome back</h1>
+          <p>Log in to your DealWise account.</p>
+          <div className="dw-fields">
+            <Field
+              wide
+              name="email"
+              autoComplete="email"
+              type="email"
+              label="Email address"
+              placeholder="you@example.com"
+            />
+            <Field
+              wide
+              name="password"
+              autoComplete="current-password"
+              type="password"
+              label="Password"
+              placeholder="Enter your password"
+            />
+            <div className="dw-wide">
+              <label className="dw-remember">
+                <input type="checkbox" {...register('rememberMe')} /> Remember me
+              </label>
+            </div>
+          </div>
+          {errors.root?.message && (
+            <p className="dw-error" role="alert">
+              {errors.root.message}
+            </p>
+          )}
+          <div className="dw-actions">
+            <Button className="grow" disabled={isSubmitting}>
+              {isSubmitting ? 'Logging in…' : 'Log in'}
+              <ArrowRight size={18} />
+            </Button>
+          </div>
+          <p className="dw-link">
+            Don’t have an account? <Link to="/signup">Sign up</Link>
+          </p>
+        </form>
+      </FormProvider>
+    </AuthLayout>
+  );
+}

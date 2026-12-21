@@ -1,12 +1,11 @@
 import { useState, type ComponentProps } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { useFormContext } from 'react-hook-form';
-import type { Registration } from '../validation/registration';
 type Props = Pick<
   ComponentProps<'input'>,
   'placeholder' | 'autoComplete' | 'type' | 'inputMode' | 'maxLength'
 > & {
-  name: keyof Registration;
+  name: string;
   label: string;
   optional?: boolean;
   wide?: boolean;
@@ -36,7 +35,7 @@ export function Field({ name, label, optional, wide, type, ...props }: Props) {
   const {
     register,
     formState: { errors },
-  } = useFormContext<Registration>();
+  } = useFormContext<Record<string, string>>();
   const [shown, toggle] = useState(false);
   const secret = type === 'password';
   const message = errors[name]?.message;

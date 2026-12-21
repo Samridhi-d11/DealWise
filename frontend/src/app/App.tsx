@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Link, Route, Routes } from 'react-router-dom';
 import { SystemLayout } from './layouts/SystemLayout';
 
+const SessionRoutes = lazy(() => import('@/features/authentication/SessionRoutes'));
 const SignupPage = lazy(() => import('@/features/registration/pages/SignupPage'));
 const ConnectionPage = lazy(() => import('@/features/system/ConnectionPage'));
 
@@ -16,15 +17,18 @@ export function App() {
     >
       <Routes>
         <Route path="/signup" element={<SignupPage />} />
+        {['/', '/login', '/home'].map((path) => (
+          <Route key={path} path={path} element={<SessionRoutes />} />
+        ))}
         <Route element={<SystemLayout />}>
-          <Route index element={<ConnectionPage />} />
+          {import.meta.env.DEV && <Route path="/system" element={<ConnectionPage />} />}
           <Route
             path="*"
             element={
               <>
                 <h1 className="mb-4 text-3xl font-bold">Page not found</h1>
-                <Link to="/" className="underline">
-                  Return to connection overview
+                <Link to={import.meta.env.DEV ? '/system' : '/login'} className="underline">
+                  {import.meta.env.DEV ? 'Return to connection overview' : 'Log in'}
                 </Link>
               </>
             }

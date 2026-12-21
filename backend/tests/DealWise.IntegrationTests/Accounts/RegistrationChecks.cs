@@ -48,6 +48,7 @@ internal static class RegistrationChecks
         Assert.Equal(request.AddressType, address.AddressType);
         Assert.Equal(request.PostalCode, address.PostalCode);
         Assert.Null(address.AddressLine2);
+        await SessionChecks.VerifyAsync(app, request);
     }
 
     internal static RegistrationRequest Sample(string email, string pin) => new()

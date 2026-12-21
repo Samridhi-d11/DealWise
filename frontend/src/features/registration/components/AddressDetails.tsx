@@ -1,4 +1,4 @@
-import { Field } from './Field';
+import { Field } from '@/shared/components/Field';
 export function AddressDetails() {
   return (
     <div className="dw-fields">

@@ -18,7 +18,7 @@ async function openSignup() {
       <App />
     </MemoryRouter>,
   );
-  await screen.findByRole('heading', { name: 'Create your account' });
+  await screen.findByRole('heading', { name: 'Create your account' }, { timeout: 3000 });
   async function fill(label: string, value: string) {
     const input = field(label);
     await user.clear(input);

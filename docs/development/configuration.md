@@ -31,6 +31,17 @@ For a different development port, copy [the frontend template](../../frontend/.e
 
 When a module is implemented, use **Manage User Secrets** on DealWise.Api in Visual Studio. Enter values privately in the local editor, save and restart the API. The user profile store is unencrypted and intended only for development. Do not copy its contents into the repository, commands, logs, screenshots, chat or support tickets. Do not dump configuration to diagnose a missing key. Check the active environment, project and key spelling instead.
 
+## Local login and logout (DW-019)
+
+With the local database configured, set Jwt:SigningKey in DealWise.Api User Secrets before starting the API. Use a randomly generated Base64 key of at least 32 bytes. To initialise a new key once from the repository root in PowerShell 7, pipe it straight to the secret store. Replacing an existing key invalidates current access tokens.
+
+```powershell
+@{ 'Jwt:SigningKey' = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48)) } |
+    ConvertTo-Json -Compress | dotnet user-secrets set --project backend/src/DealWise.Api
+```
+
+Use /login or /signup in the Vite app. The protected /home route displays the current account and supports logout. The connection overview is at /system in development. Login, refresh and logout use POST under /api/v1/auth with the X-DealWise header set to 1. GET /api/v1/auth/me requires a bearer token and an active session. Keep requests on the same origin via Vite. The browser holds access tokens in memory. Refresh cookies are HttpOnly and use SameSite Strict. Each refresh replaces the cookie and retains the original session deadline. Logout revokes that session. Five consecutive failed passwords lock the account for 15 minutes.
+
 ## Local MySQL (DW-018)
 
 Development loads the password-free connection string from appsettings.Development.json. For a migrated local database, run `./scripts/setup-local-database.ps1` once in a private Windows terminal. Enter the local administrator password only at the MySQL prompt. The script creates a localhost-only application account and saves its generated password in API User Secrets. It stops if that account already exists. The app has table-level DML permissions and read-only migration history. Keep migrations separate.
@@ -42,7 +53,7 @@ Without Database:Password, persistence stays disabled. The health-only host stil
 | Future module | Public settings | Private backend settings |
 | --- | --- | --- |
 | MySQL | Database name dealwise_dev | Database:Password in API User Secrets |
-| JWT | Issuer, audience, 15-minute access and seven-day refresh lifetimes | Jwt:SigningKey |
+| JWT | Issuer, audience, 15-minute access and 7-day sessions (30 days with Remember me) | Jwt:SigningKey |
 | MailKit | Mailpit on localhost port 1025, inbox on 8025 | No local password. Use Email:Password only for authenticated mail |
 | External providers | Providers:{name}:Enabled, timeout, model or limits | Providers:{name}:ApiKey |
 

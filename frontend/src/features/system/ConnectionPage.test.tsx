@@ -8,7 +8,7 @@ import { App } from '@/app/App';
 import { createAppStore } from '@/app/store/store';
 import { httpClient } from '@/shared/api/httpClient';
 
-function renderRoute(path = '/') {
+function renderRoute(path = '/system') {
   render(
     <Provider store={createAppStore()}>
       <MemoryRouter initialEntries={[path]}>
@@ -59,5 +59,5 @@ test('DW-004-AC04 | unknown routes offer navigation home', async () => {
   renderRoute('/missing');
   expect(
     await screen.findByRole('link', { name: 'Return to connection overview' }),
-  ).toHaveAttribute('href', '/');
+  ).toHaveAttribute('href', '/system');
 });

@@ -1,0 +1,66 @@
+import { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Navigate, useLocation } from 'react-router-dom';
+import { isAxiosError } from 'axios';
+import type { RootState } from '@/app/store/store';
+import { Button } from '@/shared/components/ui/button';
+import { profile, forget } from './api/session';
+import { signedIn, signedOut } from './sessionSlice';
+import { HomePage } from './pages/HomePage';
+import { LoginPage } from './pages/LoginPage';
+
+function useRestore() {
+  const dispatch = useDispatch();
+  const [state, setState] = useState<'checking' | 'ready' | 'failed'>('checking');
+  useEffect(() => {
+    let current = true;
+    const channel = new BroadcastChannel('dealwise-auth');
+    channel.onmessage = () => {
+      current = false;
+      forget();
+      dispatch(signedOut());
+      setState('ready');
+    };
+    void profile()
+      .then((user) => {
+        if (current) {
+          dispatch(signedIn(user));
+          setState('ready');
+        }
+      })
+      .catch((error: unknown) => {
+        if (!current) return;
+        dispatch(signedOut());
+        setState(isAxiosError(error) && error.response?.status === 401 ? 'ready' : 'failed');
+      });
+    return () => {
+      current = false;
+      channel.close();
+    };
+  }, [dispatch]);
+  return state;
+}
+
+export default function SessionRoutes() {
+  const user = useSelector((state: RootState) => state.session.profile);
+  const { pathname } = useLocation();
+  const state = useRestore();
+  if (state === 'checking')
+    return (
+      <p className="p-10" role="status">
+        Checking your session…
+      </p>
+    );
+  if (state === 'failed')
+    return (
+      <main className="p-10">
+        <p role="alert">Could not connect to DealWise.</p>
+        <Button className="mt-5" onClick={() => window.location.reload()}>
+          Retry
+        </Button>
+      </main>
+    );
+  if (user)
+    return pathname === '/home' ? <HomePage user={user} /> : <Navigate to="/home" replace />;
+  return pathname === '/login' ? <LoginPage /> : <Navigate to="/login" replace />;
+}
