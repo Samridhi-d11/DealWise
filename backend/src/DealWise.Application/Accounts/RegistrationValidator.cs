@@ -9,10 +9,8 @@ public sealed class RegistrationValidator : AbstractValidator<RegistrationReques
         RuleFor(x => x.FullName).NotEmpty().MaximumLength(150);
         RuleFor(x => x.Email).NotEmpty().MaximumLength(256).EmailAddress()
             .Matches(@"^[a-zA-Z0-9_.+\-]+@[a-zA-Z0-9\-]+(\.[a-zA-Z0-9\-]+)+\z");
-        RuleFor(x => x.Mobile).NotEmpty().Matches(@"^[6-9][0-9]{9}\z")
-            .WithMessage("Enter a 10-digit Indian mobile number.");
-        RuleFor(x => x.Password).NotEmpty().Length(8, 128)
-            .Matches("[a-z]").Matches("[A-Z]").Matches("[0-9]").Matches(@"[^a-zA-Z0-9\s]");
+        RuleFor(x => x.Mobile).MobileNumber();
+        RuleFor(x => x.Password).StrongPassword();
         RuleFor(x => x.AddressLine1).NotEmpty().MaximumLength(200);
         RuleFor(x => x.AddressLine2).MaximumLength(200);
         RuleFor(x => x.AddressLine3).MaximumLength(200);

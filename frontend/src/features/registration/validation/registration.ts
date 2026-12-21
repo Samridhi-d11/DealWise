@@ -1,3 +1,4 @@
+import { fullName, mobile, password } from '@/shared/validation/account';
 import { z } from 'zod';
 
 const required = (label: string, limit = 100) =>
@@ -12,24 +13,14 @@ export const personalFields = [
 ] as const;
 const personal = z
   .object({
-    fullName: required('full name', 150),
+    fullName,
     email: z
       .string()
       .trim()
       .max(256)
       .regex(/^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+$/, 'Enter a valid email address.'),
-    mobile: z
-      .string()
-      .trim()
-      .regex(/^[6-9][0-9]{9}$/, 'Enter a 10-digit Indian mobile number.'),
-    password: z
-      .string()
-      .min(8, 'Use at least 8 characters.')
-      .max(128, 'Use up to 128 characters.')
-      .regex(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9\s])/,
-        'Include uppercase, lowercase, a number and a symbol.',
-      ),
+    mobile,
+    password,
     confirmPassword: z.string().min(1, 'Confirm your password.'),
   })
   .refine((v) => v.password === v.confirmPassword, {

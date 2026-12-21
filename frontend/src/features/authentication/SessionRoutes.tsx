@@ -6,6 +6,7 @@ import type { RootState } from '@/app/store/store';
 import { Button } from '@/shared/components/ui/button';
 import { profile, forget } from './api/session';
 import { signedIn, signedOut } from './sessionSlice';
+import { ProfilePage } from '@/features/profile/pages/ProfilePage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 
@@ -43,6 +44,7 @@ function useRestore() {
 
 export default function SessionRoutes() {
   const user = useSelector((state: RootState) => state.session.profile);
+  const changed = useSelector((state: RootState) => state.session.passwordChanged);
   const { pathname } = useLocation();
   const state = useRestore();
   if (state === 'checking')
@@ -60,7 +62,12 @@ export default function SessionRoutes() {
         </Button>
       </main>
     );
+  if (user && pathname === '/profile') return <ProfilePage user={user} />;
   if (user)
     return pathname === '/home' ? <HomePage user={user} /> : <Navigate to="/home" replace />;
-  return pathname === '/login' ? <LoginPage /> : <Navigate to="/login" replace />;
+  return pathname === '/login' ? (
+    <LoginPage />
+  ) : (
+    <Navigate to="/login" replace state={changed ? 'password-changed' : null} />
+  );
 }

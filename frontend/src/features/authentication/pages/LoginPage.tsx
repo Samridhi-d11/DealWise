@@ -3,7 +3,7 @@ import { isAxiosError } from 'axios';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useDispatch } from 'react-redux';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/shared/components/ui/button';
 import { AuthLayout } from '@/app/layouts/AuthLayout';
 import { Field } from '@/shared/components/Field';
@@ -12,6 +12,7 @@ import { login } from '../api/session';
 import { signedIn } from '../sessionSlice';
 
 export function LoginPage() {
+  const changed = useLocation().state === 'password-changed';
   const dispatch = useDispatch();
   const form = useForm<Credentials>({
     resolver: zodResolver(loginSchema),
@@ -43,6 +44,11 @@ export function LoginPage() {
         >
           <h1>Welcome back</h1>
           <p>Log in to your DealWise account.</p>
+          {changed && (
+            <p role="status" className="mt-4 rounded-xl bg-muted p-3 text-sm text-primary">
+              Password updated. Log in with your new password.
+            </p>
+          )}
           <div className="dw-fields">
             <Field
               wide

@@ -102,7 +102,7 @@ internal sealed class AccountSessions(
         return db.Users.Where(u => u.Id == userId && u.IsActive &&
                 Tokens.Any(t => t.UserId == u.Id && t.SessionId == sessionId &&
                     t.RevokedAt == null && t.ExpiresAt > now))
-            .Select(u => new AccountProfile(u.FullName, u.Email!)).SingleOrDefaultAsync(token);
+            .Select(u => new AccountProfile(u.FullName, u.Email!, u.PhoneNumber!)).SingleOrDefaultAsync(token);
     }
 
     private void Audit(long? userId, short kind, bool success, string traceId, DateTime now) =>
