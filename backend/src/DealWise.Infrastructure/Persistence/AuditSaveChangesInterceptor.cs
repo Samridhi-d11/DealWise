@@ -1,4 +1,5 @@
 using DealWise.Domain.Shared;
+using DealWise.Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
@@ -26,6 +27,17 @@ internal sealed class AuditSaveChangesInterceptor(TimeProvider clock) : SaveChan
         if (context is null) return;
 
         var now = clock.GetUtcNow().UtcDateTime;
+        foreach (var user in context.ChangeTracker.Entries<ApplicationUser>())
+        {
+            if (user.State == EntityState.Added)
+                user.Property(u => u.CreatedAt).CurrentValue = now;
+            else if (user.State == EntityState.Modified)
+            {
+                user.Property(u => u.CreatedAt).IsModified = false;
+                user.Property(u => u.UpdatedAt).CurrentValue = now;
+            }
+        }
+
         foreach (var entry in context.ChangeTracker.Entries<AuditableEntity>())
         {
             if (entry.State == EntityState.Added)

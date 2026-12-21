@@ -1,6 +1,6 @@
 # DW-007 · Migration and acceptance plan
 
-Design only. The proposed sequence follows [foreign key dependencies](diagrams/dealwise-erd.md). Review each physical slice before coding. Each row may split into smaller migrations. Names are proposals.
+DW-015 · [Phase 2.1 account persistence](diagrams/account-persistence-erd.md) implements steps 1 and 2 for disposable testing. The approved account-first order supersedes the paused discovery proposal. Future catalog work must extend the same snapshot. All remaining steps are proposals following [foreign key dependencies](diagrams/dealwise-erd.md).
 
 | Step | Migration | Tables introduced |
 | --- | --- | --- |

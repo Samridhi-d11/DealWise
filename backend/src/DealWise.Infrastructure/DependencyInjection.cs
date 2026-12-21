@@ -1,5 +1,6 @@
 using DealWise.Application.Abstractions.Persistence;
 using DealWise.Infrastructure.Persistence;
+using DealWise.Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,7 +14,7 @@ public static class DependencyInjection
         return services;
     }
 
-    // Opt in only when a database provider and its configuration have been approved.
+    // Opt in explicitly. The health-only host does not open a database connection.
     public static IServiceCollection AddPersistence(
         this IServiceCollection services, Action<DbContextOptionsBuilder> configureProvider)
     {
@@ -24,6 +25,11 @@ public static class DependencyInjection
             options.AddInterceptors(provider.GetRequiredService<AuditSaveChangesInterceptor>());
         });
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<DealWiseDbContext>());
+        services.AddIdentityCore<ApplicationUser>(options =>
+        {
+            options.User.RequireUniqueEmail = true;
+            options.SignIn.RequireConfirmedEmail = true;
+        }).AddRoles<ApplicationRole>().AddEntityFrameworkStores<DealWiseDbContext>();
         return services;
     }
 }
