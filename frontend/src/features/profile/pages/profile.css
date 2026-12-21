@@ -1,0 +1,135 @@
+.dw-profile {
+  min-height: 100vh;
+  background: #f6f8f6;
+  color: #17352f;
+  overflow-wrap: anywhere;
+}
+.dw-profile header {
+  background: white;
+  border-bottom: 1px solid #dde7e3;
+}
+.dw-profile nav,
+.profile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.dw-profile nav {
+  max-width: 1120px;
+  margin: auto;
+  padding: 18px 5%;
+}
+.dw-profile main {
+  width: min(90%, 800px);
+  margin: auto;
+  padding: 36px 0;
+}
+.dw-profile h1 {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.dw-profile h2 {
+  font-size: 18px;
+  font-weight: 650;
+}
+.dw-profile section {
+  margin: 20px 0;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #dce6e1;
+  background: white;
+}
+.profile-summary,
+.profile-saved,
+.profile-home,
+.profile-details dt,
+.profile-security :is(span, button) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.profile-summary,
+.profile-saved {
+  background: #e1f4ec;
+  padding: 24px;
+  gap: 16px;
+}
+.profile-summary span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #006452;
+  color: white;
+  width: 60px;
+  height: 60px;
+  font-size: 21px;
+  font-weight: 600;
+}
+.profile-summary strong {
+  font-size: 21px;
+}
+.profile-summary p,
+.profile-details dt {
+  color: #536a65;
+  font-size: 14px;
+}
+.profile-body {
+  padding: 24px;
+}
+.profile-details {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr 1fr;
+  gap: 18px;
+  margin-top: 24px;
+}
+.profile-details dt svg {
+  width: 16px;
+}
+.profile-details dd {
+  margin-top: 6px;
+  font-weight: 500;
+}
+.profile-security,
+.profile-body form {
+  margin-top: 18px;
+}
+.profile-security button,
+.profile-home,
+.profile-saved {
+  color: #006452;
+  font-weight: 600;
+  font-size: 14px;
+}
+.profile-security button:enabled {
+  cursor: pointer;
+}
+.profile-security button:disabled {
+  opacity: 0.45;
+}
+.profile-saved {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 10px;
+}
+@media (max-width: 680px) {
+  .profile-details {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .profile-body,
+  .profile-summary {
+    padding: 16px;
+  }
+  .dw-profile main {
+    padding: 20px 0;
+  }
+  .profile-security {
+    flex-wrap: wrap;
+  }
+  .profile-home {
+    font-size: 13px;
+  }
+}

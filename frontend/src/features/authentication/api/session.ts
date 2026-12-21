@@ -4,7 +4,7 @@ import type { Profile } from '../sessionSlice';
 import type { Credentials } from '../validation/login';
 
 const options = { headers: { 'X-DealWise': '1' } };
-const protectedApi = axios.create({
+export const protectedApi = axios.create({
   baseURL: httpClient.defaults.baseURL ?? '/',
   timeout: httpClient.defaults.timeout ?? 10000,
 });

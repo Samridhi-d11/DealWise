@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Security.Claims;
 using DealWise.Api.Authentication;
 using DealWise.Application.Accounts;
 using FluentValidation;
@@ -43,6 +45,25 @@ public sealed class SessionController(
         if (sessions is null) return StatusCode(503);
         if (Request.Cookies[CookieName] is { Length: 65 } secret)
             await sessions.LogoutAsync(secret, HttpContext.TraceIdentifier, token);
+        Response.Cookies.Delete(CookieName, CookieSettings());
+        return NoContent();
+    }
+
+    [Authorize]
+    [HttpPost("change-password")]
+    public async Task<IActionResult> ChangePassword(ChangePasswordRequest request,
+        [FromServices] IValidator<ChangePasswordRequest> passwordValidator, CancellationToken token)
+    {
+        if (!TrustedRequest()) return StatusCode(403);
+        var store = HttpContext.RequestServices.GetService<IProfileStore>();
+        if (store is null) return StatusCode(503);
+        await passwordValidator.ValidateAndThrowAsync(request, token);
+        var id = long.Parse(User.FindFirstValue("sub")!, CultureInfo.InvariantCulture);
+        var result = await store.ChangePasswordAsync(id, request, HttpContext.TraceIdentifier, token);
+        if (result == PasswordChangeResult.InvalidPassword)
+            return Problem(statusCode: 422, title: "Current password is incorrect.");
+        if (result != PasswordChangeResult.Changed)
+            return Problem(statusCode: 409, title: "Could not change password. Please try again.");
         Response.Cookies.Delete(CookieName, CookieSettings());
         return NoContent();
     }

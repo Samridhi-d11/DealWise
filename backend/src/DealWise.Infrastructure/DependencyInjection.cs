@@ -19,6 +19,7 @@ public static class DependencyInjection
     public static IServiceCollection AddPersistence(
         this IServiceCollection services, Action<DbContextOptionsBuilder> configureProvider)
     {
+        services.AddScoped<IProfileStore, ProfileStore>();
         services.AddScoped<IAccountSessions, AccountSessions>();
         services.AddScoped<IRegistrationStore, RegistrationStore>();
         services.AddScoped<AuditSaveChangesInterceptor>();

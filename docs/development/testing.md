@@ -43,7 +43,14 @@ The Phase 0.4 local review approved the connection overview. The tooling smoke t
 | DW-019-AC08 | Expired session | Fail renewal | Return to login without looping | Phase 2.3 | [Test][sessions] |
 | DW-019-AC09 | Login and signup | Follow links | Navigate in both directions | Phase 2.3 | [Test][sessions] |
 | DW-019-AC10 | Two tabs | Log out elsewhere | Clear the other tab | Phase 2.3 | [Test][sessions] |
+| DW-020-AC01 | Signed out | Open profile | Redirect to login | Phase 2.4 | [Test][profile] |
+| DW-020-AC02 | Personal information | Change name and cancel | Read-only email and original values | Phase 2.4 | [Test][profile] |
+| DW-020-AC03 | Invalid details | Submit blank name and invalid mobile | Field errors prevent saving | Phase 2.4 | [Test][profile] |
+| DW-020-AC04 | Profile update | Retry after failure | Only changed fields sent and welcome updated | Phase 2.4 | [Test][profile] |
+| DW-020-AC05 | Change password | Reuse password and mismatch confirmation | Prevent submission and discard on cancel | Phase 2.4 | [Test][profile] |
+| DW-020-AC06 | Wrong current password | Correct and retry | Only required fields sent and session cleared with login notice | Phase 2.4 | [Test][profile] |
 
+[profile]: ../../frontend/src/features/profile/pages/ProfilePage.test.tsx
 [sessions]: ../../frontend/src/features/authentication/SessionRoutes.test.tsx
 [signup]: ../../frontend/src/features/registration/pages/SignupPage.test.tsx
 [connection]: ../../frontend/src/features/system/ConnectionPage.test.tsx
