@@ -29,7 +29,7 @@ public static class DependencyInjection
         {
             options.User.RequireUniqueEmail = true;
             options.SignIn.RequireConfirmedEmail = true;
-        }).AddRoles<ApplicationRole>().AddEntityFrameworkStores<DealWiseDbContext>();
+        }).AddUserStore<AccountStore>();
         return services;
     }
 }

@@ -4,7 +4,7 @@ DW-007 · 68 proposed tables across seven [relationship views](diagrams/dealwise
 
 ## Reading the model
 
-- Default PK is generated signed BIGINT `id`. Pair PK means the two listed foreign keys together replace id. Identity framework keys take precedence, including integer claim IDs. Foreign keys use the type of their target. The diagram resolves ambiguous names. A question mark means nullable.
+- Default PK is generated signed BIGINT `id`. Pair PK means the two listed foreign keys together replace id. Foreign keys use the type of their target. The diagram resolves ambiguous names. A question mark means nullable.
 - `public_id` is a required unique UUID v4 in BINARY(16). Use one tested byte order. Expose IDs as strings. Codes are stable, names editable. Index every foreign key unless already covered by a leftmost index prefix.
 - `audit` expands to created_at, created_by?, updated_at?, updated_by?. Actor IDs are nullable BIGINT. `window` means valid_from inclusive and valid_until? exclusive. `evidence` means source_url and verified_at? with an unknown date preventing verified use.
 - Store UTC instants as DATETIME(6), delivery dates as DATE, flags as BOOLEAN, counts as INT, money as DECIMAL(18,2) INR, rates and conversion factors as DECIMAL(18,6). Require nonnegative prices and charges. A percentage of 5 means 5%. Bound percentages to 0–100. Unknown money stays NULL.
@@ -18,12 +18,6 @@ DW-007 · 68 proposed tables across seven [relationship views](diagrams/dealwise
 | Entity table | Fields in addition to default key | Constraints and access paths |
 | --- | --- | --- |
 | `users` | full_name, phone_number, is_active, last_login_at?, created_at, updated_at?, Identity fields | Unique normalized email and username. Required contact phone. Email is the login. |
-| `roles` | name, normalized_name, description?, concurrency_stamp? | Unique normalized_name |
-| `user_roles` | user_id, role_id | Pair PK |
-| `user_claims` | user_id, claim_type?, claim_value? | Identity key |
-| `role_claims` | role_id, claim_type?, claim_value? | Identity key |
-| `user_logins` | user_id, login_provider, provider_key, provider_display_name? | PK login_provider + provider_key |
-| `user_tokens` | user_id, login_provider, name, value? | PK user_id + login_provider + name |
 | `refresh_tokens` | user_id, replaced_by_token_id?, token_hash, session_id, token_family_id, created_at, expires_at, revoked_at?, revocation_reason? | Unique token_hash and successor. Index user and session, expiry |
 | `authentication_events` | user_id?, event_type, is_successful, failure_reason_code?, occurred_at, correlation_id | Index user and time. No sensitive payload |
 | `user_addresses` | user_id, public_id, address_type, custom_label?, address_line_1, address_line_2?, address_line_3?, address_line_4?, city, district?, state, postal_code, is_default, audit | Unique generated default owner. Index user |

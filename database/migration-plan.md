@@ -1,22 +1,23 @@
 # DW-007 · Migration and acceptance plan
 
-DW-015 · [Phase 2.1 account persistence](diagrams/account-persistence-erd.md) implements steps 1 and 2 for disposable testing. The approved account-first order supersedes the paused discovery proposal. Future catalog work must extend the same snapshot. All remaining steps are proposals following [foreign key dependencies](diagrams/dealwise-erd.md).
+DW-015 · [Phase 2.1 account persistence](diagrams/account-persistence-erd.md) implements steps 1 and 2 for disposable testing. DW-017 limits step 3 to email and password accounts. Stop application writes, verify all six tables are empty and test the backup before applying it. The approved account-first order supersedes the paused discovery proposal. Future catalog work must extend the same snapshot. All remaining steps are proposals following [foreign key dependencies](diagrams/dealwise-erd.md).
 
-| Step | Migration | Tables introduced |
+| Step | Migration | Table changes |
 | --- | --- | --- |
 | 1 | InitialIdentity | users, roles, user_roles, user_claims, role_claims, user_logins, user_tokens, refresh_tokens, authentication_events |
 | 2 | AddAddresses | user_addresses, postal_offices |
-| 3 | AddMerchantCatalog | merchants, merchant_domains |
-| 4 | AddWallet | banks, card_networks, card_products, card_partners, card_product_networks, user_cards, membership_plans, user_memberships |
-| 5 | AddCardBenefits | reward_programs, card_benefits, card_benefit_rules |
-| 6 | AddProductCatalog | categories, brands, products, product_variants, product_images, attribute_definitions, variant_attributes, product_identifiers |
-| 7 | AddListingsAndObservations | data_providers, merchant_listings, listing_price_observations, listing_availability |
-| 8 | AddPromotions | offers, coupons, offer_merchants, offer_banks, offer_cards, offer_categories, offer_product_variants, offer_memberships, offer_rules, offer_tiers, offer_stacking_rules |
-| 9 | AddVouchers | gift_card_providers, gift_card_offers, gift_card_denominations |
-| 10 | AddComparisons | search_history, comparisons, comparison_results, comparison_discounts |
-| 11 | AddWishlistAndLists | wishlist_items, shopping_lists, shopping_list_items |
-| 12 | AddSavedPlans | optimization_runs, optimization_plans, optimization_orders, optimization_order_items, optimization_discounts |
-| 13 | AddProductResearch | listing_ratings, review_sources, product_reviews, sentiment_analyses, sentiment_sources, product_recommendations |
+| 3 | RemoveUnusedIdentityTables | Remove empty roles, user_roles, role_claims, user_claims, user_logins and user_tokens. Rollback restores empty definitions. |
+| 4 | AddMerchantCatalog | merchants, merchant_domains |
+| 5 | AddWallet | banks, card_networks, card_products, card_partners, card_product_networks, user_cards, membership_plans, user_memberships |
+| 6 | AddCardBenefits | reward_programs, card_benefits, card_benefit_rules |
+| 7 | AddProductCatalog | categories, brands, products, product_variants, product_images, attribute_definitions, variant_attributes, product_identifiers |
+| 8 | AddListingsAndObservations | data_providers, merchant_listings, listing_price_observations, listing_availability |
+| 9 | AddPromotions | offers, coupons, offer_merchants, offer_banks, offer_cards, offer_categories, offer_product_variants, offer_memberships, offer_rules, offer_tiers, offer_stacking_rules |
+| 10 | AddVouchers | gift_card_providers, gift_card_offers, gift_card_denominations |
+| 11 | AddComparisons | search_history, comparisons, comparison_results, comparison_discounts |
+| 12 | AddWishlistAndLists | wishlist_items, shopping_lists, shopping_list_items |
+| 13 | AddSavedPlans | optimization_runs, optimization_plans, optimization_orders, optimization_order_items, optimization_discounts |
+| 14 | AddProductResearch | listing_ratings, review_sources, product_reviews, sentiment_analyses, sentiment_sources, product_recommendations |
 
 ## Before the first migration
 

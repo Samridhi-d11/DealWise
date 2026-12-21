@@ -19,6 +19,8 @@ Read README.md, docs/ROADMAP.md, docs/development/standards.md, docs/development
 
 ## Engineering rules
 
+- Implement only explicitly agreed requirements. Keep relational data in third normal form. Justify each table and column against a current use case. Exclude redundant storage and unused framework features. Ask before expanding scope.
+
 - Apply SOLID, DRY, KISS and YAGNI proportionately. Use focused classes, short methods, high cohesion, low coupling, clear naming and reusable components. Prefer composition. Never invent layers, interfaces, future features or generic utilities to meet a metric. Follow the size review thresholds in docs/development/standards.md.
 - React with strict TypeScript, ASP.NET Core 10 modular monolith and MySQL 8.0. Observe frontend/AGENTS.md and backend/AGENTS.md. Use database/AGENTS.md for all SQL, EF mappings and migrations, regardless of path. Detailed architecture and schema require separate approval.
 - Keep credentials, OTPs, tokens, full addresses and sensitive payloads out of Git, logs, fixtures and provider calls. Use synthetic or sanitized fixtures. No paid calls or sharing personal data with providers without specific authorization.
