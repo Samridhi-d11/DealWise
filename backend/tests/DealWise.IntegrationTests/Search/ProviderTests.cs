@@ -71,13 +71,18 @@ public sealed class ProviderTests
     [InlineData("₹ 1,299\nMRP ₹1,999", 1299)]
     [InlineData("EMI from ₹99 per month\n₹1,299.50\nM.R.P.: ₹1,999", 1299.50)]
     public void Page_price_needs_the_mrp_line_after_it(string text, decimal expected) =>
-        Assert.Equal(expected, TavilyPrices.Price(text));
+        Assert.Equal(expected, TavilyPrices.Read(text)?.Price);
 
     [Theory]
     [InlineData("₹1,299")]
     [InlineData("Save ₹500\nwith exchange")]
     [InlineData("₹1,299\nMRP ₹1,999\n₹1,499\nMRP ₹1,999")]
-    public void Unclear_page_prices_stay_unknown(string text) => Assert.Null(TavilyPrices.Price(text));
+    public void Unclear_page_prices_stay_unknown(string text) => Assert.Null(TavilyPrices.Read(text));
+
+    [Fact]
+    public void Page_lines_stop_at_the_price() =>
+        Assert.Equal(["Phone A (Black, 256 GB)", "8 GB RAM"],
+            TavilyPrices.Read("Phone A (Black, 256 GB)\r\n\n 8 GB RAM \n₹1,299\nMRP ₹1,999\nPhone B 12 GB RAM")!.Lines);
 
     [Theory]
     [InlineData(HttpStatusCode.InternalServerError, "{}")]

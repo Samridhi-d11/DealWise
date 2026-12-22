@@ -18,6 +18,14 @@ public static class VariantMatcher
         return result;
     }
 
+    // Completes a listing from its own page. Only lines that name the wanted product count,
+    // and an attribute they disagree on stays unknown.
+    public static ProductText Confirm(ProductText wanted, ProductText listing, IEnumerable<string> lines) =>
+        lines.Select(ProductText.Parse)
+            .Where(line => wanted.Model.All(line.Model.Contains) && wanted.Markers.SetEquals(line.Markers))
+            .ToArray() is { Length: > 0 } named
+            ? listing.CompletedBy(named[0].WithAttributes(Agreed(named))) : listing;
+
     // Attributes the query left open and the exact matches disagree on. The user must choose one.
     public static VariantAttributes[] Choices(ProductText wanted, IEnumerable<ProductText> matches)
     {
@@ -33,6 +41,9 @@ public static class VariantMatcher
 
     // Fill in attributes that every match which mentions them agrees on.
     public static VariantAttributes Resolve(ProductText wanted, IEnumerable<ProductText> matches) =>
-        wanted.Attributes.With(matches.SelectMany(m => m.Attributes.Values).Distinct()
-            .GroupBy(v => v.Key).Where(g => g.Count() == 1).Select(g => g.Single()));
+        wanted.Attributes.With(Agreed(matches).Values);
+
+    private static VariantAttributes Agreed(IEnumerable<ProductText> texts) =>
+        new(texts.SelectMany(t => t.Attributes.Values).Distinct()
+            .GroupBy(v => v.Key).Where(g => g.Count() == 1).Select(g => g.Single()).ToDictionary());
 }

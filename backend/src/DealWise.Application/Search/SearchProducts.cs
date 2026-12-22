@@ -20,14 +20,15 @@ public sealed class SearchProducts(IProductCatalog catalog, IEnumerable<IProduct
 
         var found = await source.SearchAsync(words!.Trim(), stores, token);
         var observed = clock.GetUtcNow().UtcDateTime;
-        var matched = found.Select(listing => new Candidate(listing, Read(listing), wanted))
-            .Where(c => c.Match != VariantMatch.Different).ToArray();
-        var exact = matched.Where(c => c.Match == VariantMatch.Exact).ToArray();
-        var choices = VariantMatcher.Choices(wanted, exact.Select(c => c.Text));
-        if (choices.Length > 0)
+        var matched = Matching(found.Select(listing => new Candidate(listing, Read(listing), wanted)))
+            .GroupBy(c => c.Listing.Link.Url).Select(Merge).ToArray();
+        // A choice is asked for before any store page is read, because those reads cost credits.
+        if (Choices(wanted, matched).Length == 0) matched = Matching(await ReadPagesAsync(matched, wanted, token));
+        if (Choices(wanted, matched) is { Length: > 0 } choices)
             return Empty(wanted, source, observed) with { Choices = choices.Select(c => Choice(wanted, c)).ToArray() };
 
-        var priced = await FillPricesAsync(exact, token);
+        var exact = Exact(matched);
+        var priced = exact.Select(c => c.Listing).ToArray();
         var attributes = VariantMatcher.Resolve(wanted, exact.Select(c => c.Text));
         var id = priced.Any(p => p.Price is not null)
             ? await catalog.RecordAsync(wanted, attributes, priced, source.Code, observed, token) : (Guid?)null;
@@ -45,22 +46,33 @@ public sealed class SearchProducts(IProductCatalog catalog, IEnumerable<IProduct
     private static ProductText Read(FoundListing listing) =>
         ProductText.Parse(listing.Title).CompletedBy(ProductText.Parse(listing.Link.Words));
 
-    private async Task<FoundListing[]> FillPricesAsync(Candidate[] exact, CancellationToken token)
+    private static Candidate[] Matching(IEnumerable<Candidate> candidates) =>
+        candidates.Where(c => c.Match != VariantMatch.Different).ToArray();
+
+    private static Candidate[] Exact(Candidate[] matched) => matched.Where(c => c.Match == VariantMatch.Exact).ToArray();
+
+    private static VariantAttributes[] Choices(ProductText wanted, Candidate[] matched) =>
+        VariantMatcher.Choices(wanted, Exact(matched).Select(c => c.Text));
+
+    // One batch. Pages of confirmed variants come first, then those whose title was too short to tell.
+    private async Task<Candidate[]> ReadPagesAsync(Candidate[] matched, ProductText wanted, CancellationToken token)
     {
-        var listings = exact.Select(c => c.Listing).GroupBy(l => l.Link.Url).Select(Merge).ToArray();
-        var missing = listings.Where(l => l.Price is null && l.Availability != Availability.OutOfStock)
-            .Select(l => l.Link.Url).Take(MaximumDetailLookups).ToArray();
-        if (missing.Length == 0 || details.FirstOrDefault() is not { } reader) return listings;
-        var prices = await reader.ReadAsync(missing, token);
-        return listings.Select(l => l.Price is null && prices.TryGetValue(l.Link.Url, out var price)
-            ? l with { Price = price } : l).ToArray();
+        var unclear = matched.Where(c => c.Listing.Availability != Availability.OutOfStock
+                && (c.Listing.Price is null || c.Match == VariantMatch.Uncertain))
+            .OrderByDescending(c => c.Match).Select(c => c.Listing.Link.Url).Take(MaximumDetailLookups).ToArray();
+        if (unclear.Length == 0 || details.FirstOrDefault() is not { } reader) return matched;
+        var pages = await reader.ReadAsync(unclear, token);
+        return matched.Select(c => pages.TryGetValue(c.Listing.Link.Url, out var page)
+            ? new Candidate(c.Listing with { Price = c.Listing.Price ?? page.Price },
+                VariantMatcher.Confirm(wanted, c.Text, page.Lines), wanted) : c).ToArray();
     }
 
-    // Conflicting quotes for one page cannot be trusted, so the price becomes unknown.
-    private static FoundListing Merge(IGrouping<string, FoundListing> page)
+    // One page can appear twice. Its clearest title counts, and conflicting quotes make the price unknown.
+    private static Candidate Merge(IGrouping<string, Candidate> page)
     {
-        var quotes = page.Where(l => l.Price is not null).DistinctBy(l => l.Price).Take(2).ToArray();
-        return quotes.Length == 1 ? quotes[0] : page.First() with { Price = null };
+        var clearest = page.MaxBy(c => c.Match)!;
+        var quotes = page.Where(c => c.Listing.Price is not null).DistinctBy(c => c.Listing.Price).Take(2).ToArray();
+        return clearest with { Listing = quotes.Length == 1 ? quotes[0].Listing : clearest.Listing with { Price = null } };
     }
 
     private static SearchResult Compare(SearchResult result, FoundListing[] exact, IEnumerable<FoundListing> uncertain)

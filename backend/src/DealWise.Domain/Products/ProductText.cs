@@ -42,6 +42,8 @@ public sealed partial class ProductText
             new VariantAttributes(agreed.Concat(extra).ToDictionary()));
     }
 
+    public ProductText WithAttributes(VariantAttributes attributes) => new(Model.ToArray(), Markers, attributes);
+
     public static ProductText Parse(string text)
     {
         var remaining = " " + Separators().Replace(text.ToLowerInvariant().Replace("gray", "grey", StringComparison.Ordinal), " ") + " ";
