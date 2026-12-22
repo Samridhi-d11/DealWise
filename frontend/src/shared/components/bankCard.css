@@ -1,6 +1,7 @@
 .dw-bank {
-  --tone: #14473b;
-  --deep: #08241e;
+  --tone: #d9f3e4;
+  --edge: #aedcc3;
+  --name: #0a4a3c;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -10,27 +11,31 @@
   overflow: hidden;
   border-radius: 18px;
   background:
-    radial-gradient(circle at 105% -10%, #ffffff2b 0 34%, transparent 34.5%),
-    radial-gradient(circle at 105% -10%, #ffffff14 0 52%, transparent 52.5%),
-    linear-gradient(140deg, var(--tone), var(--deep));
-  color: white;
+    radial-gradient(circle at 105% -10%, #ffffff80 0 34%, transparent 34.5%),
+    radial-gradient(circle at 105% -10%, #ffffff4d 0 52%, transparent 52.5%),
+    linear-gradient(140deg, var(--tone), var(--edge));
+  color: var(--name);
   overflow-wrap: anywhere;
 }
 .dw-bank[data-tone='navy'] {
-  --tone: #24468f;
-  --deep: #101f47;
+  --tone: #dfe9ff;
+  --edge: #b4c9f5;
+  --name: #1b3576;
 }
 .dw-bank[data-tone='rust'] {
-  --tone: #a3421d;
-  --deep: #561c0c;
+  --tone: #ffe6d6;
+  --edge: #f7c0a0;
+  --name: #7a2d0e;
 }
 .dw-bank[data-tone='plum'] {
-  --tone: #8d1f50;
-  --deep: #450d27;
+  --tone: #fbdfea;
+  --edge: #eeb2ca;
+  --name: #74173f;
 }
 .dw-bank[data-tone='blue'] {
-  --tone: #14649c;
-  --deep: #0a3252;
+  --tone: #d8effc;
+  --edge: #a3d3ef;
+  --name: #0c4a73;
 }
 .dw-bank-top {
   display: flex;
@@ -60,7 +65,7 @@
 }
 .dw-bank p {
   margin-top: 3px;
-  color: #ffffffd9;
+  color: inherit;
   font-size: 14px;
 }
 .dw-bank[data-small] {

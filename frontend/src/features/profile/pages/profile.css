@@ -46,16 +46,17 @@
 .profile-summary {
   gap: 18px;
   padding: 30px 28px;
-  background: radial-gradient(circle at 95% 0, #1c6a56 0 120px, transparent 121px), var(--forest);
-  color: white;
+  background:
+    radial-gradient(circle at 95% 0, #ffffff8c 0 120px, transparent 121px),
+    linear-gradient(130deg, var(--mint), var(--leaf));
 }
 .profile-summary span {
   flex: none;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--lime);
-  color: var(--forest);
+  background: var(--primary);
+  color: white;
   width: 60px;
   height: 60px;
   font-size: 21px;
@@ -70,7 +71,7 @@
   font-size: 14px;
 }
 .profile-summary p {
-  color: #d5e6de;
+  color: #36544a;
 }
 .profile-body {
   padding: 24px;

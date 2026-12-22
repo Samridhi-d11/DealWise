@@ -13,17 +13,19 @@
 }
 
 :root {
-  --background: #f3f4ee;
+  --background: #f7faf6;
   --foreground: #10231e;
-  --primary: #0a6a53;
+  --primary: #0b7158;
   --primary-foreground: #fff;
-  --border: #dfe3da;
+  --border: #d9e6de;
   --card: #fff;
-  --muted: #ebeee6;
+  --muted: #eaf2ec;
   --muted-foreground: #51625b;
-  --forest: #0c382f;
-  --lime: #d4f45f;
-  --tint: #e6f3e4;
+  --deep: #0a4a3c;
+  --mint: #e2f5ea;
+  --leaf: #c9ecd8;
+  --lime: #dcf3b0;
+  --tint: #e4f5ec;
   --field: #8a9d95;
   /* What you pay, what comes off now, what comes back later. */
   --pay: #00866a;

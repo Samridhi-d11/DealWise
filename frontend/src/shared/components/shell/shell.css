@@ -14,15 +14,12 @@
   height: 100dvh;
   padding: 26px 16px;
   overflow-y: auto;
-  background: var(--forest);
-  color: white;
+  border-right: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--mint), #eff9ea);
+  color: var(--foreground);
 }
 .dw-shell > header .dw-brand {
   padding: 0 10px;
-  color: white;
-}
-.dw-shell > header .dw-brand svg {
-  color: var(--lime);
 }
 .dw-shell nav {
   display: grid;
@@ -32,7 +29,7 @@
   display: block;
   margin-bottom: 6px;
   padding: 0 12px;
-  color: #a9c7bb;
+  color: #4a665c;
   font-size: 13px;
 }
 .dw-shell nav a {
@@ -42,19 +39,19 @@
   min-height: 44px;
   padding: 0 12px;
   border-radius: 12px;
-  color: #dcebe4;
+  color: #28473d;
   font-weight: 550;
 }
 .dw-shell nav a:hover {
-  background: #ffffff14;
+  background: #ffffffb3;
 }
 .dw-shell nav a[aria-current='page'] {
-  background: var(--lime);
-  color: var(--forest);
-  font-weight: 700;
+  background: white;
+  box-shadow: 0 1px 4px #0a4a3c1f;
+  color: var(--primary);
+  font-weight: 750;
 }
 .dw-shell > header :focus-visible {
-  outline-color: var(--lime);
   outline-offset: 2px;
 }
 .dw-back {
@@ -92,7 +89,8 @@
     display: flex;
     gap: 0;
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-    background: var(--forest);
+    border-top: 1px solid var(--border);
+    background: #f0faf3;
   }
   .dw-shell nav span,
   .dw-shell nav li:not([data-tab]),

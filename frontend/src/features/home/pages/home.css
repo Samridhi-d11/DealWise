@@ -6,8 +6,9 @@
   padding: clamp(24px, 4vw, 52px);
   overflow: hidden;
   border-radius: 28px;
-  background: radial-gradient(circle at 92% 12%, #1c6a56 0 30%, transparent 30.3%), var(--forest);
-  color: white;
+  background:
+    radial-gradient(circle at 92% 12%, #ffffff8c 0 30%, transparent 30.3%),
+    linear-gradient(130deg, var(--mint), var(--leaf) 75%, #e3f6c8);
 }
 .dw-hero > div {
   min-width: 0;
@@ -19,25 +20,14 @@
 .dw-hero h1 + p {
   max-width: 46ch;
   margin-top: 14px;
-  color: #d5e6de;
+  color: #36544a;
   font-size: 17px;
 }
 .dw-hero .dw-search {
   margin: 26px 0 0;
 }
-.dw-hero .dw-search [role='alert'] {
-  color: #ffd2c4;
-}
-.dw-hero .dw-search button {
-  background: var(--lime);
-  color: var(--forest);
-}
 .dw-hero .dw-recent a {
-  background: #ffffff1f;
-  color: white;
-}
-.dw-hero :focus-visible {
-  outline-color: var(--lime);
+  background: #ffffffc7;
 }
 .dw-hero-art {
   width: 100%;
@@ -52,7 +42,7 @@
   width: min(100%, 270px);
   justify-self: center;
   transform: rotate(5deg);
-  filter: drop-shadow(0 6px 10px #00000040);
+  filter: drop-shadow(0 6px 10px #0a4a3c33);
 }
 .dw-fan li:nth-child(2) {
   transform: translateY(34px) rotate(-1deg);
@@ -62,11 +52,11 @@
 }
 .dw-fan p {
   padding-top: 18px;
-  color: #d5e6de;
+  color: #36544a;
   text-align: center;
 }
 .dw-cards main .dw-fan p a {
-  color: var(--lime);
+  color: var(--primary);
   font-weight: 600;
 }
 .dw-setup {

@@ -250,7 +250,7 @@
   padding: 5px 12px;
   border-radius: 20px;
   background: var(--lime);
-  color: var(--forest);
+  color: var(--deep);
   font-weight: 700;
 }
 .dw-cards h2.dw-product {
@@ -267,18 +267,18 @@
 }
 .dw-card-item.dw-best,
 .dw-plan {
-  border-color: var(--forest);
-  background: var(--forest);
-  color: white;
+  border-color: #a9d9bf;
+  background: linear-gradient(140deg, var(--mint), var(--leaf));
+  color: var(--foreground);
 }
 .dw-best p,
 .dw-best .profile-row,
 .dw-plan p {
-  color: #dcebe4;
+  color: #36544a;
 }
 .dw-best .dw-offer-price,
 .dw-plan .dw-offer-price {
-  color: white;
+  color: var(--deep);
 }
 .dw-card-item .dw-gap {
   color: #9c4a10;
@@ -356,16 +356,16 @@
   line-height: 1.1;
 }
 .dw-plan .dw-meter {
-  background: #ffffff2b;
+  background: white;
 }
 .dw-plan .dw-meter i {
-  background: var(--lime);
+  background: var(--pay);
 }
 .dw-plan [data-over='true'] i {
-  background: #ffa27f;
+  background: #c65a2e;
 }
 .dw-plan .dw-budget p {
-  color: white;
+  color: var(--foreground);
   font-weight: 650;
 }
 .dw-list-card svg {
@@ -389,7 +389,7 @@
   margin: 0;
 }
 .dw-card-item .dw-bank p {
-  color: #ffffffd9;
+  color: inherit;
 }
 .dw-card-item.dw-pass {
   overflow: hidden;
@@ -475,7 +475,7 @@
   margin: -11px;
   border: 4px solid white;
   border-radius: 50%;
-  background: var(--forest);
+  background: var(--primary);
   box-shadow: 0 1px 4px #0005;
 }
 @media (max-width: 480px) {
@@ -487,7 +487,7 @@
   color: var(--foreground);
 }
 .dw-card-item.dw-best .dw-offer-price {
-  color: white;
+  color: var(--deep);
 }
 .dw-offer-lines [data-part] dt {
   position: relative;
