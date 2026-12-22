@@ -1,0 +1,109 @@
+[
+  {
+    "issuerCode": "ICICI",
+    "productCode": "AMAZON_PAY",
+    "name": "Amazon Pay",
+    "type": "Credit",
+    "networks": [],
+    "source": "https://www.icici.bank.in/personal-banking/cards/credit-card/amazon-pay-credit-card",
+    "observedUtc": "2026-12-22T05:58:16.8463575Z",
+    "matchedText": "Amazon Pay ICICI Bank Credit Card"
+  },
+  {
+    "issuerCode": "AXIS",
+    "productCode": "FLIPKART_CREDIT",
+    "name": "Flipkart",
+    "type": "Credit",
+    "networks": [],
+    "source": "https://www.axis.bank.in/cards/credit-card/flipkart-axisbank-credit-card",
+    "observedUtc": "2026-12-22T05:58:17.2687716Z",
+    "matchedText": "Flipkart Axis Bank Credit Card"
+  },
+  {
+    "issuerCode": "SBI_CARD",
+    "productCode": "CASHBACK",
+    "name": "Cashback",
+    "type": "Credit",
+    "networks": [],
+    "source": "https://www.sbicard.com/en/faq/cashback-sbi-card-faq.page",
+    "observedUtc": "2026-12-22T05:58:17.7929453Z",
+    "matchedText": "Cashback SBI Card"
+  },
+  {
+    "issuerCode": "HDFC",
+    "productCode": "MILLENNIA_CREDIT",
+    "name": "Millennia",
+    "type": "Credit",
+    "networks": [],
+    "source": "https://www.hdfc.bank.in/credit-cards/millennia-credit-card",
+    "observedUtc": "2026-12-22T05:58:18.6063461Z",
+    "matchedText": "Millennia Credit Card"
+  },
+  {
+    "issuerCode": "AXIS",
+    "productCode": "ACE",
+    "name": "ACE",
+    "type": "Credit",
+    "networks": [],
+    "source": "https://www.axis.bank.in/cards/credit-card/axis-bank-ace-credit-card",
+    "observedUtc": "2026-12-22T05:58:18.9928354Z",
+    "matchedText": "ACE Credit Card"
+  },
+  {
+    "issuerCode": "HDFC",
+    "productCode": "MILLENNIA_DEBIT",
+    "name": "Millennia",
+    "type": "Debit",
+    "networks": [],
+    "source": "https://www.hdfc.bank.in/debit-cards/millennia-debit-card",
+    "observedUtc": "2026-12-22T05:58:19.3512178Z",
+    "matchedText": "Millennia Debit Card"
+  },
+  {
+    "issuerCode": "SBI",
+    "productCode": "GLOBAL_INTERNATIONAL",
+    "name": "Global International",
+    "type": "Debit",
+    "networks": [
+      "RUPAY",
+      "MASTERCARD",
+      "VISA"
+    ],
+    "source": "https://sbi.bank.in/en/web/personal-banking/cards/debit-card/sbi-global-international-debit-car/",
+    "observedUtc": "2026-12-22T05:58:19.8040048Z",
+    "matchedText": "Global International Debit Card"
+  },
+  {
+    "issuerCode": "AXIS",
+    "productCode": "FLIPKART_DEBIT",
+    "name": "Flipkart",
+    "type": "Debit",
+    "networks": [
+      "VISA",
+      "MASTERCARD"
+    ],
+    "source": "https://www.axis.bank.in/cards/debit-card/flipkart-debit-card",
+    "observedUtc": "2026-12-22T05:58:20.1093448Z",
+    "matchedText": "Flipkart Debit Card"
+  },
+  {
+    "issuerCode": "HDFC",
+    "productCode": "EASYSHOP_PLATINUM",
+    "name": "Easyshop Platinum",
+    "type": "Debit",
+    "networks": [],
+    "source": "https://www.hdfc.bank.in/debit-cards/easyshop-platinum-debit-card",
+    "observedUtc": "2026-12-22T05:58:20.5089242Z",
+    "matchedText": "Easyshop Platinum Debit Card"
+  },
+  {
+    "issuerCode": "ICICI",
+    "productCode": "PLATINUM_CHIP",
+    "name": "Platinum",
+    "type": "Debit",
+    "networks": [],
+    "source": "https://www.icici.bank.in/personal-banking/cards/debit-card/platinum-chip-card",
+    "observedUtc": "2026-12-22T05:58:20.9749891Z",
+    "matchedText": "Platinum Debit Card"
+  }
+]
