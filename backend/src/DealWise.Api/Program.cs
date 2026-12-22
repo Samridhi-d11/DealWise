@@ -17,6 +17,8 @@ builder.Host.UseDefaultServiceProvider(options =>
 builder.Services.AddApplication().AddInfrastructure();
 AccessTokens.Configure(builder);
 builder.Services.AddControllers();
+builder.Services.AddPostalLookup();
+builder.Services.AddRateLimiter(RequestLimits.Configure);
 builder.Services.AddProblemDetails(options =>
     options.CustomizeProblemDetails = details =>
         details.ProblemDetails.Extensions["traceId"] = details.HttpContext.TraceIdentifier);
@@ -57,6 +59,7 @@ if (app.Environment.IsDevelopment() &&
 }
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.MapControllers();
 app.Run();
 

@@ -1,3 +1,4 @@
+import { typeIds } from '@/shared/validation/address';
 import { isAxiosError } from 'axios';
 import { httpClient } from '@/shared/api/httpClient';
 import type { Registration } from '../validation/registration';
@@ -8,7 +9,7 @@ export async function registerAccount(data: Registration) {
   try {
     const result = await httpClient.post('auth/register', {
       ...fields,
-      addressType: { Home: 1, Office: 2, Other: 3 }[addressType],
+      addressType: typeIds[addressType],
     });
     return result.status === 201 ? 'created' : 'failed';
   } catch (error) {

@@ -1,8 +1,9 @@
+using DealWise.Application.Addresses;
 using DealWise.Domain.Accounts;
 
 namespace DealWise.Application.Accounts;
 
-public sealed class RegistrationRequest
+public sealed class RegistrationRequest : IAddressFields
 {
     public required string FullName { get; init; }
     public required string Email { get; init; }

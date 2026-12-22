@@ -1,11 +1,19 @@
-import session from '@/features/authentication/sessionSlice';
-import { configureStore } from '@reduxjs/toolkit';
+import session, { signedOut, passwordUpdated } from '@/features/authentication/sessionSlice';
+import { configureStore, createListenerMiddleware, isAnyOf } from '@reduxjs/toolkit';
 import { baseApi } from '@/shared/api/baseApi';
 
 export function createAppStore() {
+  const cleanup = createListenerMiddleware();
+  cleanup.startListening({
+    matcher: isAnyOf(signedOut, passwordUpdated),
+    effect: (_, api) => {
+      api.dispatch(baseApi.util.resetApiState());
+    },
+  });
   return configureStore({
+    devTools: false,
     reducer: { session, [baseApi.reducerPath]: baseApi.reducer },
-    middleware: (defaults) => defaults().concat(baseApi.middleware),
+    middleware: (defaults) => defaults().prepend(cleanup.middleware).concat(baseApi.middleware),
   });
 }
 

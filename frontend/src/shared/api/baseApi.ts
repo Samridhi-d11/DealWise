@@ -1,22 +1,44 @@
-import axios, { type AxiosRequestConfig } from 'axios';
+import { signedOut } from '@/features/authentication/sessionSlice';
+import axios, { type AxiosError, type AxiosRequestConfig } from 'axios';
 import { createApi, type BaseQueryFn } from '@reduxjs/toolkit/query/react';
 import { httpClient } from './httpClient';
 
 interface ApiFailure {
+  code?: string;
   status: number | 'NETWORK' | 'TIMEOUT' | 'INVALID_RESPONSE';
 }
 
-type Request = Pick<AxiosRequestConfig, 'method' | 'params' | 'data'> & { url: string };
+type Request = Pick<AxiosRequestConfig, 'method' | 'params' | 'data'> & {
+  url: string;
+  authenticated?: boolean;
+};
 
-const axiosQuery: BaseQueryFn<Request, unknown, ApiFailure> = async (request, { signal }) => {
+function errorStatus(error: AxiosError): ApiFailure['status'] {
+  return error.response?.status ?? (error.code === 'ECONNABORTED' ? 'TIMEOUT' : 'NETWORK');
+}
+
+function failure(status: ApiFailure['status'], body: unknown): ApiFailure {
+  if (body && typeof body === 'object' && 'code' in body && typeof body.code === 'string') {
+    return { status, code: body.code };
+  }
+  return { status };
+}
+
+const axiosQuery: BaseQueryFn<Request, unknown, ApiFailure> = async (
+  { authenticated, ...request },
+  { signal, dispatch },
+) => {
   try {
-    const response = await httpClient.request<unknown>({ ...request, signal });
+    const client = authenticated
+      ? (await import('@/features/authentication/api/session')).protectedApi
+      : httpClient;
+    const response = await client.request<unknown>({ ...request, signal });
     return { data: response.data, meta: { status: response.status } };
   } catch (error) {
     if (!axios.isAxiosError(error)) throw error;
-    const status =
-      error.response?.status ?? (error.code === 'ECONNABORTED' ? 'TIMEOUT' : 'NETWORK');
-    return { error: { status } };
+    const status = errorStatus(error);
+    if (authenticated && status === 401) dispatch(signedOut());
+    return { error: failure(status, error.response?.data) };
   }
 };
 

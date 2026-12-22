@@ -1,3 +1,5 @@
+using DealWise.Application.Addresses;
+using DealWise.Infrastructure.Addresses;
 using DealWise.Application.Accounts;
 using DealWise.Application.Abstractions.Persistence;
 using DealWise.Infrastructure.Persistence;
@@ -19,6 +21,12 @@ public static class DependencyInjection
     public static IServiceCollection AddPersistence(
         this IServiceCollection services, Action<DbContextOptionsBuilder> configureProvider)
     {
+        services.AddScoped<IAddressStore, AddressStore>();
+        services.AddScoped<IAddressQueries, AddressQueries>();
+        services.AddScoped<CreateAddress>();
+        services.AddScoped<UpdateAddress>();
+        services.AddScoped<DeleteAddress>();
+        services.AddScoped<SetDefaultAddress>();
         services.AddScoped<IProfileStore, ProfileStore>();
         services.AddScoped<IAccountSessions, AccountSessions>();
         services.AddScoped<IRegistrationStore, RegistrationStore>();

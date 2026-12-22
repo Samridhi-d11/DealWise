@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Navigate, useLocation } from 'react-router-dom';
 import { isAxiosError } from 'axios';
@@ -10,6 +10,7 @@ import { ProfilePage } from '@/features/profile/pages/ProfilePage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 
+const AddressesPage = lazy(() => import('@/features/addresses/pages/AddressesPage'));
 function useRestore() {
   const dispatch = useDispatch();
   const [state, setState] = useState<'checking' | 'ready' | 'failed'>('checking');
@@ -62,9 +63,11 @@ export default function SessionRoutes() {
         </Button>
       </main>
     );
-  if (user && pathname === '/profile') return <ProfilePage user={user} />;
-  if (user)
+  if (user) {
+    if (pathname === '/addresses') return <AddressesPage />;
+    if (pathname === '/profile') return <ProfilePage user={user} />;
     return pathname === '/home' ? <HomePage user={user} /> : <Navigate to="/home" replace />;
+  }
   return pathname === '/login' ? (
     <LoginPage />
   ) : (

@@ -49,7 +49,39 @@ The Phase 0.4 local review approved the connection overview. The tooling smoke t
 | DW-020-AC04 | Profile update | Retry after failure | Only changed fields sent and welcome updated | Phase 2.4 | [Test][profile] |
 | DW-020-AC05 | Change password | Reuse password and mismatch confirmation | Prevent submission and discard on cancel | Phase 2.4 | [Test][profile] |
 | DW-020-AC06 | Wrong current password | Correct and retry | Only required fields sent and session cleared with login notice | Phase 2.4 | [Test][profile] |
+| DW-021-AC01 | Signed out | Open addresses | Login shown without loading private data | Phase 2.5 | [Test][addresses] |
+| DW-021-AC02 | Profile | Follow Manage addresses | Address list opens | Phase 2.5 | [Test][addresses] |
+| DW-021-AC03 | Two saved addresses | Load the list | Default appears first with badge | Phase 2.5 | [Test][addresses] |
+| DW-021-AC04 | Saved list | Open Add | Blank fields and Home selected | Phase 2.5 | [Test][address-forms] |
+| DW-021-AC05 | New address | Select Other | Custom label appears | Phase 2.5 | [Test][address-forms] |
+| DW-021-AC06 | Custom draft | Switch to Home | Label hidden | Phase 2.5 | [Test][address-forms] |
+| DW-021-AC07 | Empty form | Submit invalid PIN | Validation blocks save and lookup | Phase 2.5 | [Test][address-forms] |
+| DW-021-AC08 | New Office | Save | One new card and refreshed list | Phase 2.5 | [Test][address-forms] |
+| DW-021-AC09 | Duplicate edit | Save | Conflict shown and input retained | Phase 2.5 | [Test][address-forms] |
+| DW-021-AC10 | Pending creation | Double click Save | Only one write sent | Phase 2.5 | [Test][address-forms] |
+| DW-021-AC11 | Existing address | Edit | Prefilled fields without PIN lookup | Phase 2.5 | [Test][address-forms] |
+| DW-021-AC12 | Unchanged edit | Check Update | Button disabled | Phase 2.5 | [Test][address-forms] |
+| DW-021-AC13 | Edited details | Cancel and discard | Original remains | Phase 2.5 | [Test][address-forms] |
+| DW-021-AC14 | Dirty drawer | Close and keep editing | Draft retained | Phase 2.5 | [Test][address-forms] |
+| DW-021-AC15 | Second address | Set as default | Refreshed list shows new default first | Phase 2.5 | [Test][addresses] |
+| DW-021-AC16 | Ordinary address | Click Delete | Confirmation before request | Phase 2.5 | [Test][addresses] |
+| DW-021-AC17 | Delete confirmation | Cancel | Address retained | Phase 2.5 | [Test][addresses] |
+| DW-021-AC18 | Ordinary address | Confirm delete | Only selected card removed | Phase 2.5 | [Test][addresses] |
+| DW-021-AC19 | Default address | Select replacement and delete | Replacement required and submitted | Phase 2.5 | [Test][addresses] |
+| DW-021-AC20 | Only address | Check Delete | Disabled with explanation | Phase 2.5 | [Test][addresses] |
+| DW-021-AC21 | Valid PIN | Wait for lookup | State and district suggested | Phase 2.5 | [Test][address-forms] |
+| DW-021-AC22 | Lookup fails | Type state manually and retry | Manual correction preserved | Phase 2.5 | [Test][address-forms] |
+| DW-021-AC23 | Two overlapping lookups | Resolve older result last | Latest PIN wins | Phase 2.5 | [Test][address-forms] |
+| DW-021-AC24 | List network failure | Retry | Addresses loaded | Phase 2.5 | [Test][addresses] |
+| DW-021-AC25 | Expired session | Receive unauthorized response | Return to login | Phase 2.5 | [Test][addresses] |
+| DW-021-AC26 | Cached addresses | Sign out | Cache and cards cleared | Phase 2.5 | [Test][addresses] |
+| DW-021-AC27 | Different session after refresh | Retry expired mutation | No write replay | Phase 2.5 | [Test][addresses] |
+| DW-021-AC28 | Clean drawer | Escape | Focus returns to opener | Phase 2.5 | [Test][address-forms] |
+| DW-021-AC29 | Rejected duplicate | Correct and save | Error clears and update succeeds | Phase 2.5 | [Test][address-forms] |
+| DW-021-AC30 | Address list | Follow Back to profile | Profile opens | Phase 2.5 | [Test][addresses] |
 
+[addresses]: ../../frontend/src/features/addresses/pages/AddressesPage.test.tsx
+[address-forms]: ../../frontend/src/features/addresses/pages/AddressForms.test.tsx
 [profile]: ../../frontend/src/features/profile/pages/ProfilePage.test.tsx
 [sessions]: ../../frontend/src/features/authentication/SessionRoutes.test.tsx
 [signup]: ../../frontend/src/features/registration/pages/SignupPage.test.tsx
