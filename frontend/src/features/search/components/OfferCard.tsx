@@ -1,5 +1,6 @@
 import { ExternalLink } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
+import { Rating } from '@/shared/components/Rating';
 import { formatMoney } from '@/shared/utils/money';
 import type { StoreOffer } from '../api/searchApi';
 
@@ -30,6 +31,7 @@ export function OfferCard({ offer, best, sample }: Props) {
         {amount === null ? 'Price not confirmed' : formatMoney(amount)}
       </p>
       <p className="text-sm">{offer.title}</p>
+      <Rating value={offer.rating} total={offer.ratingCount} merchant={offer.merchant} />
       <dl className="dw-offer-lines text-sm">
         <div>
           <dt>Listed price</dt>

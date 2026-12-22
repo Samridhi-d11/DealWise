@@ -20,7 +20,7 @@ Deliver one small, verified change per branch. Each row represents a milestone. 
 | 5 | Offers and payments | Coupons, bank promotions, vouchers and rewards. Test exclusions, caps, order of application and payable vs effective totals. [DW-028](../database/diagrams/offers.md) awaits review |
 | 6 | Lists and budget | Quantities, thresholds and split orders. Verify against exhaustive results for small baskets. [DW-029](../database/diagrams/shopping-lists.md) awaits review |
 | 7 | Wishlist and search history | Save, reopen and delete user-owned records. [DW-030](../database/diagrams/wishlist-history.md) awaits review |
-| 8 | Reviews and alternatives | Merchant-specific counts, evidence-backed sentiment and comparable alternatives |
+| 8 | Reviews and alternatives | Merchant-specific counts, evidence-backed sentiment and comparable alternatives. [DW-031](../database/diagrams/ratings-alternatives.md) awaits review without sentiment, which needs an approved review source |
 | 9 | Price history | Trailing 12 months, partial coverage, low, high, percent above low and rule-based suggestion only |
 | 10 | Release readiness | Accessibility, security, performance, deployment and tested recovery |
 

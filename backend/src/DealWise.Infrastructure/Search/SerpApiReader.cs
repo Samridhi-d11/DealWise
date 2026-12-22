@@ -24,16 +24,27 @@ internal static partial class SerpApiReader
     {
         if (StoreLink.Read(Text(item, "link"), stores) is not { } link || Text(item, "title") is not { } title)
             return null;
-        var top = Child(Child(item, "rich_snippet"), "top");
-        var notes = Strings(top).Append(Text(item, "snippet") ?? string.Empty).ToArray();
+        // Google puts the same store details above or below the snippet text.
+        var snippet = Child(item, "rich_snippet");
+        JsonElement[] blocks = [Child(snippet, "top"), Child(snippet, "bottom")];
+        var details = blocks.Select(block => Child(block, "detected_extensions")).ToArray();
+        var notes = blocks.SelectMany(Strings).Append(Text(item, "snippet") ?? string.Empty).ToArray();
         return new FoundListing(link, title.Length <= 300 ? title : title[..300],
-            Price(Child(top, "detected_extensions")), Delivery(notes), Stock(notes));
+            details.Select(Price).FirstOrDefault(price => price is not null), Delivery(notes), Stock(notes),
+            details.Select(Rating).FirstOrDefault(rating => rating is not null));
     }
 
     private static decimal? Price(JsonElement details) =>
         Text(details, "currency") is "₹" or "INR" && details.TryGetProperty("price", out var value)
         && value.ValueKind == JsonValueKind.Number && value.TryGetDecimal(out var price)
         && price is > 0 and < 100_000_000 ? decimal.Round(price, 2) : null;
+
+    // A rating without its count is not evidence, so both must be present.
+    private static FoundRating? Rating(JsonElement details) =>
+        Child(details, "rating") is { ValueKind: JsonValueKind.Number } rating && rating.TryGetDecimal(out var value)
+        && Child(details, "reviews") is { ValueKind: JsonValueKind.Number } reviews && reviews.TryGetInt32(out var count)
+        && value is >= 0.01m and <= ListingRating.Highest && count > 0
+            ? new FoundRating(decimal.Round(value, 2), count) : null;
 
     private static decimal? Delivery(string[] notes)
     {

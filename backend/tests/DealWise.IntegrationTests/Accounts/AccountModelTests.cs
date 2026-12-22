@@ -14,7 +14,7 @@ public sealed class AccountModelTests
         string[] tables =
         [
             "authentication_events", "banks", "card_benefits", "card_networks", "card_product_networks", "card_products",
-            "listing_price_observations", "membership_plans", "merchant_domains", "merchant_listings", "merchants",
+            "listing_price_observations", "listing_ratings", "membership_plans", "merchant_domains", "merchant_listings", "merchants",
             "offer_products", "offer_stacking_rules", "offers", "postal_offices", "product_variants", "products", "refresh_tokens", "reward_programs",
             "search_history", "shopping_list_items", "shopping_lists", "user_addresses",
             "user_cards", "user_memberships", "users", "voucher_offers", "wishlist_items"

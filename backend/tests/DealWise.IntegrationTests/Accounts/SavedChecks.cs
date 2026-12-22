@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using DealWise.Application.Saved;
-using DealWise.Application.Search;
 using DealWise.Domain.Saved;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,7 +21,8 @@ internal static class SavedChecks
         client.DefaultRequestHeaders.Authorization = new("Bearer", jwt);
         await using var scope = app.Services.CreateAsyncScope();
         await VerifyHistoryAsync(client, scope.ServiceProvider.GetRequiredService<IHistoryStore>());
-        await VerifyWishlistAsync(client, scope.ServiceProvider.GetRequiredService<IWishlistStore>());
+        await VerifyWishlistAsync(client, scope.ServiceProvider.GetRequiredService<IWishlistStore>(),
+            await ProductChecks.PhoneAsync(scope.ServiceProvider));
     }
 
     private static async Task VerifyHistoryAsync(HttpClient client, IHistoryStore store)
@@ -41,10 +41,9 @@ internal static class SavedChecks
         Assert.Equal(HttpStatusCode.NotFound, (await client.DeleteAsync($"{History}/{entry.Id}")).StatusCode);
     }
 
-    private static async Task VerifyWishlistAsync(HttpClient client, IWishlistStore store)
+    private static async Task VerifyWishlistAsync(HttpClient client, IWishlistStore store, Guid phone)
     {
-        var found = await client.GetFromJsonAsync<SearchResult>("/api/v1/search?q=aster%20n5%20mint%2012gb%20ram%20256gb");
-        var route = $"{Wishlist}/{found!.VariantId}";
+        var route = $"{Wishlist}/{phone}";
         Assert.Equal(HttpStatusCode.NotFound, (await client.PutAsync($"{Wishlist}/{Guid.NewGuid()}", null)).StatusCode);
         for (var i = 0; i < 2; i++) Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsync(route, null)).StatusCode);
         var saved = Assert.Single((await client.GetFromJsonAsync<WishlistEntry[]>(Wishlist))!);

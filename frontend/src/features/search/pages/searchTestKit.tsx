@@ -24,6 +24,8 @@ export const offer: StoreOffer = {
   availability: 'InStock',
   exactVariant: true,
   rank: 2,
+  rating: null,
+  ratingCount: null,
 };
 export const cheaper: StoreOffer = {
   ...offer,
@@ -34,6 +36,8 @@ export const cheaper: StoreOffer = {
   deliveryCharge: 49,
   total: 42048,
   rank: 1,
+  rating: 4.4,
+  ratingCount: 5210,
 };
 export const found: SearchResult = {
   product: 'Aster N5',

@@ -12,6 +12,8 @@ const offer = z.object({
   availability: z.enum(['Unknown', 'InStock', 'OutOfStock']),
   exactVariant: z.boolean(),
   rank: z.number().nullable(),
+  rating: z.number().nullable(),
+  ratingCount: z.number().nullable(),
 });
 const result = z.object({
   product: z.string(),

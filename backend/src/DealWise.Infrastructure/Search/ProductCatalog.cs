@@ -67,7 +67,22 @@ internal sealed class ProductCatalog(DealWiseDbContext db) : IProductCatalog
         await db.SaveChangesAsync(token);
         db.AddRange(rows.Select(x => new PriceObservation(x.row.Id, provider, x.found.Price!.Value,
             x.found.DeliveryCharge, x.found.Availability, observedAt)));
+        await AddRatingsAsync(rows.Where(x => x.found.Rating is not null)
+            .Select(x => (x.row.Id, x.found.Rating!)).ToArray(), provider, observedAt, token);
         await db.SaveChangesAsync(token);
+    }
+
+    private async Task AddRatingsAsync((long Listing, FoundRating Rating)[] found, string provider,
+        DateTime observedAt, CancellationToken token)
+    {
+        var ids = found.Select(f => f.Listing).ToArray();
+        var known = await db.Set<ListingRating>().Where(r => ids.Contains(r.MerchantListingId))
+            .ToDictionaryAsync(r => r.MerchantListingId, token);
+        foreach (var (listing, rating) in found)
+        {
+            if (known.TryGetValue(listing, out var saved)) saved.Update(provider, rating.Value, rating.Count, observedAt);
+            else db.Add(new ListingRating(listing, provider, rating.Value, rating.Count, observedAt));
+        }
     }
 
     private MerchantListing Track(MerchantListing listing) => db.Add(listing).Entity;

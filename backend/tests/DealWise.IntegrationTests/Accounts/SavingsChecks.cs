@@ -78,18 +78,20 @@ internal static class SavingsChecks
         await client.DeleteAsync("/api/v1/cards/" + cards!.Saved.Single().PublicId);
     }
 
-    // Without the sample source the invented offers must disappear, and old prices must not be used.
+    // Without the sample source the invented prices and offers must disappear, and old prices must not be used.
     private static async Task VerifyLiveModeAsync(WebApplicationFactory<Program> app, Guid variant)
     {
         await using var scope = app.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<DealWiseDbContext>();
         var live = new Infrastructure.Savings.SavingsReader(db, []);
-        var prices = await live.PricesAsync([variant], DateTime.UtcNow.AddHours(-1), default);
+        Assert.Empty(await live.PricesAsync([variant], DateTime.UtcNow.AddHours(-1), default));
+        var sample = new Infrastructure.Savings.SavingsReader(db, [new Infrastructure.Search.SampleSource()]);
+        var prices = await sample.PricesAsync([variant], DateTime.UtcNow.AddHours(-1), default);
         Assert.Equal(3, prices.Length);
         var order = new Order(prices[0].MerchantId, [new OrderLine(prices[0].ProductId, 42999)], 0);
         var book = await live.OffersAsync(prices.Select(p => p.MerchantId).ToArray(), DateTime.UtcNow, default);
         Assert.Empty(book.For(order, DateTime.UtcNow, new HashSet<long>()));
-        Assert.Empty(await live.PricesAsync([variant], DateTime.UtcNow.AddHours(1), default));
+        Assert.Empty(await sample.PricesAsync([variant], DateTime.UtcNow.AddHours(1), default));
         Assert.True(await db.Set<PriceObservation>().AnyAsync());
     }
 

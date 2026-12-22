@@ -4,6 +4,7 @@ using DealWise.Domain.Memberships;
 using DealWise.Domain.Products;
 using DealWise.Domain.Savings;
 using DealWise.Infrastructure.Persistence;
+using DealWise.Infrastructure.Search;
 using Microsoft.EntityFrameworkCore;
 
 namespace DealWise.Infrastructure.Savings;
@@ -16,7 +17,7 @@ internal sealed class SavingsReader(DealWiseDbContext db, IEnumerable<IProductSo
 
     public async Task<CurrentPrice[]> PricesAsync(IReadOnlyCollection<Guid> variants, DateTime since, CancellationToken token)
     {
-        var rows = await (from o in db.Set<PriceObservation>()
+        var rows = await (from o in db.Set<PriceObservation>().From(sample)
                           join l in db.Set<MerchantListing>() on o.MerchantListingId equals l.Id
                           join v in db.Set<ProductVariant>() on l.ProductVariantId equals v.Id
                           join m in db.Set<Merchant>() on l.MerchantId equals m.Id

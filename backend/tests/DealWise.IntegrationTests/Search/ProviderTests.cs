@@ -21,10 +21,10 @@ public sealed class ProviderTests
         var stub = new Stub(HttpStatusCode.OK, """
             {"organic_results":[
               {"title":"Phone A","link":"https://www.amazon.in/Phone-A/dp/B0TEST0001?tag=x",
-               "rich_snippet":{"top":{"detected_extensions":{"price":123.5,"currency":"₹"},"extensions":["₹123.50","In stock","Free delivery"]}}},
+               "rich_snippet":{"top":{"detected_extensions":{"price":123.5,"currency":"₹","rating":4.26,"reviews":1840},"extensions":["₹123.50","In stock","Free delivery"]}}},
               {"title":"Phone B","link":"https://www.flipkart.com/phone-b/p/itm1",
-               "rich_snippet":{"top":{"detected_extensions":{"price":99,"currency":"$"},"extensions":["₹40 delivery"]}}},
-              {"title":"Phone C","link":"https://www.flipkart.com/phone-c/p/itm2","snippet":"Currently unavailable. Free delivery over ₹499"},
+               "rich_snippet":{"top":{"detected_extensions":{"price":99,"currency":"$"},"extensions":["₹40 delivery"]},"bottom":{"detected_extensions":{"rating":4.9}}}},
+              {"title":"Phone C","link":"https://www.flipkart.com/phone-c/p/itm2","rich_snippet":{"bottom":{"detected_extensions":{"price":75,"currency":"₹","rating":9,"reviews":3}}},"snippet":"Currently unavailable. Free delivery over ₹499"},
               {"title":"Listing page","link":"https://www.flipkart.com/search?q=phone"},
               {"title":"Lookalike","link":"https://amazon.in.example.org/dp/B0TEST0001"},
               {"title":"Insecure","link":"http://www.amazon.in/dp/B0TEST0001"},
@@ -37,7 +37,10 @@ public sealed class ProviderTests
         Assert.Equal((123.5m, 0m, Availability.InStock), (found[0].Price, found[0].DeliveryCharge, found[0].Availability));
         Assert.Equal("https://www.amazon.in/Phone-A/dp/B0TEST0001", found[0].Link.Url);
         Assert.Equal((null, 40m, Availability.Unknown), (found[1].Price, found[1].DeliveryCharge, found[1].Availability));
-        Assert.Equal((null, null, Availability.OutOfStock), (found[2].Price, found[2].DeliveryCharge, found[2].Availability));
+        Assert.Equal((75m, null, Availability.OutOfStock), (found[2].Price, found[2].DeliveryCharge, found[2].Availability));
+        Assert.Equal(new FoundRating(4.26m, 1840), found[0].Rating);
+        Assert.Null(found[1].Rating);
+        Assert.Null(found[2].Rating);
         Assert.Contains("phone%20%26%20more", stub.Address);
         Assert.Contains("site%3Asamsung.com%2Fin", stub.Address);
     }

@@ -23,6 +23,7 @@ internal static class RequestLimits
         Limit(options, "benefits-read", 60);
         Limit(options, "search", 15);
         Limit(options, "savings-read", 60);
+        Limit(options, "products-read", 60);
         Limit(options, "saved-read", 60);
         Limit(options, "saved-write", 60);
         Limit(options, "lists-read", 60);

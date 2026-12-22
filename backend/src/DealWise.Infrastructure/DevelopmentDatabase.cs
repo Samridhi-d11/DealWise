@@ -79,6 +79,7 @@ public static class DevelopmentDatabase
         await db.Set<ShoppingListItem>().AnyAsync();
         await db.Set<WishlistItem>().AnyAsync();
         await db.Set<SearchRecord>().AnyAsync();
-        Console.WriteLine("Connected to dealwise_dev. Migration history matches and all 28 application tables are readable.");
+        await db.Set<ListingRating>().AnyAsync();
+        Console.WriteLine("Connected to dealwise_dev. Migration history matches and all 29 application tables are readable.");
     }
 }

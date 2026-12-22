@@ -78,7 +78,8 @@ public sealed class SearchProducts(IProductCatalog catalog, IEnumerable<IProduct
     private static decimal? Total(FoundListing listing) => listing.Price + listing.DeliveryCharge;
 
     private static StoreOffer Offer(FoundListing l, bool exact, int? rank) => new(l.Link.Store.Code, l.Link.Store.Name,
-        l.Title, l.Link.Url, l.Price, l.DeliveryCharge, Total(l), l.Availability.ToString(), exact, rank);
+        l.Title, l.Link.Url, l.Price, l.DeliveryCharge, Total(l), l.Availability.ToString(), exact, rank,
+        l.Rating?.Value, l.Rating?.Count);
 
     private sealed record Candidate(FoundListing Listing, ProductText Text, ProductText Wanted)
     {

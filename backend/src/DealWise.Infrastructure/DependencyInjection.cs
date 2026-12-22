@@ -1,4 +1,5 @@
 using DealWise.Application.Addresses;
+using DealWise.Application.Alternatives;
 using DealWise.Application.Benefits;
 using DealWise.Application.Cards;
 using DealWise.Application.Lists;
@@ -46,6 +47,8 @@ public static class DependencyInjection
         services.AddScoped<CachedSearch>();
         services.AddScoped<ISavingsReader, SavingsReader>();
         services.AddScoped<CompareSavings>();
+        services.AddScoped<IAlternativeReader, AlternativeReader>();
+        services.AddScoped<FindAlternatives>();
         services.AddScoped<IWishlistStore, WishlistStore>();
         services.AddScoped<IHistoryStore, HistoryStore>();
         services.AddScoped<ReadWishlist>();

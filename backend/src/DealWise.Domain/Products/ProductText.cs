@@ -9,6 +9,7 @@ public sealed partial class ProductText
 {
     private static readonly FrozenSet<string> Editions = Words(
         "ultra plus pro max mini fe edge lite air refurbished renewed used preowned unboxed");
+    private static readonly FrozenSet<string> Used = Words("refurbished renewed used preowned unboxed");
     private static readonly FrozenSet<string> Accessories = Words(
         "case cover protector charger cable strap skin adapter holder stand tempered compatible replacement bundle combo");
     private static readonly FrozenSet<string> Colours = Words(
@@ -23,6 +24,8 @@ public sealed partial class ProductText
     public IReadOnlyList<string> Model { get; }
     public FrozenSet<string> Markers { get; }
     public VariantAttributes Attributes { get; }
+    public bool IsAccessory => Markers.Overlaps(Accessories);
+    public bool IsUsed => Markers.Overlaps(Used);
     public bool IsUsable => Model.Count > 0 && Model.Any(word => word.Length > 1);
 
     // Word order in titles is not meaningful, so the key is sorted.

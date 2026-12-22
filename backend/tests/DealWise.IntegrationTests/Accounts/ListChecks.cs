@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using DealWise.Application.Lists;
-using DealWise.Application.Search;
 using DealWise.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -28,7 +27,8 @@ internal static class ListChecks
         Assert.Equal(("Festival", 50000m, 0), (list.Name, list.Budget, list.Items));
         var route = $"{Route}/{list.Id}";
 
-        var phone = await VariantAsync(client, "aster n5 mint 12gb ram 256gb");
+        await using var scope = app.Services.CreateAsyncScope();
+        var phone = await ProductChecks.PhoneAsync(scope.ServiceProvider);
         await VerifyItemsAsync(client, route, phone);
         await VerifyPlanAsync(client, route);
         await VerifyOwnerAsync(app, list.Id, phone);
@@ -79,7 +79,4 @@ internal static class ListChecks
         foreach (var sql in new[] { "UPDATE shopping_list_items SET quantity=0", "UPDATE shopping_lists SET budget_amount=0" })
             Assert.Equal(3819, (await Assert.ThrowsAsync<MySqlException>(() => db.Database.ExecuteSqlRawAsync(sql))).Number);
     }
-
-    private static async Task<Guid> VariantAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<SearchResult>("/api/v1/search?q=" + Uri.EscapeDataString(query)))!.VariantId!.Value;
 }

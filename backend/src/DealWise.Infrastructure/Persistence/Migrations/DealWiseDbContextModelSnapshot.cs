@@ -979,6 +979,51 @@ namespace DealWise.Infrastructure.Persistence.Migrations
                     b.ToTable("user_memberships", (string)null);
                 });
 
+            modelBuilder.Entity("DealWise.Domain.Products.ListingRating", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("int")
+                        .HasColumnName("rating_count");
+
+                    b.Property<long>("MerchantListingId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("merchant_listing_id");
+
+                    b.Property<DateTime>("ObservedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("observed_at");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("provider");
+
+                    b.Property<decimal>("Value")
+                        .HasPrecision(3, 2)
+                        .HasColumnType("decimal(3,2)")
+                        .HasColumnName("rating_value");
+
+                    b.HasKey("Id")
+                        .HasName("pk_listing_ratings");
+
+                    b.HasIndex("MerchantListingId")
+                        .IsUnique()
+                        .HasDatabaseName("uq_listing_ratings_merchant_listing_id");
+
+                    b.ToTable("listing_ratings", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_listing_ratings_count", "rating_count > 0");
+
+                            t.HasCheckConstraint("ck_listing_ratings_value", "rating_value > 0 AND rating_value <= 5");
+                        });
+                });
+
             modelBuilder.Entity("DealWise.Domain.Products.MerchantDomain", b =>
                 {
                     b.Property<long>("Id")
@@ -1997,6 +2042,16 @@ namespace DealWise.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_user_memberships_users_user_id");
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Products.ListingRating", b =>
+                {
+                    b.HasOne("DealWise.Domain.Products.MerchantListing", null)
+                        .WithMany()
+                        .HasForeignKey("MerchantListingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_listing_ratings_merchant_listings_merchant_listing_id");
                 });
 
             modelBuilder.Entity("DealWise.Domain.Products.MerchantDomain", b =>

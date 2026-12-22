@@ -1,4 +1,5 @@
 import { AddToList } from '@/features/lists/components/AddToList';
+import { Alternatives } from '@/features/products/components/Alternatives';
 import { WishlistButton } from '@/features/saved/components/WishlistButton';
 import { SavingsPanel } from '@/features/savings/components/SavingsPanel';
 import { Button } from '@/shared/components/ui/button';
@@ -49,6 +50,7 @@ function VariantActions({ variant }: { variant: string }) {
         <AddToList variant={variant} />
       </div>
       <SavingsPanel variant={variant} />
+      <Alternatives variant={variant} />
     </>
   );
 }
