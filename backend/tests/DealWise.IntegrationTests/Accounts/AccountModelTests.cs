@@ -13,8 +13,8 @@ public sealed class AccountModelTests
         Assert.False(db.Database.HasPendingModelChanges());
         string[] tables =
         [
-            "authentication_events", "banks", "card_networks", "card_product_networks", "card_products",
-            "membership_plans", "merchants", "postal_offices", "refresh_tokens", "user_addresses",
+            "authentication_events", "banks", "card_benefits", "card_networks", "card_product_networks", "card_products",
+            "membership_plans", "merchants", "postal_offices", "refresh_tokens", "reward_programs", "user_addresses",
             "user_cards", "user_memberships", "users"
         ];
         Assert.Equal(tables, db.Model.GetEntityTypes().Select(entity => entity.GetTableName()).Order());

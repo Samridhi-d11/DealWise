@@ -50,6 +50,11 @@ public sealed class AccountMigrationTests
         await migrator.MigrateAsync("AddMemberships");
         await VerifySchemaAsync(db, 5, 13);
         Assert.Equal(8, await db.Set<DealWise.Domain.Memberships.MembershipPlan>().CountAsync());
+        await migrator.MigrateAsync("AddCardBenefits");
+        await VerifySchemaAsync(db, 6, 15);
+        await BenefitChecks.VerifyConstraintsAsync(db);
+        await migrator.MigrateAsync("AddMemberships");
+        await VerifySchemaAsync(db, 5, 13);
         await migrator.MigrateAsync("AddMyCards");
         await VerifySchemaAsync(db, 4, 10);
         Assert.Equal(2, await db.Set<DealWise.Domain.Cards.UserCard>().CountAsync(c => c.UserId == user.Id));
@@ -69,9 +74,10 @@ public sealed class AccountMigrationTests
         await migrator.MigrateAsync("0");
         await VerifySchemaAsync(db, 0, 0);
         await migrator.MigrateAsync();
-        await VerifySchemaAsync(db, 5, 13);
+        await VerifySchemaAsync(db, 6, 15);
         Assert.Empty(await db.Users.AsNoTracking().ToListAsync());
         await CardMigrationChecks.ImportAsync(db);
+        await BenefitChecks.ImportAsync(db);
         await RegistrationChecks.VerifyAsync(connection);
     }
 
