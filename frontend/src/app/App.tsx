@@ -17,11 +17,18 @@ export function App() {
     >
       <Routes>
         <Route path="/signup" element={<SignupPage />} />
-        {['/', '/login', '/home', '/profile', '/addresses', '/cards', '/memberships'].map(
-          (path) => (
-            <Route key={path} path={path} element={<SessionRoutes />} />
-          ),
-        )}
+        {[
+          '/',
+          '/login',
+          '/home',
+          '/profile',
+          '/addresses',
+          '/cards',
+          '/memberships',
+          '/benefits',
+        ].map((path) => (
+          <Route key={path} path={path} element={<SessionRoutes />} />
+        ))}
         <Route element={<SystemLayout />}>
           {import.meta.env.DEV && <Route path="/system" element={<ConnectionPage />} />}
           <Route

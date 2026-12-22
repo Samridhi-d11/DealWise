@@ -1,0 +1,57 @@
+import { useForm } from 'react-hook-form';
+import { Button } from '@/shared/components/ui/button';
+import type { BenefitQuery, Merchant } from '../api/benefitsApi';
+
+type Props = { merchants: Merchant[]; busy: boolean; check: (query: BenefitQuery) => void };
+
+export function BenefitForm({ merchants, busy, check }: Props) {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({ defaultValues: { merchant: merchants[0]?.code ?? '', amount: '' } });
+  const submit = handleSubmit(({ merchant, amount }) =>
+    check({ merchant, amount: Number(amount) }),
+  );
+  return (
+    <form
+      className="dw-card-fields profile-body sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+      noValidate
+      onSubmit={(event) => void submit(event)}
+    >
+      <label>
+        Store
+        <select {...register('merchant')}>
+          {merchants.map((store) => (
+            <option key={store.code} value={store.code}>
+              {store.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Purchase amount (₹)
+        <input
+          inputMode="decimal"
+          aria-invalid={!!errors.amount}
+          aria-describedby={errors.amount && 'amount-error'}
+          {...register('amount', {
+            validate: (value) =>
+              (/^\d{1,8}(\.\d{1,2})?$/.test(value) &&
+                Number(value) >= 1 &&
+                Number(value) <= 10_000_000) ||
+              'Enter an amount from ₹1 to ₹1,00,00,000.',
+          })}
+        />
+      </label>
+      <Button type="submit" disabled={busy}>
+        {busy ? 'Checking…' : 'Check benefits'}
+      </Button>
+      {errors.amount && (
+        <p role="alert" id="amount-error">
+          {errors.amount.message}
+        </p>
+      )}
+    </form>
+  );
+}
