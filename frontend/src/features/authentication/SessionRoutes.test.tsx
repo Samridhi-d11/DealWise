@@ -9,6 +9,13 @@ import { createAppStore } from '@/app/store/store';
 import { httpClient } from '@/shared/api/httpClient';
 
 const userInfo = { fullName: 'Sample Shopper', email: 'shopper@example.invalid' };
+const homeData: Record<string, unknown> = {
+  cards: { products: [], saved: [] },
+  memberships: [],
+  lists: [],
+  wishlist: [],
+  history: [],
+};
 const denied = { isAxiosError: true, response: { status: 401 } };
 const adapter = vi.fn<AxiosAdapter>();
 const header = { headers: { 'X-DealWise': '1' } };
@@ -31,7 +38,7 @@ beforeEach(async () => {
   adapter.mockReset().mockImplementation((config) =>
     Promise.resolve({
       config,
-      data: userInfo,
+      data: homeData[config.url ?? ''] ?? userInfo,
       status: 200,
       statusText: 'OK',
       headers: {},
@@ -152,7 +159,8 @@ test('DW-019-AC07 | an expired access token triggers one refresh and one retry',
   const { post } = open('/home', true);
   post.mockResolvedValueOnce(issue());
   await home();
-  expect(adapter).toHaveBeenCalledTimes(2);
+  // Home also loads its own tiles, so count only the profile request that was refused.
+  expect(adapter.mock.calls.filter(([config]) => config.url === 'auth/me')).toHaveLength(2);
   expect(post).toHaveBeenCalledTimes(2);
   const first = adapter.mock.calls[0]?.[0].headers.get('Authorization');
   const second = adapter.mock.calls[1]?.[0].headers.get('Authorization');

@@ -1,11 +1,14 @@
+import { PriceSplit } from '@/shared/components/PriceSplit';
 import { formatMoney } from '@/shared/utils/money';
 import type { StoreSaving } from '../api/savingsApi';
 
 type Step = StoreSaving['steps'][number];
 
-function Line({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+type LineProps = { label: string; value: string; strong?: boolean; part?: 'pay' | 'off' | 'later' };
+
+function Line({ label, value, strong, part }: LineProps) {
   return (
-    <div className={strong ? 'border-t border-emerald-900/20 pt-2 font-semibold' : undefined}>
+    <div className={strong ? 'dw-sum' : undefined} data-part={part}>
       <dt>{label}</dt>
       <dd>{value}</dd>
     </div>
@@ -14,7 +17,12 @@ function Line({ label, value, strong }: { label: string; value: string; strong?:
 
 function StepLines({ steps }: { steps: Step[] }) {
   return steps.map((step) => (
-    <Line key={step.kind} label={step.title} value={`− ${formatMoney(step.amount)}`} />
+    <Line
+      key={step.kind}
+      part={step.later ? 'later' : 'off'}
+      label={step.title}
+      value={`− ${formatMoney(step.amount)}`}
+    />
   ));
 }
 
@@ -22,14 +30,14 @@ export function StoreSavingCard({ store, best }: { store: StoreSaving; best: boo
   const now = store.steps.filter((step) => !step.later);
   const later = store.steps.filter((step) => step.later);
   const code = store.steps.find((step) => step.couponCode)?.couponCode;
+  const sum = (steps: Step[]) => steps.reduce((total, step) => total + step.amount, 0);
   return (
-    <li className="dw-card-item">
+    <li className={best ? 'dw-card-item dw-lead' : 'dw-card-item'}>
       <div className="profile-row">
         <span>{store.merchant}</span>
-        {best && (
-          <small className="rounded-full bg-emerald-100 px-3 py-1">Lowest effective cost</small>
-        )}
+        {best && <small className="dw-badge">Lowest effective cost</small>}
       </div>
+      <PriceSplit pay={store.effective} off={sum(now)} later={sum(later)} />
       <dl className="dw-offer-lines text-sm">
         <Line label="Listed price" value={formatMoney(store.listed)} />
         <Line
@@ -37,12 +45,18 @@ export function StoreSavingCard({ store, best }: { store: StoreSaving; best: boo
           value={store.delivery === 0 ? 'Free' : formatMoney(store.delivery)}
         />
         <StepLines steps={now} />
-        <Line strong label="Pay today" value={formatMoney(store.payable)} />
+        <Line
+          strong
+          {...(!later.length && { part: 'pay' })}
+          label="Pay today"
+          value={formatMoney(store.payable)}
+        />
         {later.length > 0 && (
           <>
             <StepLines steps={later} />
             <Line
               strong
+              part="pay"
               label="Effective cost after rewards"
               value={formatMoney(store.effective)}
             />

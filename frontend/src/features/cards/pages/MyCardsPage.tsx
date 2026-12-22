@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CreditCard, Plus } from 'lucide-react';
-import { CatalogHeader } from '@/shared/components/account/CatalogHeader';
+import { BackLink } from '@/shared/components/shell/BackLink';
 import { Button } from '@/shared/components/ui/button';
 import { type Catalog, type Saved, productKey, useMyCardsQuery } from '../api/cardsApi';
 import { CardDrawer } from '../components/CardDrawer';
@@ -27,8 +27,8 @@ export default function MyCardsPage() {
   return (
     <div className="dw-profile dw-cards">
       <title>My Cards · DealWise</title>
-      <CatalogHeader />
       <main>
+        <BackLink to="/profile">Back to profile</BackLink>
         <div className="profile-row">
           <h1 tabIndex={-1}>My Cards</h1>
           <Button
@@ -82,7 +82,7 @@ function CardList({
       </section>
     );
   return (
-    <div className="dw-card-grid">
+    <div className="dw-card-grid dw-shelf">
       {data.saved.map((card) => (
         <SavedItem
           key={card.publicId}

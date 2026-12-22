@@ -1,6 +1,5 @@
-import { Trash2 } from 'lucide-react';
+import { Heart, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { MemberHeader } from '@/shared/components/account/MemberHeader';
 import { Button } from '@/shared/components/ui/button';
 import { formatMoment } from '@/shared/utils/dates';
 import { formatMoney } from '@/shared/utils/money';
@@ -15,7 +14,6 @@ export default function WishlistPage() {
   return (
     <div className="dw-profile dw-cards">
       <title>Wishlist · DealWise</title>
-      <MemberHeader />
       <main>
         <h1 tabIndex={-1}>Wishlist</h1>
         <p className="text-muted-foreground">Open a product to compare its price again.</p>
@@ -34,7 +32,7 @@ function Entries({ entries }: { entries: WishlistEntry[] }) {
       </p>
     );
   return (
-    <ul className="dw-rows">
+    <ul className="dw-card-grid dw-shelf">
       {entries.map((entry) => (
         <Entry key={entry.variantId} entry={entry} />
       ))}
@@ -45,12 +43,13 @@ function Entries({ entries }: { entries: WishlistEntry[] }) {
 function Entry({ entry }: { entry: WishlistEntry }) {
   const [change, { isLoading, isError }] = useSetWishlistMutation();
   return (
-    <li className="dw-row">
-      <div className="min-w-0 flex-1">
+    <li className="dw-card-item dw-wish">
+      <div>
+        <Heart size={20} fill="currentColor" aria-hidden="true" />
         <Link to={searchLink(entry.product, entry.variant)}>{entry.product}</Link>
         {entry.variant && <p>{entry.variant}</p>}
         {entry.total !== null && entry.observedAt ? (
-          <p className="text-sm">
+          <p className="dw-wish-price">
             {formatMoney(entry.total)} at {entry.merchant}, seen {formatMoment(entry.observedAt)}
           </p>
         ) : (
@@ -64,7 +63,7 @@ function Entry({ entry }: { entry: WishlistEntry }) {
         aria-label={`Remove ${entry.product} ${entry.variant}`.trim()}
         onClick={() => void change({ variant: entry.variantId, saved: false })}
       >
-        <Trash2 size={15} />
+        <Trash2 size={15} /> Remove
       </Button>
     </li>
   );

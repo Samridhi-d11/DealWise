@@ -22,7 +22,7 @@ export function Comparison({ result, search }: Props) {
   const others = result.offers.filter((offer) => offer.rank === null);
   return (
     <>
-      <h2 className="mt-6 text-2xl font-semibold">{result.product}</h2>
+      <h2 className="dw-product">{result.product}</h2>
       {result.variant && <p>{result.variant}</p>}
       <p className="text-sm text-muted-foreground" role="status">
         {compared.length} compared {compared.length === 1 ? 'store' : 'stores'}. Checked{' '}
@@ -59,13 +59,15 @@ function VariantActions({ variant }: { variant: string }) {
 
 function Offers({ offers, result }: { offers: StoreOffer[]; result: SearchResult }) {
   if (!offers.length) return null;
+  const lowest = offers.find((offer) => offer.rank === 1)?.total ?? null;
   return (
-    <ul className="dw-card-grid">
+    <ul className="dw-card-grid dw-offers">
       {offers.map((offer) => (
         <OfferCard
           key={offer.url}
           offer={offer}
           best={result.hasWinner && offer.rank === 1}
+          lowest={result.hasWinner ? lowest : null}
           sample={result.isSample}
         />
       ))}

@@ -4,10 +4,11 @@
   display: grid;
   grid-template-columns: 42% 1fr;
   padding: 20px;
-  color: #123b33;
+  color: var(--foreground);
 }
 .dw-signup aside {
-  background: linear-gradient(150deg, #e7f7ed, #ceefdf 75%, #e3f6c8);
+  background: radial-gradient(circle at 100% 0, #1c6a56 0 34%, transparent 34.3%), var(--forest);
+  color: white;
   border-radius: 26px;
   display: flex;
   flex-direction: column;
@@ -23,7 +24,10 @@
   font-size: 26px;
   letter-spacing: -1px;
   font-weight: 750;
-  color: #075b4b;
+  color: var(--primary);
+}
+.dw-signup .dw-brand {
+  color: white;
 }
 .dw-intro h2 {
   font-weight: 750;
@@ -32,11 +36,11 @@
   line-height: 1.06;
 }
 .dw-intro em {
-  color: #08755d;
+  color: var(--lime);
   font-style: normal;
 }
 .dw-intro p {
-  color: #395e54;
+  color: #d5e6de;
   max-width: 345px;
   font-size: 17px;
   line-height: 1.6;
@@ -90,7 +94,7 @@
   height: 28px;
 }
 .dw-signup .pending {
-  color: #63736e;
+  color: var(--muted-foreground);
 }
 .dw-signup .pending b {
   background: var(--muted);
@@ -132,7 +136,7 @@
   margin-top: -7px;
 }
 .dw-input {
-  border: 1px solid #c9d6d0;
+  border: 1px solid var(--field);
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -156,7 +160,7 @@
 }
 .dw-input span {
   padding: 0 12px;
-  border-right: 1px solid #dde4df;
+  border-right: 1px solid var(--border);
 }
 .dw-eye {
   cursor: pointer;

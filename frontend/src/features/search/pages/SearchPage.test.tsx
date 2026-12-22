@@ -4,9 +4,8 @@ import { button, failed, find, found, offer, openPage } from './searchTestKit';
 
 const box = () => screen.getByRole('searchbox');
 
-test('Home opens search and a query compares complete totals', async () => {
+test('A query from home opens search and compares complete totals', async () => {
   const { user, calls } = openPage('/home', ({ url }) => (url === 'search' ? found : []));
-  await user.click(await find('Compare prices'));
   await user.type(await screen.findByRole('searchbox'), 'aster n5 mint 256gb{Enter}');
   // The navigation is a list too, so wait for the result itself.
   const best = (await find('Lowest total')).closest('li') ?? expect.fail('Missing offer');
@@ -16,14 +15,17 @@ test('Home opens search and a query compares complete totals', async () => {
   const link = within(best).getByRole('link', { name: /View at Flipkart/ });
   expect(link).toHaveAttribute('href', 'https://www.flipkart.com/aster/p/itm1');
   expect(link).toHaveAttribute('rel', 'noreferrer');
-  expect(calls[0]).toMatchObject({ url: 'search', params: { q: 'aster n5 mint 256gb' } });
+  expect(calls.find((call) => call.url === 'search')).toMatchObject({
+    url: 'search',
+    params: { q: 'aster n5 mint 256gb' },
+  });
 });
 test('Short text never sends a request', async () => {
   const { user, calls } = openPage('/search', () => found);
   await screen.findByRole('searchbox', {}, { timeout: 4000 });
   await user.type(box(), ' ab {Enter}');
   expect(await screen.findByRole('alert')).toHaveTextContent('at least 3 characters');
-  expect(calls).toHaveLength(0);
+  expect(calls.some((call) => call.url === 'search')).toBe(false);
 });
 test('Unclear variants ask for a choice before comparing', async () => {
   const choices = [{ label: 'Mint · 128 GB', query: 'Aster N5 Mint 128 GB' }];

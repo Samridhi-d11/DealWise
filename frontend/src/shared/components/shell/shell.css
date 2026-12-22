@@ -1,0 +1,123 @@
+@import './catalog.css';
+
+.dw-shell {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.dw-shell > header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  height: 100dvh;
+  padding: 26px 16px;
+  overflow-y: auto;
+  background: var(--forest);
+  color: white;
+}
+.dw-shell > header .dw-brand {
+  padding: 0 10px;
+  color: white;
+}
+.dw-shell > header .dw-brand svg {
+  color: var(--lime);
+}
+.dw-shell nav {
+  display: grid;
+  gap: 24px;
+}
+.dw-shell nav span {
+  display: block;
+  margin-bottom: 6px;
+  padding: 0 12px;
+  color: #a9c7bb;
+  font-size: 13px;
+}
+.dw-shell nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: #dcebe4;
+  font-weight: 550;
+}
+.dw-shell nav a:hover {
+  background: #ffffff14;
+}
+.dw-shell nav a[aria-current='page'] {
+  background: var(--lime);
+  color: var(--forest);
+  font-weight: 700;
+}
+.dw-shell > header :focus-visible {
+  outline-color: var(--lime);
+  outline-offset: 2px;
+}
+.dw-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+.dw-shell main h1 {
+  scroll-margin-top: 120px;
+}
+.dw-shell main h1:focus {
+  outline: none;
+}
+@media (max-width: 860px) {
+  .dw-shell {
+    display: block;
+  }
+  .dw-shell > header {
+    position: static;
+    height: auto;
+    padding: 14px 18px;
+    overflow: visible;
+  }
+  .dw-content {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  .dw-shell nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    display: flex;
+    gap: 0;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    background: var(--forest);
+  }
+  .dw-shell nav span,
+  .dw-shell nav li:not([data-tab]),
+  .dw-shell nav > div:not(:has([data-tab])) {
+    display: none;
+  }
+  .dw-shell nav > div:first-child {
+    flex: 4;
+  }
+  .dw-shell nav > div:last-child {
+    flex: 1;
+  }
+  .dw-shell nav ul {
+    display: flex;
+  }
+  .dw-shell nav li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .dw-shell nav a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
+    padding: 4px 2px;
+    font-size: 12px;
+  }
+}

@@ -4,7 +4,7 @@ import { Rating } from '@/shared/components/Rating';
 import { formatMoney } from '@/shared/utils/money';
 import type { StoreOffer } from '../api/searchApi';
 
-type Props = { offer: StoreOffer; best: boolean; sample: boolean };
+type Props = { offer: StoreOffer; best: boolean; lowest: number | null; sample: boolean };
 
 function reason(offer: StoreOffer) {
   if (!offer.exactVariant) return 'The exact variant isn’t confirmed.';
@@ -19,17 +19,23 @@ function deliveryText(charge: number | null) {
   return charge === 0 ? 'Free' : formatMoney(charge);
 }
 
-export function OfferCard({ offer, best, sample }: Props) {
+function Gap({ total, lowest }: { total: number | null; lowest: number | null }) {
+  if (total === null || lowest === null || total <= lowest) return null;
+  return <p className="dw-gap">{formatMoney(total - lowest)} more than the lowest</p>;
+}
+
+export function OfferCard({ offer, best, lowest, sample }: Props) {
   const amount = offer.total ?? offer.price;
   return (
-    <li className="dw-card-item">
+    <li className={best ? 'dw-card-item dw-best' : 'dw-card-item'}>
       <div className="profile-row">
         <span>{offer.merchant}</span>
-        {best && <small className="rounded-full bg-emerald-100 px-3 py-1">Lowest total</small>}
+        {best && <small className="dw-badge">Lowest total</small>}
       </div>
       <p className="mt-3 dw-offer-price">
         {amount === null ? 'Price not confirmed' : formatMoney(amount)}
       </p>
+      <Gap total={offer.total} lowest={lowest} />
       <p className="text-sm">{offer.title}</p>
       <Rating value={offer.rating} total={offer.ratingCount} merchant={offer.merchant} />
       <dl className="dw-offer-lines text-sm">

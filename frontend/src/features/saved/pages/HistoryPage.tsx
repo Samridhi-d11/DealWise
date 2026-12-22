@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { MemberHeader } from '@/shared/components/account/MemberHeader';
 import { Button } from '@/shared/components/ui/button';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { formatMoment } from '@/shared/utils/dates';
@@ -16,7 +15,6 @@ export default function HistoryPage() {
   return (
     <div className="dw-profile dw-cards">
       <title>Search history · DealWise</title>
-      <MemberHeader />
       <main>
         <div className="profile-row">
           <h1 tabIndex={-1}>Search history</h1>

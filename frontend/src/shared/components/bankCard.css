@@ -1,0 +1,73 @@
+.dw-bank {
+  --tone: #14473b;
+  --deep: #08241e;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  aspect-ratio: 1.586;
+  padding: 20px 22px;
+  overflow: hidden;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 105% -10%, #ffffff2b 0 34%, transparent 34.5%),
+    radial-gradient(circle at 105% -10%, #ffffff14 0 52%, transparent 52.5%),
+    linear-gradient(140deg, var(--tone), var(--deep));
+  color: white;
+  overflow-wrap: anywhere;
+}
+.dw-bank[data-tone='navy'] {
+  --tone: #24468f;
+  --deep: #101f47;
+}
+.dw-bank[data-tone='rust'] {
+  --tone: #a3421d;
+  --deep: #561c0c;
+}
+.dw-bank[data-tone='plum'] {
+  --tone: #8d1f50;
+  --deep: #450d27;
+}
+.dw-bank[data-tone='blue'] {
+  --tone: #14649c;
+  --deep: #0a3252;
+}
+.dw-bank-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 650;
+}
+.dw-bank-chip {
+  width: 40px;
+  height: 30px;
+  margin-top: 16px;
+  border-radius: 7px;
+  background:
+    linear-gradient(#8a6a24, #8a6a24) 50% / 1px 100% no-repeat,
+    linear-gradient(#8a6a24, #8a6a24) 50% / 100% 1px no-repeat,
+    linear-gradient(135deg, #f6dc94, #cda144);
+}
+.dw-bank-name {
+  margin-top: auto;
+}
+.dw-bank :is(h2, strong) {
+  display: block;
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.dw-bank p {
+  margin-top: 3px;
+  color: #ffffffd9;
+  font-size: 14px;
+}
+.dw-bank[data-small] {
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-size: 13px;
+}
+.dw-bank[data-small] strong {
+  font-size: 16px;
+}

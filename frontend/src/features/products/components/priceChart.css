@@ -3,7 +3,7 @@
   grid-template-columns: auto 1fr;
   column-gap: 12px;
   margin-top: 24px;
-  color: #486259;
+  color: var(--muted-foreground);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -31,11 +31,11 @@
   vector-effect: non-scaling-stroke;
 }
 .dw-chart .grid-line {
-  stroke: #dde7e3;
+  stroke: var(--border);
 }
 .dw-chart polyline {
   fill: none;
-  stroke: #096653;
+  stroke: var(--primary);
   stroke-width: 2px;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -47,12 +47,12 @@
   margin: -6px;
   border: 2px solid white;
   border-radius: 50%;
-  background: #096653;
+  background: var(--primary);
 }
 .dw-chart-hair {
   position: absolute;
   inset-block: 0;
-  border-left: 1px solid #7fa395;
+  border-left: 1px solid var(--field);
 }
 .dw-chart-tip {
   position: absolute;
@@ -61,14 +61,14 @@
   display: grid;
   margin: 0 12px;
   padding: 8px 12px;
-  border: 1px solid #c9e1d7;
+  border: 1px solid var(--border);
   border-radius: 10px;
   background: white;
   white-space: nowrap;
   pointer-events: none;
 }
 .dw-chart-tip strong {
-  color: #16352b;
+  color: var(--foreground);
   font-size: 15px;
 }
 .dw-chart-months {
@@ -93,5 +93,5 @@
 }
 .dw-chart-table :is(th, td) {
   padding: 6px 10px 6px 0;
-  border-bottom: 1px solid #dde7e3;
+  border-bottom: 1px solid var(--border);
 }

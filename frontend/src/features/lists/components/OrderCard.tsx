@@ -33,7 +33,7 @@ export function OrderCard({ order }: { order: PlannedOrder }) {
           .map((step) => (
             <Line key={step.kind} label={step.title} value={`− ${formatMoney(step.amount)}`} />
           ))}
-        <div className="border-t border-emerald-900/20 pt-2 font-semibold">
+        <div className="dw-sum">
           <dt>Pay today</dt>
           <dd>{formatMoney(order.payable)}</dd>
         </div>

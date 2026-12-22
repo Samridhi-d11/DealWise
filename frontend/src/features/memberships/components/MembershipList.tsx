@@ -28,20 +28,12 @@ export function MembershipList({ items, busy, open }: Props) {
       </section>
     );
   return (
-    <div className="dw-card-grid">
+    <div className="dw-card-grid dw-shelf">
       {saved.map((item) => (
-        <article className="dw-card-item" key={keyOf(item)}>
+        <article className="dw-card-item dw-pass" data-active={item.active} key={keyOf(item)}>
           <div className="profile-row">
             <span>{item.merchant}</span>
-            <small
-              className={
-                item.active
-                  ? 'rounded-full bg-emerald-100 px-3 py-1'
-                  : 'rounded-full bg-amber-100 px-3 py-1 text-amber-900'
-              }
-            >
-              {status(item)}
-            </small>
+            <small className="dw-badge">{status(item)}</small>
           </div>
           <h2>{item.plan}</h2>
           <p>{item.available ? period(item) : 'This plan is no longer offered.'}</p>

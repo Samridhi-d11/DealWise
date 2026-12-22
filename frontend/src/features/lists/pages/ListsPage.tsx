@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { ListPlus, Plus } from 'lucide-react';
+import { ListChecks, ListPlus, Plus } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { MemberHeader } from '@/shared/components/account/MemberHeader';
 import { Button } from '@/shared/components/ui/button';
 import { formatMoney } from '@/shared/utils/money';
 import { useListsQuery, type ListSummary } from '../api/listsApi';
@@ -13,7 +12,6 @@ export default function ListsPage() {
   return (
     <div className="dw-profile dw-cards">
       <title>Shopping lists · DealWise</title>
-      <MemberHeader />
       <main>
         {id ? (
           <>
@@ -85,15 +83,18 @@ function Lists({ lists }: { lists: ListSummary[] }) {
       </section>
     );
   return (
-    <ul className="dw-card-grid">
+    <ul className="dw-card-grid dw-shelf">
       {lists.map((list) => (
-        <li key={list.id} className="dw-card-item">
+        <li key={list.id} className="dw-card-item dw-list-card">
+          <ListChecks size={26} aria-hidden="true" />
           <h2 className="wrap-anywhere">
             <Link to={`/lists?list=${list.id}`}>{list.name}</Link>
           </h2>
           <p>
             {list.items} {list.items === 1 ? 'product' : 'products'}
-            {list.budget !== null && ` · Budget ${formatMoney(list.budget)}`}
+          </p>
+          <p className="dw-list-budget">
+            {list.budget === null ? 'No budget set' : `Budget ${formatMoney(list.budget)}`}
           </p>
         </li>
       ))}

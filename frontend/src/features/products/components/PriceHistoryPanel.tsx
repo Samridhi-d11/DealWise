@@ -3,6 +3,7 @@ import { formatMoney } from '@/shared/utils/money';
 import { usePriceHistoryQuery, type DayPrice, type PriceHistory } from '../api/historyApi';
 import { formatDay } from './formatDay';
 import { PriceChart } from './PriceChart';
+import { PriceRange } from './PriceRange';
 
 const advice: Record<PriceHistory['advice'], string> = {
   NotEnoughHistory: 'Not enough history to judge this price yet.',
@@ -46,6 +47,7 @@ function History({ history }: { history: PriceHistory }) {
       </p>
       <div className="dw-card-item mt-4">
         <p className="font-semibold">{advice[history.advice]}</p>
+        <PriceRange history={history} />
         <dl className="dw-offer-lines text-sm">
           <Fact label="Lowest" day={lowest} />
           <Fact label="Highest" day={highest} />

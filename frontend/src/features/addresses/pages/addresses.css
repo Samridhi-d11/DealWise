@@ -8,13 +8,13 @@
 .address-loading,
 .address-retry {
   margin-top: 20px;
-  border: 1px solid #dce6e1;
+  border: 1px solid var(--border);
   background: white;
   border-radius: 18px;
   padding: 22px 26px;
 }
 .saved-address:has(small) {
-  border-color: #9fcebe;
+  border-color: var(--field);
 }
 .saved-heading,
 .saved-heading span,
@@ -31,33 +31,33 @@
 .saved-heading span {
   padding: 10px;
   border-radius: 13px;
-  background: #edf5f1;
-  color: #096855;
+  background: var(--tint);
+  color: var(--primary);
 }
 .saved-heading small {
   margin-left: auto;
   border-radius: 20px;
   padding: 5px 11px;
-  color: #075946;
-  background: #dcf3e8;
+  color: var(--primary);
+  background: var(--tint);
   font-weight: 600;
 }
 .saved-address address {
   font-style: normal;
   line-height: 1.65;
-  color: #486259;
+  color: var(--muted-foreground);
   margin: 12px 0 16px;
 }
 .saved-actions {
   gap: 24px;
-  border-top: 1px solid #e6ede9;
+  border-top: 1px solid var(--border);
   padding-top: 8px;
   flex-wrap: wrap;
 }
 .saved-actions button {
   font-size: 14px;
   font-weight: 600;
-  color: #006452;
+  color: var(--primary);
   cursor: pointer;
   min-height: 40px;
 }
@@ -78,7 +78,7 @@
 }
 .address-loading {
   min-height: 180px;
-  color: #49635d;
+  color: var(--muted-foreground);
   background: linear-gradient(110deg, #fff, #eff5f1, #fff);
 }
 .address-retry {
@@ -118,7 +118,7 @@
 }
 .address-types label,
 .replacement {
-  border: 1px solid #d6e4de;
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 12px;
   cursor: pointer;
@@ -132,21 +132,21 @@
 }
 .address-types label:has(:checked),
 .replacement:has(:checked) {
-  color: #005a48;
-  border-color: #006452;
-  background: #e5f5ec;
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--tint);
 }
 .address-types label:focus-within {
-  outline: 2px solid #006452;
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 .dw-modal input {
-  accent-color: #006452;
+  accent-color: var(--primary);
 }
 .postal-hint {
   font-size: 13px;
   margin-top: 6px;
-  color: #386556;
+  color: var(--muted-foreground);
 }
 .postal-hint summary,
 .postal-hint button {

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowLeft,
   CheckCircle2,
   ChevronRight,
   CreditCard,
+  History,
   BadgeCheck,
   KeyRound,
   MapPin,
@@ -12,9 +12,9 @@ import {
   Phone,
   Pencil,
   Percent,
-  ShoppingBag,
   UserRound,
 } from 'lucide-react';
+import { BackLink } from '@/shared/components/shell/BackLink';
 import { Button } from '@/shared/components/ui/button';
 import { LogoutButton } from '@/features/authentication/components/LogoutButton';
 import type { Profile } from '@/features/authentication/sessionSlice';
@@ -66,20 +66,9 @@ export function ProfilePage({ user }: { user: Profile }) {
   return (
     <div className="dw-profile">
       <title>My profile · DealWise</title>
-      <header>
-        <nav>
-          <Link className="dw-brand" to="/home">
-            <ShoppingBag size={29} />
-            DealWise
-          </Link>
-          <Link className="profile-home" to="/home">
-            <ArrowLeft size={17} />
-            Back to home
-          </Link>
-        </nav>
-      </header>
       <main>
-        <h1>My profile</h1>
+        <BackLink to="/home">Back to home</BackLink>
+        <h1 tabIndex={-1}>My profile</h1>
         <p className="text-muted-foreground">Manage your personal information and password.</p>
         {mode === 'saved' && (
           <p role="status" className="profile-saved">
@@ -143,7 +132,7 @@ export function ProfilePage({ user }: { user: Profile }) {
 
 function ProfileLinks() {
   return (
-    <>
+    <div className="dw-shortcuts">
       {[
         {
           heading: 'My Cards',
@@ -167,6 +156,13 @@ function ProfileLinks() {
           action: 'Check benefits',
         },
         {
+          heading: 'Search history',
+          icon: History,
+          label: 'Products you looked up',
+          to: '/history',
+          action: 'Open history',
+        },
+        {
           heading: 'Delivery addresses',
           icon: MapPin,
           label: 'Saved addresses',
@@ -188,6 +184,6 @@ function ProfileLinks() {
           </div>
         </section>
       ))}
-    </>
+    </div>
   );
 }

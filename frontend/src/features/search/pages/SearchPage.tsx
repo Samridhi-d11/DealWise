@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
-import { MemberHeader } from '@/shared/components/account/MemberHeader';
+import { RecentSearches } from '@/features/saved/components/RecentSearches';
 import { Button } from '@/shared/components/ui/button';
 import { searchFailure, useSearchQuery } from '../api/searchApi';
 import { Comparison } from '../components/Comparison';
@@ -12,13 +12,13 @@ export default function SearchPage() {
   return (
     <div className="dw-profile dw-cards">
       <title>Search products · DealWise</title>
-      <MemberHeader />
       <main>
         <h1 tabIndex={-1}>Compare prices</h1>
         <p className="text-muted-foreground">
           Search for one exact product to compare its full price across stores.
         </p>
         <SearchBox key={query} initial={query} search={search} />
+        {!query && <RecentSearches />}
         {query.length >= 3 && <Results query={query} search={search} />}
       </main>
     </div>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CatalogHeader } from '@/shared/components/account/CatalogHeader';
+import { BackLink } from '@/shared/components/shell/BackLink';
 import { Button } from '@/shared/components/ui/button';
 import { useLazyBenefitsQuery, useMerchantsQuery, type CardEstimate } from '../api/benefitsApi';
 import { BenefitForm } from '../components/BenefitForm';
@@ -11,8 +11,8 @@ export default function BenefitsPage() {
   return (
     <div className="dw-profile dw-cards">
       <title>Card benefits · DealWise</title>
-      <CatalogHeader />
       <main>
+        <BackLink to="/profile">Back to profile</BackLink>
         <h1 tabIndex={-1}>Card benefits</h1>
         <p className="text-muted-foreground">
           See what each saved card could earn on an online purchase.
@@ -54,11 +54,12 @@ function Results({ cards }: { cards: CardEstimate[] }) {
         </Link>
       </p>
     );
+  const most = Math.max(...cards.map((card) => card.estimate?.value ?? 0));
   return (
     <>
       <div className="dw-card-grid">
         {cards.map((card) => (
-          <EstimateCard key={card.publicId} card={card} />
+          <EstimateCard key={card.publicId} card={card} most={most} />
         ))}
       </div>
       <p className="mt-5 text-sm text-muted-foreground" role="status">

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
-import { CatalogHeader } from '@/shared/components/account/CatalogHeader';
+import { BackLink } from '@/shared/components/shell/BackLink';
 import { Button } from '@/shared/components/ui/button';
 import { useMembershipsQuery, type Membership } from '../api/membershipsApi';
 import { MembershipList, type Panel } from '../components/MembershipList';
@@ -31,8 +31,8 @@ export default function MembershipsPage() {
   return (
     <div className="dw-profile dw-cards">
       <title>My Memberships · DealWise</title>
-      <CatalogHeader />
       <main>
+        <BackLink to="/profile">Back to profile</BackLink>
         <div className="profile-row">
           <h1 tabIndex={-1}>My Memberships</h1>
           <Button

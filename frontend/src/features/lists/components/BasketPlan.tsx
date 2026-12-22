@@ -32,10 +32,12 @@ function Result({ plan, budget }: { plan: Plan; budget: number | null }) {
       {plan.unpriced.length > 0 && <Unpriced items={plan.unpriced} />}
       {plan.best && (
         <>
-          <Summary best={plan.best} oneStore={plan.oneStore} />
-          {budget !== null && (
-            <Budget best={plan.best} budget={budget} partial={plan.unpriced.length > 0} />
-          )}
+          <div className="dw-plan">
+            <Summary best={plan.best} oneStore={plan.oneStore} />
+            {budget !== null && (
+              <Budget best={plan.best} budget={budget} partial={plan.unpriced.length > 0} />
+            )}
+          </div>
           <ul className="dw-card-grid">
             {plan.orders.map((order) => (
               <OrderCard key={order.merchant} order={order} />
@@ -51,7 +53,7 @@ function Result({ plan, budget }: { plan: Plan; budget: number | null }) {
 function Summary({ best, oneStore }: { best: PlanTotal; oneStore: PlanTotal | null }) {
   const saving = oneStore ? oneStore.effective - best.effective : 0;
   return (
-    <div className="mt-3">
+    <div>
       <p>
         <span className="dw-offer-price">{formatMoney(best.payable)}</span> to pay today
       </p>
@@ -75,11 +77,16 @@ function Summary({ best, oneStore }: { best: PlanTotal; oneStore: PlanTotal | nu
 function Budget({ best, budget, partial }: { best: PlanTotal; budget: number; partial: boolean }) {
   const difference = formatMoney(Math.abs(budget - best.payable));
   return (
-    <p className={best.withinBudget ? 'mt-3 font-semibold' : 'dw-notice'}>
-      {best.withinBudget
-        ? `${difference} left in your ${formatMoney(budget)} budget${partial ? ', before the products without a price' : ''}.`
-        : `${difference} over your ${formatMoney(budget)} budget. This is the lowest payment we found.`}
-    </p>
+    <div className="dw-budget" data-over={!best.withinBudget}>
+      <div className="dw-meter" aria-hidden="true">
+        <i style={{ width: `${Math.min(100, (best.payable / budget) * 100)}%` }} />
+      </div>
+      <p>
+        {best.withinBudget
+          ? `${difference} left in your ${formatMoney(budget)} budget${partial ? ', before the products without a price' : ''}.`
+          : `${difference} over your ${formatMoney(budget)} budget. This is the lowest payment we found.`}
+      </p>
+    </div>
   );
 }
 

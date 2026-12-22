@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/figtree';
 
 @theme inline {
   --color-background: var(--background);
@@ -12,20 +13,28 @@
 }
 
 :root {
-  --background: #f7f8f5;
-  --foreground: #162c28;
-  --primary: #086456;
+  --background: #f3f4ee;
+  --foreground: #10231e;
+  --primary: #0a6a53;
   --primary-foreground: #fff;
-  --border: #dce4df;
+  --border: #dfe3da;
   --card: #fff;
-  --muted: #edf2ef;
-  --muted-foreground: #566963;
+  --muted: #ebeee6;
+  --muted-foreground: #51625b;
+  --forest: #0c382f;
+  --lime: #d4f45f;
+  --tint: #e6f3e4;
+  --field: #8a9d95;
+  /* What you pay, what comes off now, what comes back later. */
+  --pay: #00866a;
+  --off: #e08a2b;
+  --later: #6a5bd0;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-family: 'Figtree Variable', 'Segoe UI', system-ui, sans-serif;
 }
 
 :focus-visible {

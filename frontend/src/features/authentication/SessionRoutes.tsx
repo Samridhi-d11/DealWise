@@ -3,11 +3,12 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Navigate, useLocation } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import type { RootState } from '@/app/store/store';
+import { AppShell } from '@/shared/components/shell/AppShell';
 import { Button } from '@/shared/components/ui/button';
 import { profile, forget } from './api/session';
 import { signedIn, signedOut } from './sessionSlice';
 import { ProfilePage } from '@/features/profile/pages/ProfilePage';
-import { HomePage } from './pages/HomePage';
+import { HomePage } from '@/features/home/pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 
 const AddressesPage = lazy(() => import('@/features/addresses/pages/AddressesPage'));
@@ -88,7 +89,7 @@ export default function SessionRoutes() {
         </Button>
       </main>
     );
-  if (user) return memberPage(pathname, user);
+  if (user) return <AppShell>{memberPage(pathname, user)}</AppShell>;
   return pathname === '/login' ? (
     <LoginPage />
   ) : (
