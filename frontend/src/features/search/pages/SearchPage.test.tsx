@@ -5,11 +5,11 @@ import { button, failed, find, found, offer, openPage } from './searchTestKit';
 const box = () => screen.getByRole('searchbox');
 
 test('Home opens search and a query compares complete totals', async () => {
-  const { user, calls } = openPage('/home', () => found);
+  const { user, calls } = openPage('/home', ({ url }) => (url === 'search' ? found : []));
   await user.click(await find('Compare prices'));
   await user.type(await screen.findByRole('searchbox'), 'aster n5 mint 256gb{Enter}');
-  const items = await screen.findAllByRole('listitem', {}, { timeout: 4000 });
-  const best = items.find((item) => within(item).queryByText('Lowest total'))!;
+  // The navigation is a list too, so wait for the result itself.
+  const best = (await find('Lowest total')).closest('li') ?? expect.fail('Missing offer');
   expect(within(best).getByText('₹42,048')).toBeVisible();
   expect(within(best).getByText('₹49')).toBeVisible();
   expect(screen.getAllByText('Lowest total')).toHaveLength(1);
@@ -27,9 +27,10 @@ test('Short text never sends a request', async () => {
 });
 test('Unclear variants ask for a choice before comparing', async () => {
   const choices = [{ label: 'Mint · 128 GB', query: 'Aster N5 Mint 128 GB' }];
-  const { user, calls } = openPage('/search?q=aster', (call) =>
-    JSON.stringify(call.params).includes('128') ? found : { ...found, offers: [], choices },
-  );
+  const { user, calls } = openPage('/search?q=aster', (call) => {
+    if (call.url !== 'search') return [];
+    return JSON.stringify(call.params).includes('128') ? found : { ...found, offers: [], choices };
+  });
   await user.click(await screen.findByRole('button', { name: 'Mint · 128 GB' }, { timeout: 4000 }));
   expect(await find('Lowest total')).toBeVisible();
   expect(calls[1]?.params).toEqual({ q: 'Aster N5 Mint 128 GB' });
@@ -39,6 +40,7 @@ test('Incomplete offers are listed with a reason and never win', async () => {
   const blank = { ...offer, rank: null, total: null };
   openPage('/search?q=aster', () => ({
     ...found,
+    variantId: null,
     hasWinner: false,
     offers: [
       { ...offer, rank: 1 },
@@ -56,7 +58,7 @@ test('Incomplete offers are listed with a reason and never win', async () => {
   expect(screen.getByText(/Out of stock/)).toBeVisible();
 });
 test('Sample results are labelled and have no store link', async () => {
-  openPage('/search?q=aster', () => ({ ...found, isSample: true }));
+  openPage('/search?q=aster', () => ({ ...found, variantId: null, isSample: true }));
   expect(await find('Sample data.')).toBeVisible();
   expect(screen.queryByRole('link', { name: /View at/ })).not.toBeInTheDocument();
 });
@@ -65,7 +67,9 @@ test('Failures explain the cause and can be retried', async () => {
   const { user } = openPage('/search?q=aster', () => {
     attempt += 1;
     if (attempt === 1) return failed(503, 'search_disabled');
-    return attempt === 2 ? failed(503, 'search_unavailable') : { ...found, offers: [] };
+    return attempt === 2
+      ? failed(503, 'search_unavailable')
+      : { ...found, variantId: null, offers: [] };
   });
   expect(await find(/isn’t set up yet/)).toBeVisible();
   await user.click(button('Try again'));
