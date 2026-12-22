@@ -8,11 +8,8 @@ type Props = {
 export function ProductPicker({ products, selected, choose }: Props) {
   const [query, search] = useState('');
   const [kind, filter] = useState('All');
-  const matches = products.filter(
-    (p) =>
-      (kind === 'All' || kind === p.type) &&
-      (p.issuer + ' ' + p.name).toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  const [bank, pick] = useState('');
+  const matches = find(products, query, kind, bank);
   return (
     <fieldset className="dw-options">
       <legend>Choose your card</legend>
@@ -26,6 +23,19 @@ export function ProductPicker({ products, selected, choose }: Props) {
           choose(undefined);
         }}
       />
+      <select
+        aria-label="Bank"
+        value={bank}
+        onChange={(e) => {
+          pick(e.target.value);
+          choose(undefined);
+        }}
+      >
+        <option value="">All banks</option>
+        {[...new Set(products.map((p) => p.issuer))].map((name) => (
+          <option key={name}>{name}</option>
+        ))}
+      </select>
       <div className="dw-kinds">
         {['All', 'Credit', 'Debit'].map((type) => (
           <button
@@ -41,6 +51,7 @@ export function ProductPicker({ products, selected, choose }: Props) {
           </button>
         ))}
       </div>
+      <p className="text-sm text-muted-foreground">{matches.length} cards</p>
       <div className="dw-results">
         {matches.map((p) => (
           <label key={productKey(p)}>
@@ -62,4 +73,17 @@ export function ProductPicker({ products, selected, choose }: Props) {
       </div>
     </fieldset>
   );
+}
+
+// Every typed word must appear in the bank or card name, so "hdfc swiggy" finds the HDFC Swiggy card.
+function find(products: Product[], query: string, kind: string, bank: string) {
+  const words = query.toLowerCase().split(/\s+/);
+  return products.filter((p) => {
+    const text = (p.issuer + ' ' + p.name).toLowerCase();
+    return (
+      (kind === 'All' || kind === p.type) &&
+      (!bank || bank === p.issuer) &&
+      words.every((word) => text.includes(word))
+    );
+  });
 }

@@ -45,6 +45,20 @@ internal static class SavingsChecks
             Assert.Equal(19, await db.Set<CardBenefit>().CountAsync());
             Assert.Equal(7, await db.Set<Offer>().CountAsync());
         }
+        await ImportCardNamesAsync(db);
+    }
+
+    private static async Task ImportCardNamesAsync(DealWiseDbContext db)
+    {
+        using var stream = typeof(SavingsChecks).Assembly.GetManifestResourceStream("CardCatalog.sql")!;
+        using var reader = new StreamReader(stream);
+        var sql = await reader.ReadToEndAsync();
+        var batch = sql[sql.IndexOf("START TRANSACTION;", StringComparison.Ordinal)..];
+        for (var pass = 0; pass < 2; pass++)
+        {
+            await db.Database.ExecuteSqlRawAsync(batch);
+            Assert.Equal(372, await db.Set<CardProduct>().CountAsync());
+        }
     }
 
     internal static async Task VerifyConstraintsAsync(DealWiseDbContext db)

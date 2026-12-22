@@ -21,7 +21,7 @@ const empty = { data: '', status: 204 };
 const failure = (status: number) => ({ isAxiosError: true, response: { status } });
 const button = (name: string) => screen.getByRole('button', { name });
 const find = (text: string) => screen.findByText(text, {}, { timeout: 4000 });
-const network = () => screen.getByRole('combobox');
+const network = () => screen.getByRole('combobox', { name: /Network/ });
 const nickname = () => screen.getByPlaceholderText('e.g. Everyday');
 
 function open(rows: Saved[] = [], mode = 'cards') {
@@ -85,6 +85,11 @@ test('DW-023-AC04 | Search and filter only matching products', async () => {
   await user.click(button('Debit'));
   await user.click(screen.getByRole('radio', { name: /Global/ }));
   expect(screen.getByRole('option', { name: 'RuPay' })).toBeVisible();
+  await user.clear(screen.getByRole('searchbox'));
+  await user.type(screen.getByRole('searchbox'), 'state glob');
+  expect(screen.getByRole('radio', { name: /Global/ })).toBeVisible();
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Bank' }), 'ICICI Bank');
+  expect(screen.getByText(/No matching cards/)).toBeVisible();
   await user.keyboard('{Escape}');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
