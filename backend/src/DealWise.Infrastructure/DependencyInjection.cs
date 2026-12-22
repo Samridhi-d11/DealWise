@@ -1,6 +1,9 @@
 using DealWise.Application.Addresses;
+using DealWise.Application.Benefits;
 using DealWise.Application.Cards;
 using DealWise.Application.Memberships;
+using DealWise.Application.Merchants;
+using DealWise.Infrastructure.Benefits;
 using DealWise.Infrastructure.Memberships;
 using DealWise.Infrastructure.Cards;
 using DealWise.Infrastructure.Addresses;
@@ -28,6 +31,9 @@ public static class DependencyInjection
         services.AddScoped<IAddressStore, AddressStore>();
         services.AddScoped<ICardStore, CardStore>();
         services.AddScoped<IMembershipStore, MembershipStore>();
+        services.AddScoped<IMerchantQueries, MerchantQueries>();
+        services.AddScoped<IWalletReader, WalletReader>();
+        services.AddScoped<EstimateBenefits>();
         services.AddScoped<IAddressQueries, AddressQueries>();
         services.AddScoped<CreateAddress>();
         services.AddScoped<UpdateAddress>();

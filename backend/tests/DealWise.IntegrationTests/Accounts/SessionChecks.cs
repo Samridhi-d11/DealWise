@@ -24,6 +24,7 @@ internal static class SessionChecks
         var cookie = Cookie(login, false);
         var jwt = await ReadTokenAsync(login);
         await CardApiChecks.VerifyAsync(app, jwt);
+        await BenefitChecks.VerifyApiAsync(app, jwt);
         await MembershipApiChecks.VerifyAsync(app, jwt);
         Assert.Equal(HttpStatusCode.OK, await ProfileAsync(client, jwt));
 

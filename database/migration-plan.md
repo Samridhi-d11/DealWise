@@ -10,7 +10,7 @@ DW-015 · [Phase 2.1 account persistence](diagrams/account-persistence-erd.md) i
 | 4 | AddMyCards | banks, card_networks, card_products, card_product_networks, user_cards |
 | 5 | AddMemberships | merchants, membership_plans, user_memberships |
 | 5a | AddMerchantLinks | merchant_domains, card_partners (deferred) |
-| 6 | AddCardBenefits | reward_programs, card_benefits, card_benefit_rules |
+| 6 | AddCardBenefits | reward_programs, card_benefits (card_benefit_rules deferred to categories) |
 | 7 | AddProductCatalog | categories, brands, products, product_variants, product_images, attribute_definitions, variant_attributes, product_identifiers |
 | 8 | AddListingsAndObservations | data_providers, merchant_listings, listing_price_observations, listing_availability |
 | 9 | AddPromotions | offers, coupons, offer_merchants, offer_banks, offer_cards, offer_categories, offer_product_variants, offer_memberships, offer_rules, offer_tiers, offer_stacking_rules |

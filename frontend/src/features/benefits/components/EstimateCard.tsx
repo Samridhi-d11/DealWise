@@ -1,0 +1,76 @@
+import { ExternalLink } from 'lucide-react';
+import { formatMoney } from '@/shared/utils/money';
+import type { CardEstimate, Rate } from '../api/benefitsApi';
+
+const day = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' });
+const periods: Record<string, string> = {
+  Transaction: 'transaction',
+  StatementCycle: 'statement cycle',
+  CalendarMonth: 'calendar month',
+  CalendarQuarter: 'calendar quarter',
+};
+
+function worth(rate: Rate) {
+  if (rate.value !== null) return formatMoney(rate.value);
+  return `${rate.points ?? 0} points, value unconfirmed`;
+}
+
+function RateDetails({ rate }: { rate: Rate }) {
+  return (
+    <>
+      <p>
+        {rate.rate}
+        {rate.membership && ` with ${rate.membership}`}
+      </p>
+      {rate.maximum !== null && rate.capPeriod !== null && (
+        <p>
+          Limited to {formatMoney(rate.maximum)} per {periods[rate.capPeriod] ?? rate.capPeriod}
+          {rate.capped && '. This purchase reaches the limit'}.
+        </p>
+      )}
+      <a
+        className="mt-3 inline-flex items-center gap-1 text-sm underline"
+        href={rate.sourceUrl}
+        target="_blank"
+        rel="noreferrer"
+      >
+        Issuer terms, checked {day.format(new Date(rate.verifiedAt))}
+        <ExternalLink size={13} aria-hidden="true" />
+      </a>
+    </>
+  );
+}
+
+export function EstimateCard({ card }: { card: CardEstimate }) {
+  return (
+    <article className="dw-card-item">
+      <div className="profile-row">
+        <span>
+          {card.issuer} {card.name}
+        </span>
+        <small>{card.nickname ?? card.type}</small>
+      </div>
+      {card.estimate ? (
+        <>
+          <h2>{worth(card.estimate)}</h2>
+          <RateDetails rate={card.estimate} />
+        </>
+      ) : (
+        <>
+          <h2>No estimate</h2>
+          <p>
+            {card.status === 'Ambiguous'
+              ? 'The published rates conflict, so we can’t pick one.'
+              : 'We don’t have a verified rate for this card here.'}
+          </p>
+        </>
+      )}
+      {card.withMembership && (
+        <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm">
+          {worth(card.withMembership)} with {card.withMembership.membership}. Add it under My
+          Memberships if you already have it.
+        </p>
+      )}
+    </article>
+  );
+}

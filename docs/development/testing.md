@@ -105,6 +105,8 @@ The Phase 0.4 local review approved the connection overview. The tooling smoke t
 
 Run `./scripts/test-mysql.ps1 -Accounts` for the authenticated API, ownership isolation,
 duplicate protection, network validation and repeatable catalog import.
+On Linux or macOS run `./scripts/test-mysql.sh` after `dotnet restore`. It needs MySQL 8.0
+binaries on PATH, starts a throwaway loopback server on a random port and removes it afterwards.
 
 ### My Memberships
 

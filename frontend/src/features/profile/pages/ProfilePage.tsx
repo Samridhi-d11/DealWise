@@ -11,6 +11,7 @@ import {
   Mail,
   Phone,
   Pencil,
+  Percent,
   ShoppingBag,
   UserRound,
 } from 'lucide-react';
@@ -157,6 +158,13 @@ function ProfileLinks() {
           label: 'Shopping memberships',
           to: '/memberships',
           action: 'Manage memberships',
+        },
+        {
+          heading: 'Card benefits',
+          icon: Percent,
+          label: 'What each card can earn',
+          to: '/benefits',
+          action: 'Check benefits',
         },
         {
           heading: 'Delivery addresses',

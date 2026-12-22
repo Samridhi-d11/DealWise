@@ -218,6 +218,206 @@ namespace DealWise.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("DealWise.Domain.Benefits.CardBenefit", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<string>("BenefitCode")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("benefit_code");
+
+                    b.Property<decimal>("BenefitValue")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)")
+                        .HasColumnName("benefit_value");
+
+                    b.Property<short>("Calculation")
+                        .HasColumnType("smallint")
+                        .HasColumnName("calculation");
+
+                    b.Property<short?>("CapPeriod")
+                        .HasColumnType("smallint")
+                        .HasColumnName("cap_period");
+
+                    b.Property<long>("CardProductId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("card_product_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<decimal?>("MaximumBenefit")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("maximum_benefit");
+
+                    b.Property<long?>("MembershipPlanId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("membership_plan_id");
+
+                    b.Property<long?>("MerchantId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("merchant_id");
+
+                    b.Property<decimal?>("MinimumSpend")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("minimum_spend");
+
+                    b.Property<short>("Priority")
+                        .HasColumnType("smallint")
+                        .HasColumnName("priority");
+
+                    b.Property<long?>("RewardProgramId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("reward_program_id");
+
+                    b.Property<string>("SourceUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)")
+                        .HasColumnName("source_url");
+
+                    b.Property<short>("SpendChannel")
+                        .HasColumnType("smallint")
+                        .HasColumnName("spend_channel");
+
+                    b.Property<decimal?>("SpendUnit")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("spend_unit");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("valid_from");
+
+                    b.Property<DateTime?>("ValidUntil")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("valid_until");
+
+                    b.Property<DateTime?>("VerifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("verified_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_card_benefits");
+
+                    b.HasIndex("MembershipPlanId")
+                        .HasDatabaseName("ix_card_benefits_membership_plan_id");
+
+                    b.HasIndex("MerchantId")
+                        .HasDatabaseName("ix_card_benefits_merchant_id");
+
+                    b.HasIndex("RewardProgramId")
+                        .HasDatabaseName("ix_card_benefits_reward_program_id");
+
+                    b.HasIndex("CardProductId", "BenefitCode", "ValidFrom")
+                        .IsUnique()
+                        .HasDatabaseName("uq_card_benefits_card_product_id_benefit_code_valid_from");
+
+                    b.ToTable("card_benefits", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_card_benefits_calculation", "(calculation = 1 AND benefit_value BETWEEN 0 AND 100 AND spend_unit IS NULL) OR (calculation = 2 AND benefit_value >= 0 AND COALESCE(spend_unit, 0) > 0 AND reward_program_id IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_card_benefits_cap", "(maximum_benefit IS NULL AND cap_period IS NULL) OR (COALESCE(maximum_benefit, 0) > 0 AND COALESCE(cap_period, 0) BETWEEN 1 AND 4)");
+
+                            t.HasCheckConstraint("ck_card_benefits_channel", "spend_channel BETWEEN 0 AND 2");
+
+                            t.HasCheckConstraint("ck_card_benefits_minimum", "minimum_spend IS NULL OR minimum_spend >= 0");
+
+                            t.HasCheckConstraint("ck_card_benefits_required", "TRIM(benefit_code) <> '' AND TRIM(source_url) <> ''");
+
+                            t.HasCheckConstraint("ck_card_benefits_window", "valid_until IS NULL OR valid_until > valid_from");
+                        });
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Benefits.RewardProgram", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<long>("BankId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bank_id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<decimal?>("InrPerPoint")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)")
+                        .HasColumnName("inr_per_point");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("varchar(160)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("SourceUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)")
+                        .HasColumnName("source_url");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<DateTime?>("VerifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("verified_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_reward_programs");
+
+                    b.HasIndex("BankId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("uq_reward_programs_bank_id_code");
+
+                    b.ToTable("reward_programs", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_reward_programs_rate", "inr_per_point IS NULL OR inr_per_point > 0");
+
+                            t.HasCheckConstraint("ck_reward_programs_required", "TRIM(code) <> '' AND TRIM(name) <> ''");
+                        });
+                });
+
             modelBuilder.Entity("DealWise.Domain.Cards.Bank", b =>
                 {
                     b.Property<long>("Id")
@@ -634,7 +834,7 @@ namespace DealWise.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("created_by");
 
-                    b.Property<DateOnly?>("ExpiresOn")
+                    b.Property<DateTime?>("ExpiresOn")
                         .HasColumnType("date")
                         .HasColumnName("expires_on");
 
@@ -907,6 +1107,44 @@ namespace DealWise.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_user_addresses_users_user_id");
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Benefits.CardBenefit", b =>
+                {
+                    b.HasOne("DealWise.Domain.Cards.CardProduct", null)
+                        .WithMany()
+                        .HasForeignKey("CardProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_card_benefits_card_products_card_product_id");
+
+                    b.HasOne("DealWise.Domain.Memberships.MembershipPlan", null)
+                        .WithMany()
+                        .HasForeignKey("MembershipPlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_card_benefits_membership_plans_membership_plan_id");
+
+                    b.HasOne("DealWise.Domain.Memberships.Merchant", null)
+                        .WithMany()
+                        .HasForeignKey("MerchantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_card_benefits_merchants_merchant_id");
+
+                    b.HasOne("DealWise.Domain.Benefits.RewardProgram", null)
+                        .WithMany()
+                        .HasForeignKey("RewardProgramId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_card_benefits_reward_programs_reward_program_id");
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Benefits.RewardProgram", b =>
+                {
+                    b.HasOne("DealWise.Domain.Cards.Bank", null)
+                        .WithMany()
+                        .HasForeignKey("BankId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_reward_programs_banks_bank_id");
                 });
 
             modelBuilder.Entity("DealWise.Domain.Cards.CardProduct", b =>
