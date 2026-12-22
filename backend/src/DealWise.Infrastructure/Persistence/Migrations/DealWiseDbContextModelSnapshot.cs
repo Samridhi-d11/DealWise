@@ -701,6 +701,118 @@ namespace DealWise.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("DealWise.Domain.Lists.ShoppingList", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<decimal?>("BudgetAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("budget_amount");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("varchar(80)")
+                        .HasColumnName("name");
+
+                    b.Property<byte[]>("PublicId")
+                        .IsRequired()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("public_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_shopping_lists");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique()
+                        .HasDatabaseName("uq_shopping_lists_public_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_shopping_lists_user_id");
+
+                    b.ToTable("shopping_lists", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_shopping_lists_budget", "COALESCE(budget_amount, 1) > 0");
+
+                            t.HasCheckConstraint("ck_shopping_lists_name", "TRIM(name) <> ''");
+                        });
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Lists.ShoppingListItem", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<long>("ProductVariantId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("product_variant_id");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int")
+                        .HasColumnName("quantity");
+
+                    b.Property<long>("ShoppingListId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("shopping_list_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_shopping_list_items");
+
+                    b.HasIndex("ProductVariantId")
+                        .HasDatabaseName("ix_shopping_list_items_product_variant_id");
+
+                    b.HasIndex("ShoppingListId", "ProductVariantId")
+                        .IsUnique()
+                        .HasDatabaseName("uq_shopping_list_items_shopping_list_id_product_variant_id");
+
+                    b.ToTable("shopping_list_items", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_shopping_list_items_quantity", "quantity BETWEEN 1 AND 10");
+                        });
+                });
+
             modelBuilder.Entity("DealWise.Domain.Memberships.MembershipPlan", b =>
                 {
                     b.Property<long>("Id")
@@ -1740,6 +1852,33 @@ namespace DealWise.Infrastructure.Persistence.Migrations
                         .HasForeignKey("CardProductId", "CardNetworkId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_user_cards_card_product_networks_card_product_id");
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Lists.ShoppingList", b =>
+                {
+                    b.HasOne("DealWise.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_shopping_lists_users_user_id");
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Lists.ShoppingListItem", b =>
+                {
+                    b.HasOne("DealWise.Domain.Products.ProductVariant", null)
+                        .WithMany()
+                        .HasForeignKey("ProductVariantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_shopping_list_items_product_variants_product_variant_id");
+
+                    b.HasOne("DealWise.Domain.Lists.ShoppingList", null)
+                        .WithMany()
+                        .HasForeignKey("ShoppingListId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_shopping_list_items_shopping_lists_shopping_list_id");
                 });
 
             modelBuilder.Entity("DealWise.Domain.Memberships.MembershipPlan", b =>

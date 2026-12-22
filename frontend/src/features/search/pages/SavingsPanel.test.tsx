@@ -32,7 +32,10 @@ const croma: StoreSaving = {
   steps: [],
 };
 const start = (savings: unknown) =>
-  openPage('/search?q=aster', ({ url }) => (url === 'search' ? found : savings));
+  openPage('/search?q=aster', ({ url }) => {
+    if (url === 'search') return found;
+    return url === 'lists' ? [] : savings;
+  });
 const store = async (name: string) =>
   (await find(name)).closest('li') ?? expect.fail('Missing store card');
 
@@ -48,7 +51,7 @@ test('Separates what is paid today from later rewards', async () => {
   expect(panel.getByText('SAVE500')).toBeVisible();
   expect(within(await store('Lowest effective cost')).getByText('Amazon')).toBeVisible();
   expect(panel.getByText(/120 points\. Their value isn’t confirmed/)).toBeVisible();
-  expect(calls[1]?.url).toBe(`savings/${found.variantId}`);
+  expect(calls.map((call) => call.url)).toContain(`savings/${found.variantId}`);
 });
 test('A single store is not called the lowest', async () => {
   start([croma]);
@@ -59,6 +62,7 @@ test('A savings failure keeps the comparison and can be retried', async () => {
   let attempt = 0;
   const { user } = openPage('/search?q=aster', ({ url }) => {
     if (url === 'search') return found;
+    if (url === 'lists') return [];
     attempt += 1;
     return attempt === 1 ? failed(500) : [];
   });

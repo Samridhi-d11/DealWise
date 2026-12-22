@@ -27,6 +27,7 @@ internal static class SessionChecks
         await BenefitChecks.VerifyApiAsync(app, jwt);
         await ProductChecks.VerifyApiAsync(app, jwt);
         await SavingsChecks.VerifyApiAsync(app, jwt);
+        await ListChecks.VerifyApiAsync(app, jwt);
         await MembershipApiChecks.VerifyAsync(app, jwt);
         Assert.Equal(HttpStatusCode.OK, await ProfileAsync(client, jwt));
 

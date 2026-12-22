@@ -183,3 +183,33 @@
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 }
+.dw-rows {
+  margin-top: 20px;
+  border: 1px solid #c9e1d7;
+  border-radius: 16px;
+  background: white;
+}
+.dw-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+}
+.dw-row + .dw-row {
+  border-top: 1px solid #dde7e3;
+}
+.dw-row a {
+  font-weight: 600;
+  text-decoration: underline;
+}
+.dw-row p {
+  color: #486259;
+}
+.dw-row select,
+.dw-select {
+  border: 1px solid #7fa395;
+  border-radius: 10px;
+  background: white;
+  padding: 9px 10px;
+  max-width: 100%;
+}

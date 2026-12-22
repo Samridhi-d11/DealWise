@@ -18,7 +18,7 @@ Deliver one small, verified change per branch. Each row represents a milestone. 
 | 3 | Card catalog and My Cards | [3.1 Catalog evidence and schema review](../database/diagrams/my-cards.md). 3.4 [Dated benefits](../database/diagrams/card-benefits.md) cover Prime and fallback rates for two cards and passed local review. |
 | 4 | Search and compare | Name and URL input, validated variants, delivery status, up to three direct merchants and handoff links. [DW-027](../database/diagrams/product-search.md) awaits review |
 | 5 | Offers and payments | Coupons, bank promotions, vouchers and rewards. Test exclusions, caps, order of application and payable vs effective totals. [DW-028](../database/diagrams/offers.md) awaits review |
-| 6 | Lists and budget | Quantities, thresholds and split orders. Verify against exhaustive results for small baskets. |
+| 6 | Lists and budget | Quantities, thresholds and split orders. Verify against exhaustive results for small baskets. [DW-029](../database/diagrams/shopping-lists.md) awaits review |
 | 7 | Wishlist and search history | Save, reopen and delete user-owned records |
 | 8 | Reviews and alternatives | Merchant-specific counts, evidence-backed sentiment and comparable alternatives |
 | 9 | Price history | Trailing 12 months, partial coverage, low, high, percent above low and rule-based suggestion only |

@@ -16,6 +16,7 @@ const memberPaths = [
   '/memberships',
   '/benefits',
   '/search',
+  '/lists',
 ];
 
 export function App() {

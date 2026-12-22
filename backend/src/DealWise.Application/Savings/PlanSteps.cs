@@ -5,6 +5,8 @@ namespace DealWise.Application.Savings;
 
 internal static class PlanSteps
 {
+    private static readonly NumberFormatInfo Rupees = new() { NumberGroupSizes = [3, 2] };
+
     internal static SavingStep[] Describe(SavingsPlan plan)
     {
         var steps = new List<SavingStep>();
@@ -14,8 +16,8 @@ internal static class PlanSteps
             steps.Add(new SavingStep("Bank offer", bank.Title, plan.BankSaving, bank.Kind == OfferKind.BankCashback,
                 null, bank.SourceUrl));
         if (plan.Voucher is { } voucher)
-            steps.Add(new SavingStep("Gift voucher", string.Create(CultureInfo.InvariantCulture,
-                $"Buy ₹{plan.VoucherFaceValue:0} of vouchers from {voucher.Seller}"), plan.VoucherSaving, false, null, voucher.SourceUrl));
+            steps.Add(new SavingStep("Gift voucher", string.Create(Rupees,
+                $"Buy ₹{plan.VoucherFaceValue:N0} of vouchers from {voucher.Seller}"), plan.VoucherSaving, false, null, voucher.SourceUrl));
         if (plan is { Reward: { } reward, RewardValue.Value: > 0 })
             steps.Add(new SavingStep("Card reward", string.Create(CultureInfo.InvariantCulture,
                 $"{reward.BenefitValue:0.##}% back"), plan.RewardValue.Value.Value, true, null, reward.SourceUrl));

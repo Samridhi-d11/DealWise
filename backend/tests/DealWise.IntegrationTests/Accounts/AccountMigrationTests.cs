@@ -55,6 +55,8 @@ public sealed class AccountMigrationTests
         await migrator.MigrateAsync("AddOffers");
         await VerifySchemaAsync(db, 8, 24);
         await SavingsChecks.VerifyConstraintsAsync(db);
+        await migrator.MigrateAsync("AddShoppingLists");
+        await VerifySchemaAsync(db, 9, 26);
         await migrator.MigrateAsync("AddProductListings");
         await VerifySchemaAsync(db, 7, 20);
         await ProductChecks.VerifyStorageAsync(scope.ServiceProvider);
@@ -83,7 +85,7 @@ public sealed class AccountMigrationTests
         await migrator.MigrateAsync("0");
         await VerifySchemaAsync(db, 0, 0);
         await migrator.MigrateAsync();
-        await VerifySchemaAsync(db, 8, 24);
+        await VerifySchemaAsync(db, 9, 26);
         Assert.Empty(await db.Users.AsNoTracking().ToListAsync());
         await CardMigrationChecks.ImportAsync(db);
         await BenefitChecks.ImportAsync(db);

@@ -1,3 +1,4 @@
+import { AddToList } from '@/features/lists/components/AddToList';
 import { SavingsPanel } from '@/features/savings/components/SavingsPanel';
 import { Button } from '@/shared/components/ui/button';
 import type { SearchResult, StoreOffer } from '../api/searchApi';
@@ -32,13 +33,24 @@ export function Comparison({ result, search }: Props) {
         <p className="dw-notice">Only one store has a complete total, so there’s no winner yet.</p>
       )}
       <Offers offers={compared} result={result} />
-      {result.variantId && <SavingsPanel variant={result.variantId} />}
+      {result.variantId && <VariantActions key={result.variantId} variant={result.variantId} />}
       {others.length > 0 && <h3 className="mt-8 text-lg font-semibold">Not compared</h3>}
       <Offers offers={others} result={result} />
       <p className="mt-5 text-sm text-muted-foreground">
         Prices can change. Delivery to your PIN isn’t checked, so confirm the total at the store
         before you pay.
       </p>
+    </>
+  );
+}
+
+function VariantActions({ variant }: { variant: string }) {
+  return (
+    <>
+      <div className="mt-6">
+        <AddToList variant={variant} />
+      </div>
+      <SavingsPanel variant={variant} />
     </>
   );
 }

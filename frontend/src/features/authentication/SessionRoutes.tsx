@@ -15,6 +15,8 @@ const MyCardsPage = lazy(() => import('@/features/cards/pages/MyCardsPage'));
 const MembershipsPage = lazy(() => import('@/features/memberships/pages/MembershipsPage'));
 const BenefitsPage = lazy(() => import('@/features/benefits/pages/BenefitsPage'));
 const SearchPage = lazy(() => import('@/features/search/pages/SearchPage'));
+const ListsPage = lazy(() => import('@/features/lists/pages/ListsPage'));
+
 function useRestore() {
   const dispatch = useDispatch();
   const [state, setState] = useState<'checking' | 'ready' | 'failed'>('checking');
@@ -53,6 +55,7 @@ const pages: Record<string, ReactNode> = {
   '/memberships': <MembershipsPage />,
   '/benefits': <BenefitsPage />,
   '/search': <SearchPage />,
+  '/lists': <ListsPage />,
 };
 
 function memberPage(pathname: string, user: NonNullable<RootState['session']['profile']>) {

@@ -9,4 +9,8 @@ public sealed record ShopperView(Shopper Shopper, IReadOnlyDictionary<Guid, stri
         new Shopper(wallet.Cards.Select(c => new PaymentCard(c.PublicId, c.BankId, c.CardProductId, c.Type, c.Benefits))
             .ToArray(), wallet.ActivePlans, wallet.Programs),
         wallet.Cards.ToDictionary(c => c.PublicId, c => c.Nickname ?? $"{c.Issuer} {c.Name}"));
+
+    // Name a card only when the plan depends on it.
+    public string? CardFor(SavingsPlan plan) =>
+        plan.Card is { } card && (plan.BankOffer ?? (object?)plan.Reward) is not null ? CardNames[card.Id] : null;
 }

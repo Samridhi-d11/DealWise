@@ -25,6 +25,6 @@ public sealed class CompareSavings(ISavingsReader reader, IWalletReader wallets,
 
     private static StoreSaving Describe(CurrentPrice price, SavingsPlan plan, ShopperView view) => new(
         price.Merchant, price.Url, price.Price, price.Delivery, plan.Payable, plan.Later, plan.Effective,
-        plan.Card is { } card && (plan.BankOffer ?? (object?)plan.Reward) is not null ? view.CardNames[card.Id] : null,
+        view.CardFor(plan),
         PlanSteps.Describe(plan), PlanSteps.UnvaluedPoints(plan), price.ObservedAt);
 }

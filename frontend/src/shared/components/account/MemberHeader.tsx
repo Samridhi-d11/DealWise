@@ -4,6 +4,7 @@ import './catalog.css';
 
 const links = [
   { to: '/search', label: 'Search' },
+  { to: '/lists', label: 'Lists' },
   { to: '/profile', label: 'Profile' },
 ];
 

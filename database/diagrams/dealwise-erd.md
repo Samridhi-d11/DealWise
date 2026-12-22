@@ -115,7 +115,7 @@ erDiagram
     GIFT_CARD_OFFERS ||--o{ GIFT_CARD_DENOMINATIONS : gift_card_offer_id
 ```
 
-See [DW-028 Offers and savings](offers.md) for the tables implemented so far.
+See [DW-028 Offers and savings](offers.md) and [DW-029 Lists and budget](shopping-lists.md) for the tables implemented so far.
 
 ## 5. Search, savings and comparison
 
