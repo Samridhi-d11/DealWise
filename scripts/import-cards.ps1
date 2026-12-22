@@ -1,5 +1,5 @@
 # Run locally in a private PowerShell terminal after the matching migration.
-param([ValidateSet('initial-cards', 'card-benefits')][string]$Catalog = 'initial-cards')
+param([ValidateSet('initial-cards', 'card-benefits', 'sample-offers')][string]$Catalog = 'initial-cards')
 $ErrorActionPreference = 'Stop'
 $client = Join-Path $env:ProgramFiles 'MySQL/MySQL Server 8.0/bin/mysql.exe'
 $sql = Get-Content -Raw (Join-Path $PSScriptRoot "../database/reference/$Catalog.sql")

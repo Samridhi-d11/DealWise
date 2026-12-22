@@ -3,6 +3,7 @@ using DealWise.Domain.Benefits;
 using DealWise.Domain.Cards;
 using DealWise.Domain.Memberships;
 using DealWise.Domain.Products;
+using DealWise.Domain.Savings;
 using DealWise.Infrastructure.Identity;
 using DealWise.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -68,6 +69,10 @@ public static class DevelopmentDatabase
         await db.Set<ProductVariant>().AnyAsync();
         await db.Set<MerchantListing>().AnyAsync();
         await db.Set<PriceObservation>().AnyAsync();
-        Console.WriteLine("Connected to dealwise_dev. Migration history matches and all 20 application tables are readable.");
+        await db.Set<Offer>().AnyAsync();
+        await db.Set<OfferProduct>().AnyAsync();
+        await db.Set<OfferPair>().AnyAsync();
+        await db.Set<VoucherOffer>().AnyAsync();
+        Console.WriteLine("Connected to dealwise_dev. Migration history matches and all 24 application tables are readable.");
     }
 }

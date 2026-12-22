@@ -1,0 +1,12 @@
+using DealWise.Application.Benefits;
+using DealWise.Domain.Savings;
+
+namespace DealWise.Application.Savings;
+
+public sealed record ShopperView(Shopper Shopper, IReadOnlyDictionary<Guid, string> CardNames)
+{
+    public static ShopperView From(Wallet wallet) => new(
+        new Shopper(wallet.Cards.Select(c => new PaymentCard(c.PublicId, c.BankId, c.CardProductId, c.Type, c.Benefits))
+            .ToArray(), wallet.ActivePlans, wallet.Programs),
+        wallet.Cards.ToDictionary(c => c.PublicId, c => c.Nickname ?? $"{c.Issuer} {c.Name}"));
+}

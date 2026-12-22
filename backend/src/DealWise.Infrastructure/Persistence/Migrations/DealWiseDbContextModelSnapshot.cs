@@ -1140,6 +1140,278 @@ namespace DealWise.Infrastructure.Persistence.Migrations
                     b.ToTable("product_variants", (string)null);
                 });
 
+            modelBuilder.Entity("DealWise.Domain.Savings.Offer", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<long?>("BankId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bank_id");
+
+                    b.Property<short>("Calculation")
+                        .HasColumnType("smallint")
+                        .HasColumnName("calculation");
+
+                    b.Property<long?>("CardProductId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("card_product_id");
+
+                    b.Property<short?>("CardType")
+                        .HasColumnType("smallint")
+                        .HasColumnName("card_type");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("CouponCode")
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("coupon_code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<decimal>("DiscountValue")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)")
+                        .HasColumnName("discount_value");
+
+                    b.Property<short>("Kind")
+                        .HasColumnType("smallint")
+                        .HasColumnName("kind");
+
+                    b.Property<decimal?>("MaximumDiscount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("maximum_discount");
+
+                    b.Property<long?>("MembershipPlanId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("membership_plan_id");
+
+                    b.Property<long>("MerchantId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("merchant_id");
+
+                    b.Property<decimal?>("MinimumOrder")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("minimum_order");
+
+                    b.Property<string>("SourceUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)")
+                        .HasColumnName("source_url");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("valid_from");
+
+                    b.Property<DateTime?>("ValidUntil")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("valid_until");
+
+                    b.Property<DateTime?>("VerifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("verified_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_offers");
+
+                    b.HasIndex("BankId")
+                        .HasDatabaseName("ix_offers_bank_id");
+
+                    b.HasIndex("CardProductId")
+                        .HasDatabaseName("ix_offers_card_product_id");
+
+                    b.HasIndex("MembershipPlanId")
+                        .HasDatabaseName("ix_offers_membership_plan_id");
+
+                    b.HasIndex("Code", "ValidFrom")
+                        .IsUnique()
+                        .HasDatabaseName("uq_offers_code_valid_from");
+
+                    b.HasIndex("MerchantId", "ValidFrom")
+                        .HasDatabaseName("ix_offers_merchant_id_valid_from");
+
+                    b.ToTable("offers", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_offers_discount", "discount_value > 0 AND (calculation = 2 OR (calculation = 1 AND discount_value <= 100))");
+
+                            t.HasCheckConstraint("ck_offers_kind", "(kind = 1 AND bank_id IS NULL AND card_type IS NULL AND card_product_id IS NULL) OR (kind IN (2, 3) AND bank_id IS NOT NULL AND coupon_code IS NULL)");
+
+                            t.HasCheckConstraint("ck_offers_limits", "COALESCE(minimum_order, 1) > 0 AND COALESCE(maximum_discount, 1) > 0");
+
+                            t.HasCheckConstraint("ck_offers_required", "TRIM(code) <> '' AND TRIM(title) <> '' AND source_url LIKE 'https://%'");
+
+                            t.HasCheckConstraint("ck_offers_window", "valid_until IS NULL OR valid_until > valid_from");
+                        });
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Savings.OfferPair", b =>
+                {
+                    b.Property<long>("OfferId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("offer_id");
+
+                    b.Property<long>("OtherOfferId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("other_offer_id");
+
+                    b.HasKey("OfferId", "OtherOfferId")
+                        .HasName("pk_offer_stacking_rules");
+
+                    b.HasIndex("OtherOfferId")
+                        .HasDatabaseName("ix_offer_stacking_rules_other_offer_id");
+
+                    b.ToTable("offer_stacking_rules", (string)null);
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Savings.OfferProduct", b =>
+                {
+                    b.Property<long>("OfferId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("offer_id");
+
+                    b.Property<long>("ProductId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("product_id");
+
+                    b.Property<bool>("IsExcluded")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_excluded");
+
+                    b.HasKey("OfferId", "ProductId")
+                        .HasName("pk_offer_products");
+
+                    b.HasIndex("ProductId")
+                        .HasDatabaseName("ix_offer_products_product_id");
+
+                    b.ToTable("offer_products", (string)null);
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Savings.VoucherOffer", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("AllowsCoupons")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("allows_coupons");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<decimal>("Denomination")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("denomination");
+
+                    b.Property<decimal>("DiscountPercent")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)")
+                        .HasColumnName("discount_percent");
+
+                    b.Property<decimal>("MaximumFaceValue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("maximum_face_value");
+
+                    b.Property<long>("MerchantId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("merchant_id");
+
+                    b.Property<string>("Seller")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("varchar(160)")
+                        .HasColumnName("seller");
+
+                    b.Property<string>("SourceUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)")
+                        .HasColumnName("source_url");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("valid_from");
+
+                    b.Property<DateTime?>("ValidUntil")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("valid_until");
+
+                    b.Property<DateTime?>("VerifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("verified_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_voucher_offers");
+
+                    b.HasIndex("Code", "ValidFrom")
+                        .IsUnique()
+                        .HasDatabaseName("uq_voucher_offers_code_valid_from");
+
+                    b.HasIndex("MerchantId", "ValidFrom")
+                        .HasDatabaseName("ix_voucher_offers_merchant_id_valid_from");
+
+                    b.ToTable("voucher_offers", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_voucher_offers_required", "TRIM(code) <> '' AND TRIM(seller) <> '' AND source_url LIKE 'https://%'");
+
+                            t.HasCheckConstraint("ck_voucher_offers_value", "discount_percent > 0 AND discount_percent < 100 AND denomination > 0 AND maximum_face_value >= denomination");
+
+                            t.HasCheckConstraint("ck_voucher_offers_window", "valid_until IS NULL OR valid_until > valid_from");
+                        });
+                });
+
             modelBuilder.Entity("DealWise.Infrastructure.Identity.ApplicationUser", b =>
                 {
                     b.Property<long>("Id")
@@ -1542,6 +1814,78 @@ namespace DealWise.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_product_variants_products_product_id");
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Savings.Offer", b =>
+                {
+                    b.HasOne("DealWise.Domain.Cards.Bank", null)
+                        .WithMany()
+                        .HasForeignKey("BankId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_offers_banks_bank_id");
+
+                    b.HasOne("DealWise.Domain.Cards.CardProduct", null)
+                        .WithMany()
+                        .HasForeignKey("CardProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_offers_card_products_card_product_id");
+
+                    b.HasOne("DealWise.Domain.Memberships.MembershipPlan", null)
+                        .WithMany()
+                        .HasForeignKey("MembershipPlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_offers_membership_plans_membership_plan_id");
+
+                    b.HasOne("DealWise.Domain.Memberships.Merchant", null)
+                        .WithMany()
+                        .HasForeignKey("MerchantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_offers_merchants_merchant_id");
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Savings.OfferPair", b =>
+                {
+                    b.HasOne("DealWise.Domain.Savings.Offer", null)
+                        .WithMany()
+                        .HasForeignKey("OfferId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_offer_stacking_rules_offers_offer_id");
+
+                    b.HasOne("DealWise.Domain.Savings.Offer", null)
+                        .WithMany()
+                        .HasForeignKey("OtherOfferId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_offer_stacking_rules_offers_other_offer_id");
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Savings.OfferProduct", b =>
+                {
+                    b.HasOne("DealWise.Domain.Savings.Offer", null)
+                        .WithMany()
+                        .HasForeignKey("OfferId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_offer_products_offers_offer_id");
+
+                    b.HasOne("DealWise.Domain.Products.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_offer_products_products_product_id");
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Savings.VoucherOffer", b =>
+                {
+                    b.HasOne("DealWise.Domain.Memberships.Merchant", null)
+                        .WithMany()
+                        .HasForeignKey("MerchantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_voucher_offers_merchants_merchant_id");
                 });
 
             modelBuilder.Entity("DealWise.Infrastructure.Identity.AuthenticationEvent", b =>
