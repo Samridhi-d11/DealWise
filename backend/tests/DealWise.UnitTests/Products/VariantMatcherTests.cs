@@ -46,6 +46,13 @@ public sealed class VariantMatcherTests
         Assert.Equal("Mint · 12 GB RAM · 256 GB", VariantMatcher.Resolve(wanted, titles[1..]).Label);
     }
 
+    [Theory]
+    [InlineData("Aster N5 5G (Mint, 256 GB)", "Mint · 256 GB")]
+    [InlineData("Kesar Saffron 5 g", "5 g")]
+    [InlineData("Kesar Saffron 0.5g", "0.5 g")]
+    public void Mobile_network_is_not_a_weight(string title, string label) =>
+        Assert.Equal(label, ProductText.Parse(title).Attributes.Label);
+
     [Fact]
     public void Word_order_does_not_change_the_product_key()
     {

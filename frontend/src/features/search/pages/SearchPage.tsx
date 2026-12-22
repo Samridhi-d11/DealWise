@@ -1,0 +1,50 @@
+import { useSearchParams } from 'react-router-dom';
+import { MemberHeader } from '@/shared/components/account/MemberHeader';
+import { Button } from '@/shared/components/ui/button';
+import { searchFailure, useSearchQuery } from '../api/searchApi';
+import { Comparison } from '../components/Comparison';
+import { SearchBox } from '../components/SearchBox';
+
+export default function SearchPage() {
+  const [params, setParams] = useSearchParams();
+  const query = params.get('q')?.trim() ?? '';
+  const search = (text: string) => setParams({ q: text });
+  return (
+    <div className="dw-profile dw-cards">
+      <title>Search products · DealWise</title>
+      <MemberHeader />
+      <main>
+        <h1 tabIndex={-1}>Compare prices</h1>
+        <p className="text-muted-foreground">
+          Search for one exact product to compare its full price across stores.
+        </p>
+        <SearchBox key={query} initial={query} search={search} />
+        {query.length >= 3 && <Results query={query} search={search} />}
+      </main>
+    </div>
+  );
+}
+
+function Results({ query, search }: { query: string; search: (text: string) => void }) {
+  const { currentData, isFetching, error, refetch } = useSearchQuery(query);
+  if (isFetching) return <p role="status">Checking stores…</p>;
+  if (error || !currentData)
+    return (
+      <div role="alert" className="profile-body">
+        <p>{searchFailure(error)}</p>
+        <Button className="mt-4" variant="outline" onClick={() => void refetch()}>
+          Try again
+        </Button>
+      </div>
+    );
+  return (
+    <>
+      {currentData.isSample && (
+        <p className="dw-notice">
+          <strong>Sample data.</strong> These products and prices are invented for testing.
+        </p>
+      )}
+      <Comparison result={currentData} search={search} />
+    </>
+  );
+}

@@ -8,7 +8,7 @@ interface ApiFailure {
   status: number | 'NETWORK' | 'TIMEOUT' | 'INVALID_RESPONSE';
 }
 
-type Request = Pick<AxiosRequestConfig, 'method' | 'params' | 'data'> & {
+type Request = Pick<AxiosRequestConfig, 'method' | 'params' | 'data' | 'timeout'> & {
   url: string;
   authenticated?: boolean;
 };

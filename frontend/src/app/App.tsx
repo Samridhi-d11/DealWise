@@ -6,6 +6,18 @@ const SessionRoutes = lazy(() => import('@/features/authentication/SessionRoutes
 const SignupPage = lazy(() => import('@/features/registration/pages/SignupPage'));
 const ConnectionPage = lazy(() => import('@/features/system/ConnectionPage'));
 
+const memberPaths = [
+  '/',
+  '/login',
+  '/home',
+  '/profile',
+  '/addresses',
+  '/cards',
+  '/memberships',
+  '/benefits',
+  '/search',
+];
+
 export function App() {
   return (
     <Suspense
@@ -17,16 +29,7 @@ export function App() {
     >
       <Routes>
         <Route path="/signup" element={<SignupPage />} />
-        {[
-          '/',
-          '/login',
-          '/home',
-          '/profile',
-          '/addresses',
-          '/cards',
-          '/memberships',
-          '/benefits',
-        ].map((path) => (
+        {memberPaths.map((path) => (
           <Route key={path} path={path} element={<SessionRoutes />} />
         ))}
         <Route element={<SystemLayout />}>

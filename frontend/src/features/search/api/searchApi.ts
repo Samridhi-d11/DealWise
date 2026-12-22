@@ -1,0 +1,50 @@
+import { z } from 'zod';
+import { baseApi } from '@/shared/api/baseApi';
+
+const offer = z.object({
+  merchantCode: z.string(),
+  merchant: z.string(),
+  title: z.string(),
+  url: z.url({ protocol: /^https$/ }),
+  price: z.number().nullable(),
+  deliveryCharge: z.number().nullable(),
+  total: z.number().nullable(),
+  availability: z.enum(['Unknown', 'InStock', 'OutOfStock']),
+  exactVariant: z.boolean(),
+  rank: z.number().nullable(),
+});
+const result = z.object({
+  product: z.string(),
+  variant: z.string(),
+  variantId: z.string().nullable(),
+  isSample: z.boolean(),
+  observedAt: z.string(),
+  hasWinner: z.boolean(),
+  offers: offer.array(),
+  choices: z.object({ label: z.string(), query: z.string() }).array(),
+});
+export type StoreOffer = z.infer<typeof offer>;
+export type SearchResult = z.infer<typeof result>;
+
+const api = baseApi.injectEndpoints({
+  endpoints: (build) => ({
+    search: build.query<SearchResult, string>({
+      query: (q) => ({ url: 'search', authenticated: true, params: { q }, timeout: 25000 }),
+      transformResponse: (value: unknown) => result.parse(value),
+      keepUnusedDataFor: 300,
+    }),
+  }),
+});
+export const { useSearchQuery } = api;
+
+export function searchFailure(error: unknown) {
+  if (error && typeof error === 'object') {
+    if ('code' in error && error.code === 'search_disabled')
+      return 'Product search isn’t set up yet. Add a provider key to start comparing stores.';
+    if ('status' in error && error.status === 400)
+      return 'Enter a product name, or a product link from a supported store.';
+    if ('status' in error && error.status === 429)
+      return 'Too many searches. Wait a minute and try again.';
+  }
+  return 'We couldn’t check stores right now. Please try again.';
+}

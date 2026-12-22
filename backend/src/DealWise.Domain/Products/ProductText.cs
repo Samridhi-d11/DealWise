@@ -15,7 +15,7 @@ public sealed partial class ProductText
         "black white blue navy icyblue mint silver grey green red pink gold purple yellow orange beige brown violet lavender cream teal maroon olive coral graphite");
     private static readonly FrozenSet<string> Noise = Words(
         "a an and the with for of in by on at to from buy online india best price new latest smartphone mobile phone " +
-        "storage ram rom memory internal colour color size uk pack set men women mens womens unisex 5g 4g lte dual sim");
+        "storage ram rom memory internal colour color size uk pack set men women mens womens unisex lte dual sim");
 
     private ProductText(string[] words, FrozenSet<string> markers, VariantAttributes attributes) =>
         (Model, Markers, Attributes) = (words, markers, attributes);
@@ -42,6 +42,8 @@ public sealed partial class ProductText
     public static ProductText Parse(string text)
     {
         var remaining = " " + Separators().Replace(text.ToLowerInvariant().Replace("gray", "grey", StringComparison.Ordinal), " ") + " ";
+        // "5G" is a mobile network. "5 g" with a space is a weight.
+        remaining = MobileNetwork().Replace(remaining, " ");
         remaining = PlusSuffix().Replace(remaining, "$1 plus ");
         var found = new Dictionary<string, string>();
         remaining = Take(remaining, PackSize(), found, VariantAttributes.Pack, m => Number(Group(m)));
@@ -82,6 +84,7 @@ public sealed partial class ProductText
     private static FrozenSet<string> Words(string list) => list.Split(' ').ToFrozenSet(StringComparer.Ordinal);
 
     [GeneratedRegex(@"[^\p{L}\p{M}\p{N}.+]+")] private static partial Regex Separators();
+    [GeneratedRegex(@"(?<=\s)[2-5]g(?=\s)")] private static partial Regex MobileNetwork();
     [GeneratedRegex(@"(?<=\s)([a-z]*\d+[a-z]*)\s?\+(?=\s)")] private static partial Regex PlusSuffix();
     [GeneratedRegex(@"(?<=\s)(?:(?:pack|set)\sof\s(\d{1,3})|(\d{1,3})\s?(?:pack|pcs|pieces))(?=\s)")] private static partial Regex PackSize();
     [GeneratedRegex(@"(?<=\s)(?:uk|size)\s?(?:uk\s?)?(\d{1,2}(?:\.5)?)(?=\s)")] private static partial Regex ShoeSize();

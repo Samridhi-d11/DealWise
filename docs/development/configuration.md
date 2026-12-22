@@ -104,6 +104,20 @@ Without Database:Password, persistence stays disabled. The health-only host stil
 | MailKit | Mailpit on localhost port 1025, inbox on 8025 | No local password. Use Email:Password only for authenticated mail |
 | External providers | Providers:{name}:Enabled, timeout, model or limits | Providers:{name}:ApiKey |
 
+### DW-027 · Product search providers
+
+Search stays off until a source is enabled. Add keys privately with Manage User Secrets on DealWise.Api.
+
+| Setting | Use |
+| --- | --- |
+| `Providers:SerpApi:Enabled`, `Providers:SerpApi:ApiKey` | Finds store pages. One credit per new search, no retries |
+| `Providers:Tavily:Enabled`, `Providers:Tavily:ApiKey` | Optional. Reads missing prices from up to five store pages |
+| `Providers:Sample:Enabled` | Invented products for local review. Development only and ignored when SerpApi is enabled |
+
+Identical searches are served from memory for 15 minutes. Each account can search 15 times a minute.
+Only the typed product text is sent to a provider. Accounts, addresses and PIN codes never are.
+The API stops at startup when an enabled provider has no key.
+
 Use separate provider sections for SerpApi, Tavily, Gemini, YouTube, Keepa and any approved coupon service. Default each to disabled. Register outbound clients only for enabled integrations and validate their required credentials and positive bounded timeouts before use. Disabled providers must make no calls. Keep provider-specific settings alongside their modules.
 
 Keep administrator credentials outside application configuration. Use separate identities for runtime CRUD, approved EF migrations and disposable integration tests. The API must never acquire schema administration privileges. Require a positive check of server, disposable database name and test identity before any future database tests. Fail closed if the test target cannot be verified.

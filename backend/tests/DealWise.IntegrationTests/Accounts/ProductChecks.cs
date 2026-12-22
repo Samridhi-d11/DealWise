@@ -54,6 +54,7 @@ internal static class ProductChecks
         Assert.Empty(choice.Offers);
         var result = await FindAsync(client, choice.Choices[1].Query);
         Assert.True(result.IsSample);
+        Assert.Equal("Mint · 12 GB RAM · 256 GB", result.Variant);
         Assert.True(result.HasWinner);
         Assert.NotNull(result.VariantId);
         var ranked = result.Offers.Where(o => o.Rank is not null).ToArray();

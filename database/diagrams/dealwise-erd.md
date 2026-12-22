@@ -87,6 +87,8 @@ erDiagram
     DATA_PROVIDERS ||--o{ LISTING_AVAILABILITY : provider_id
 ```
 
+See [DW-027 Product search](product-search.md) for the tables implemented so far.
+
 ## 4. Promotions and vouchers
 
 ```mermaid

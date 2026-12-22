@@ -1,4 +1,4 @@
-import { lazy, useEffect, useState } from 'react';
+import { lazy, useEffect, useState, type ReactNode } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Navigate, useLocation } from 'react-router-dom';
 import { isAxiosError } from 'axios';
@@ -14,6 +14,7 @@ const AddressesPage = lazy(() => import('@/features/addresses/pages/AddressesPag
 const MyCardsPage = lazy(() => import('@/features/cards/pages/MyCardsPage'));
 const MembershipsPage = lazy(() => import('@/features/memberships/pages/MembershipsPage'));
 const BenefitsPage = lazy(() => import('@/features/benefits/pages/BenefitsPage'));
+const SearchPage = lazy(() => import('@/features/search/pages/SearchPage'));
 function useRestore() {
   const dispatch = useDispatch();
   const [state, setState] = useState<'checking' | 'ready' | 'failed'>('checking');
@@ -46,13 +47,18 @@ function useRestore() {
   return state;
 }
 
+const pages: Record<string, ReactNode> = {
+  '/addresses': <AddressesPage />,
+  '/cards': <MyCardsPage />,
+  '/memberships': <MembershipsPage />,
+  '/benefits': <BenefitsPage />,
+  '/search': <SearchPage />,
+};
+
 function memberPage(pathname: string, user: NonNullable<RootState['session']['profile']>) {
-  if (pathname === '/addresses') return <AddressesPage />;
-  if (pathname === '/cards') return <MyCardsPage />;
-  if (pathname === '/benefits') return <BenefitsPage />;
-  if (pathname === '/memberships') return <MembershipsPage />;
   if (pathname === '/profile') return <ProfilePage user={user} />;
-  return pathname === '/home' ? <HomePage user={user} /> : <Navigate to="/home" replace />;
+  if (pathname === '/home') return <HomePage user={user} />;
+  return pages[pathname] ?? <Navigate to="/home" replace />;
 }
 
 export default function SessionRoutes() {
