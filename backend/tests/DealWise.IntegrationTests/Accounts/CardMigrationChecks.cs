@@ -7,6 +7,25 @@ namespace DealWise.IntegrationTests.Accounts;
 
 internal static class CardMigrationChecks
 {
+    internal static async Task ImportAsync(DealWiseDbContext db)
+    {
+        using var stream = typeof(CardMigrationChecks).Assembly.GetManifestResourceStream("InitialCards.sql")!;
+        using var reader = new StreamReader(stream);
+        var sql = await reader.ReadToEndAsync();
+        // The isolated runner has already verified the randomly named shared-memory instance.
+        var batch = sql[sql.IndexOf("START TRANSACTION;", StringComparison.Ordinal)..];
+        for (var pass = 0; pass < 2; pass++)
+        {
+            await db.Database.ExecuteSqlRawAsync(batch);
+            Assert.Equal(5, await db.Set<Bank>().CountAsync());
+            Assert.Equal(3, await db.Set<CardNetwork>().CountAsync());
+            Assert.Equal(5, await db.Set<CardProductNetwork>().CountAsync());
+            Assert.Equal(5, await db.Set<CardProduct>().CountAsync(p => p.CardType == CardType.Credit));
+            Assert.Equal(5, await db.Set<CardProduct>().CountAsync(p => p.CardType == CardType.Debit));
+            Assert.False(await db.Set<UserCard>().AnyAsync());
+        }
+    }
+
     internal static async Task VerifyAsync(DealWiseDbContext db, long owner)
     {
         db.ChangeTracker.Clear();

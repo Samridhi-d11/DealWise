@@ -64,6 +64,7 @@ public sealed class AccountMigrationTests
         await migrator.MigrateAsync();
         await VerifySchemaAsync(db, 4, 10);
         Assert.Empty(await db.Users.AsNoTracking().ToListAsync());
+        await CardMigrationChecks.ImportAsync(db);
         await RegistrationChecks.VerifyAsync(connection);
     }
 
