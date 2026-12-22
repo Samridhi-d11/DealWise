@@ -38,7 +38,9 @@ erDiagram
     }
 ```
 
-## 2. Wallet and merchant catalog
+## 2. My Cards and merchant catalog
+
+See [DW-022 My Cards review](my-cards.md) for the proposed keys, source tracking and optional network constraint.
 
 ```mermaid
 erDiagram
@@ -50,7 +52,7 @@ erDiagram
     CARD_NETWORKS ||--o{ CARD_PRODUCT_NETWORKS : card_network_id
     USERS ||--o{ USER_CARDS : user_id
     CARD_PRODUCTS ||--o{ USER_CARDS : card_product_id
-    CARD_NETWORKS |o--o{ USER_CARDS : card_network_id
+    CARD_PRODUCT_NETWORKS |o--o{ USER_CARDS : supported_pair
     MERCHANTS ||--o{ MEMBERSHIP_PLANS : merchant_id
     USERS ||--o{ USER_MEMBERSHIPS : user_id
     MEMBERSHIP_PLANS ||--o{ USER_MEMBERSHIPS : membership_plan_id

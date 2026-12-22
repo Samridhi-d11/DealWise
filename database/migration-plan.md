@@ -7,8 +7,9 @@ DW-015 · [Phase 2.1 account persistence](diagrams/account-persistence-erd.md) i
 | 1 | InitialIdentity | users, roles, user_roles, user_claims, role_claims, user_logins, user_tokens, refresh_tokens, authentication_events |
 | 2 | AddAddresses | user_addresses, postal_offices |
 | 3 | RemoveUnusedIdentityTables | Remove empty roles, user_roles, role_claims, user_claims, user_logins and user_tokens. Rollback restores empty definitions. |
-| 4 | AddMerchantCatalog | merchants, merchant_domains |
-| 5 | AddWallet | banks, card_networks, card_products, card_partners, card_product_networks, user_cards, membership_plans, user_memberships |
+| 4 | AddMyCards | banks, card_networks, card_products, card_product_networks, user_cards |
+| 5a | AddMerchantCatalog | merchants, merchant_domains |
+| 5b | AddPartnersAndMemberships | card_partners, membership_plans, user_memberships |
 | 6 | AddCardBenefits | reward_programs, card_benefits, card_benefit_rules |
 | 7 | AddProductCatalog | categories, brands, products, product_variants, product_images, attribute_definitions, variant_attributes, product_identifiers |
 | 8 | AddListingsAndObservations | data_providers, merchant_listings, listing_price_observations, listing_availability |

@@ -14,7 +14,9 @@ Tracked writes use a scoped current actor and UTC TimeProvider in the existing i
 
 Four address lines with the first required. Allow Home, Office or Other with custom label. Require city, state and six digits starting 1–9. Suggest from the optional server-side PIN lookup with a 24-hour memory cache. Permit manual correction and distinguish provider failure and unknown PIN from invalid format. Several offices may share a PIN. Under a user-row lock, clear the old default before setting its replacement. A unique generated column returning user_id for defaults and NULL otherwise enforces at most one. Require an explicit replacement when deleting the default. Delete and promote atomically. Reject deletion of the final saved address. Compare the normalized lines, city, state and PIN per owner under the same lock. Ignore labels, optional district, case, commas and repeated whitespace. Redux holds temporary location changes. Discard stale responses and recompute costs on PIN switch. Send only the PIN for serviceability.
 
-## Wallet, benefits and memberships · 10–12, 26, 38
+## My Cards, benefits and memberships · 10–12, 26, 38
+
+[My Cards review](diagrams/my-cards.md) covers catalog identity and optional network selection.
 
 A card product identifies an issuer, credit/debit type and variant. Separate materially different benefits by variant. Allow multiple supported networks and merchant partners. User selections carry only catalog references and an optional nickname. Never store card numbers, CVV, expiry or banking PINs. For duplicate prevention index owner, product and a generated network key mapping NULL to reserved zero. Validate supported network pairs. Missing network or membership evidence cannot unlock restricted discounts.
 

@@ -11,10 +11,15 @@ public sealed class AccountModelTests
     {
         using var db = CreateContext();
         Assert.False(db.Database.HasPendingModelChanges());
-        string[] tables = ["authentication_events", "postal_offices", "refresh_tokens", "user_addresses", "users"];
+        string[] tables =
+        [
+            "authentication_events", "banks", "card_networks", "card_product_networks", "card_products",
+            "postal_offices", "refresh_tokens", "user_addresses", "user_cards", "users"
+        ];
         Assert.Equal(tables, db.Model.GetEntityTypes().Select(entity => entity.GetTableName()).Order());
         Assert.Contains(db.Database.GetMigrations(), name => name.EndsWith("_InitialIdentity", StringComparison.Ordinal));
         Assert.Contains(db.Database.GetMigrations(), name => name.EndsWith("_AddAddresses", StringComparison.Ordinal));
+        Assert.Contains(db.Database.GetMigrations(), name => name.EndsWith("_AddMyCards", StringComparison.Ordinal));
     }
 
     [Fact]

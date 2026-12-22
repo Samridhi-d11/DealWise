@@ -15,7 +15,7 @@ Deliver one small, verified change per branch. Each row represents a milestone. 
 | 0 | Repository rules, React, .NET health endpoint, database blueprint | Clean builds, tests, browser-to-API smoke check, disposable DDL check |
 | 1 | Provider feasibility before paid commitments | Test one exact phone, shoe size and skincare pack against merchant pages. Record PIN, latency, cost, missing fields and variant errors. Never rank unknown totals. |
 | 2 | Identity and addresses | Register, sign in, reset, edit profile, switch default PIN. Prove owner isolation. |
-| 3 | Admin catalog and wallet | Import verified Indian debit/credit card variants, memberships and dated benefits. Test Prime and fallback rates. |
+| 3 | Card catalog and My Cards | [3.1 Catalog evidence and schema review](../database/diagrams/my-cards.md). Later work covers saved cards, memberships and dated benefits. Test Prime and fallback rates. |
 | 4 | Search and compare | Name and URL input, validated variants, delivery status, up to three direct merchants and handoff links |
 | 5 | Offers and payments | Coupons, bank promotions, vouchers and rewards. Test exclusions, caps, order of application and payable vs effective totals. |
 | 6 | Lists and budget | Quantities, thresholds and split orders. Verify against exhaustive results for small baskets. |

@@ -7,6 +7,7 @@
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" PrivateAssets="all" />
     <Using Include="Xunit" />
+    <EmbeddedResource Include="Cards/catalog.json" LogicalName="Cards.catalog.json" />
     <ProjectReference Include="../../src/DealWise.Application/DealWise.Application.csproj" />
     <ProjectReference Include="../../src/DealWise.Domain/DealWise.Domain.csproj" />
   </ItemGroup>

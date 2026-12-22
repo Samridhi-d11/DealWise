@@ -1,4 +1,5 @@
 using DealWise.Domain.Accounts;
+using DealWise.Domain.Cards;
 using DealWise.Infrastructure.Identity;
 using DealWise.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -49,6 +50,11 @@ public static class DevelopmentDatabase
         await db.Set<PostalOffice>().AnyAsync();
         await db.Set<AuthenticationEvent>().AnyAsync();
         await db.Set<RefreshToken>().AnyAsync();
-        Console.WriteLine("Connected to dealwise_dev. Migration history matches and all five application tables are readable.");
+        await db.Set<Bank>().AnyAsync();
+        await db.Set<CardNetwork>().AnyAsync();
+        await db.Set<CardProduct>().AnyAsync();
+        await db.Set<CardProductNetwork>().AnyAsync();
+        await db.Set<UserCard>().AnyAsync();
+        Console.WriteLine("Connected to dealwise_dev. Migration history matches and all ten application tables are readable.");
     }
 }
