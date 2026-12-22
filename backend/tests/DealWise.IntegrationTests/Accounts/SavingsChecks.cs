@@ -4,6 +4,8 @@ using DealWise.Application.Cards;
 using DealWise.Application.Memberships;
 using DealWise.Application.Savings;
 using DealWise.Application.Search;
+using DealWise.Domain.Benefits;
+using DealWise.Domain.Cards;
 using DealWise.Domain.Memberships;
 using DealWise.Domain.Products;
 using DealWise.Domain.Savings;
@@ -27,6 +29,22 @@ internal static class SavingsChecks
         Assert.Equal(3, await db.Set<Offer>().CountAsync());
         Assert.Equal(1, await db.Set<OfferPair>().CountAsync());
         Assert.Equal(1, await db.Set<VoucherOffer>().CountAsync());
+    }
+
+    // Runs after the other imports, twice, so a repeated import adds nothing.
+    internal static async Task ImportCurrentAsync(DealWiseDbContext db)
+    {
+        using var stream = typeof(SavingsChecks).Assembly.GetManifestResourceStream("OnlineRewards.sql")!;
+        using var reader = new StreamReader(stream);
+        var sql = await reader.ReadToEndAsync();
+        var batch = sql[sql.IndexOf("START TRANSACTION;", StringComparison.Ordinal)..];
+        for (var pass = 0; pass < 2; pass++)
+        {
+            await db.Database.ExecuteSqlRawAsync(batch);
+            Assert.Equal(12, await db.Set<CardProduct>().CountAsync());
+            Assert.Equal(19, await db.Set<CardBenefit>().CountAsync());
+            Assert.Equal(7, await db.Set<Offer>().CountAsync());
+        }
     }
 
     internal static async Task VerifyConstraintsAsync(DealWiseDbContext db)

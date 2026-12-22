@@ -22,7 +22,7 @@ public sealed class OfferBook(IReadOnlyList<Offer> offers, IReadOnlyList<OfferPr
         var rules = scope[offer.Id].ToArray();
         var excluded = rules.Where(r => r.IsExcluded).Select(r => r.ProductId).ToHashSet();
         var included = rules.Where(r => !r.IsExcluded).Select(r => r.ProductId).ToHashSet();
-        return order.Lines.Where(line => !excluded.Contains(line.ProductId)
+        return order.Lines.Where(line => offer.Covers(line.Kind) && !excluded.Contains(line.ProductId)
             && (included.Count == 0 || included.Contains(line.ProductId))).Sum(line => line.Amount);
     }
 }

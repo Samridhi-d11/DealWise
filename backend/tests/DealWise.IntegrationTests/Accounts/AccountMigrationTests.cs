@@ -54,7 +54,10 @@ public sealed class AccountMigrationTests
         await VerifySchemaAsync(db, 7, 20);
         await migrator.MigrateAsync("AddOffers");
         await VerifySchemaAsync(db, 8, 24);
+        // The model includes later columns, so constraints are checked on the latest schema.
+        await migrator.MigrateAsync();
         await SavingsChecks.VerifyConstraintsAsync(db);
+        await migrator.MigrateAsync("AddOffers");
         await migrator.MigrateAsync("AddShoppingLists");
         await VerifySchemaAsync(db, 9, 26);
         await migrator.MigrateAsync("AddWishlistAndHistory");
@@ -89,12 +92,13 @@ public sealed class AccountMigrationTests
         await migrator.MigrateAsync("0");
         await VerifySchemaAsync(db, 0, 0);
         await migrator.MigrateAsync();
-        await VerifySchemaAsync(db, 11, 29);
+        await VerifySchemaAsync(db, 12, 29);
         Assert.Empty(await db.Users.AsNoTracking().ToListAsync());
         await CardMigrationChecks.ImportAsync(db);
         await BenefitChecks.ImportAsync(db);
         await SavingsChecks.ImportAsync(db);
         await RegistrationChecks.VerifyAsync(connection);
+        await SavingsChecks.ImportCurrentAsync(db);
     }
 
     private static async Task VerifyStoreAsync(IServiceProvider services, ApplicationUser original)

@@ -21,7 +21,8 @@ public sealed class PlanBasket(IListStore lists, ISavingsReader reader, IWalletR
         var view = ShopperView.From(await wallets.ReadAsync(owner, token));
         var book = await reader.OffersAsync(found.Select(p => p.MerchantId).ToHashSet(), now, token);
         var items = priced.Values.Select(i => new BasketItem(i.VariantId, prices[i.VariantId].First().ProductId, i.Quantity,
-            prices[i.VariantId].Select(p => new ItemPrice(p.MerchantId, p.Price, p.Delivery)).ToArray())).ToArray();
+            prices[i.VariantId].Select(p => new ItemPrice(p.MerchantId, p.Price, p.Delivery)).ToArray(),
+            prices[i.VariantId].Select(p => p.Kind).FirstOrDefault(k => k is not null))).ToArray();
         var solver = new BasketOptimizer(new SavingsCalculator(book, view.Shopper, now), view.Shopper, items, list.Budget);
         var best = solver.Solve(token);
         var names = found.DistinctBy(p => p.MerchantId).ToDictionary(p => p.MerchantId, p => p.Merchant);

@@ -94,8 +94,13 @@ public sealed class SearchProducts(IProductCatalog catalog, IEnumerable<IProduct
         var ranked = OfferRanking.Rank(exact.Where(l => l.Availability != Availability.OutOfStock),
             l => l.Link.Store.Id, Total);
         var compared = ranked.Select((listing, index) => Offer(listing, true, index + 1));
-        var rest = exact.Except(ranked).Select(l => Offer(l, true, null))
-            .Concat(uncertain.Select(l => Offer(l, false, null))).OrderByDescending(o => o.ExactVariant)
+        // A second unpriced page from one store only repeats it.
+        var listed = ranked.Select(l => l.Link.Store.Id).ToHashSet();
+        var others = exact.Except(ranked).Select(l => (Listing: l, Exact: true))
+            .Concat(uncertain.Select(l => (Listing: l, Exact: false)))
+            .OrderByDescending(x => x.Listing.Price is not null).ThenByDescending(x => x.Exact)
+            .Where(x => listed.Add(x.Listing.Link.Store.Id) || x.Listing.Price is not null);
+        var rest = others.Select(x => Offer(x.Listing, x.Exact, null)).OrderByDescending(o => o.ExactVariant)
             .ThenBy(o => o.Availability == nameof(Availability.OutOfStock)).ThenBy(o => o.Price ?? decimal.MaxValue)
             .Take(10);
         return result with { Offers = [.. compared, .. rest], HasWinner = OfferRanking.HasWinner(ranked.Count) };

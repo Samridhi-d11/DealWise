@@ -66,6 +66,17 @@ Copy the published terms into a reviewed import modelled on the sample file. Rec
 and every exclusion. Leave `verified_at` empty until the terms have been read in full. Never use a
 `SAMPLE_` code for a real offer.
 
+## Category limits and current offers (DW-036)
+
+`offers.eligible_kinds` (migration `AddOfferCategories`) limits an offer to named product kinds. A product
+whose kind cannot be read from its title gets no category offer.
+
+[online-rewards.sql](../reference/online-rewards.sql) adds Flipkart SBI and SimplyCLICK, online rates for
+six cards and the SBI offer at Flipkart and ICICI and SBI offers at Reliance Digital, read on 22 December
+2026. The offers end on 31 December 2026. EMI-only offers and pages without a readable cap were left out.
+Apply `AddOfferCategories` after approval and a backup, then run
+`./scripts/import-cards.ps1 -Catalog online-rewards`.
+
 ## Local review
 
 1. Apply `AddOffers` after approval and a backup. Run `./scripts/import-cards.ps1 -Catalog sample-offers`.

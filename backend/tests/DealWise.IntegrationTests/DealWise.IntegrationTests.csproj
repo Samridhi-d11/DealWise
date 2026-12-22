@@ -7,6 +7,7 @@
   <ItemGroup>
     <EmbeddedResource Include="../../../database/reference/initial-cards.sql" LogicalName="InitialCards.sql" />
     <EmbeddedResource Include="../../../database/reference/card-benefits.sql" LogicalName="CardBenefits.sql" />
+    <EmbeddedResource Include="../../../database/reference/online-rewards.sql" LogicalName="OnlineRewards.sql" />
     <EmbeddedResource Include="../../../database/reference/sample-offers.sql" LogicalName="SampleOffers.sql" />
     <EmbeddedResource Include="../../../database/reference/sample-price-history.sql" LogicalName="SampleHistory.sql" />
     <PackageReference Include="coverlet.collector" Version="6.0.4" />

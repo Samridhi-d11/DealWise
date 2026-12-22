@@ -1435,6 +1435,11 @@ namespace DealWise.Infrastructure.Persistence.Migrations
                         .HasColumnType("decimal(18,6)")
                         .HasColumnName("discount_value");
 
+                    b.Property<string>("EligibleKinds")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("eligible_kinds");
+
                     b.Property<short>("Kind")
                         .HasColumnType("smallint")
                         .HasColumnName("kind");

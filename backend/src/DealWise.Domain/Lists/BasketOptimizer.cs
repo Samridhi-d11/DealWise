@@ -142,7 +142,7 @@ public sealed class BasketOptimizer(SavingsCalculator calculator, Shopper shoppe
         var chosen = items.Where((_, i) => (mask & 1u << i) != 0).ToArray();
         var prices = chosen.Select(i => i.Prices[IndexOf(i, store)]).ToArray();
         var order = new Order(store, chosen.Select((item, i) =>
-            new OrderLine(item.ProductId, prices[i].UnitPrice * item.Quantity)).ToArray(), prices.Sum(p => p.Delivery));
+            new OrderLine(item.ProductId, prices[i].UnitPrice * item.Quantity, item.Kind)).ToArray(), prices.Sum(p => p.Delivery));
         return options[(store, mask)] = Useful(calculator.Plans(order))
             .Select(plan => new StoreOrder(store, chosen, order, plan)).ToArray();
     }

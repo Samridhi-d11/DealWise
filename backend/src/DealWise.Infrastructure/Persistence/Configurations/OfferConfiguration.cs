@@ -26,6 +26,7 @@ internal sealed class OfferConfiguration : IEntityTypeConfiguration<Offer>
         row.Property(x => x.Code).HasMaxLength(64);
         row.Property(x => x.Title).HasMaxLength(200);
         row.Property(x => x.CouponCode).HasMaxLength(64);
+        row.Property(x => x.EligibleKinds).HasMaxLength(200);
         row.Property(x => x.SourceUrl).HasMaxLength(2048);
         row.Property(x => x.Kind).HasConversion<short>();
         row.Property(x => x.CardType).HasConversion<short?>();

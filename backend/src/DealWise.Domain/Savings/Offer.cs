@@ -1,4 +1,5 @@
 using DealWise.Domain.Cards;
+using DealWise.Domain.Products;
 using DealWise.Domain.Shared;
 
 namespace DealWise.Domain.Savings;
@@ -15,6 +16,8 @@ public sealed class Offer : AuditableEntity
     public CardType? CardType { get; init; }
     public long? CardProductId { get; init; }
     public long? MembershipPlanId { get; init; }
+    // Comma separated ProductKind names. Null means the terms do not limit the category.
+    public string? EligibleKinds { get; init; }
     public required DiscountCalculation Calculation { get; init; }
     public required decimal DiscountValue { get; init; }
     public decimal? MinimumOrder { get; init; }
@@ -26,6 +29,10 @@ public sealed class Offer : AuditableEntity
 
     public bool IsVerifiedOn(DateTime instant) =>
         VerifiedAt is not null && ValidFrom <= instant && (ValidUntil is null || instant < ValidUntil);
+
+    // A product whose kind is unclear never qualifies for a category offer.
+    public bool Covers(ProductKind? kind) =>
+        EligibleKinds is null || (kind is { } known && EligibleKinds.Split(',').Contains(known.ToString()));
 
     public decimal DiscountOn(decimal amount)
     {

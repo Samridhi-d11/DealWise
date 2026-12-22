@@ -44,6 +44,13 @@ public sealed class SearchProductsTests
         Assert.Equal(0, pages.Calls);
     }
 
+    [Fact]
+    public async Task A_store_is_not_repeated_without_a_price()
+    {
+        var search = new SearchProducts(new Catalog(), [new Source(null, CutShort, CutShort)], [], [], TimeProvider.System);
+        Assert.Single((await search.ExecuteAsync(Query, default))!.Offers);
+    }
+
     private static Task<SearchResult?> Search(Pages pages, string title, decimal? price = null) =>
         new SearchProducts(new Catalog(), [new Source(price, title)], [pages], [], TimeProvider.System).ExecuteAsync(Query, default);
 

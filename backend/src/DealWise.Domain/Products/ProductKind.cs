@@ -38,7 +38,7 @@ public static partial class ProductKinds
     ];
 
     private const RegexOptions Any = RegexOptions.IgnoreCase;
-    [GeneratedRegex(@"\b(?:smart ?phone|mobile phone|5g|4g)\b", Any)] private static partial Regex Phone();
+    [GeneratedRegex(@"\b(?:smart ?phone|mobile phone|iphone|5g|4g)\b", Any)] private static partial Regex Phone();
     [GeneratedRegex(@"\b(?:tablet|tab|ipad)\b", Any)] private static partial Regex Tablet();
     [GeneratedRegex(@"\b(?:laptop|notebook|macbook|chromebook)\b", Any)] private static partial Regex Laptop();
     [GeneratedRegex(@"\b(?:smart tv|television|led tv|oled tv|qled tv)\b", Any)] private static partial Regex Television();

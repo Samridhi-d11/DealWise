@@ -22,14 +22,14 @@ internal sealed class SavingsReader(DealWiseDbContext db, IEnumerable<IProductSo
                           join v in db.Set<ProductVariant>() on l.ProductVariantId equals v.Id
                           join m in db.Set<Merchant>() on l.MerchantId equals m.Id
                           where variants.Contains(v.PublicId) && o.ObservedAt >= since && m.IsActive
-                          select new { Observation = o, v.PublicId, v.ProductId, l.MerchantId, m.Name, l.ProductUrl })
+                          select new { Observation = o, v.PublicId, v.ProductId, l.MerchantId, m.Name, l.ProductUrl, l.Title })
             .AsNoTracking().ToListAsync(token);
         return rows.GroupBy(r => r.Observation.MerchantListingId)
             .Select(g => g.MaxBy(r => (r.Observation.ObservedAt, r.Observation.Id))!)
             .Where(r => r.Observation is { DeliveryCharge: not null, Availability: not Availability.OutOfStock })
             .Select(r => new CurrentPrice(r.PublicId, r.ProductId, r.MerchantId, r.Name, r.ProductUrl,
                 r.Observation.ListedPrice, r.Observation.DeliveryCharge!.Value,
-                DateTime.SpecifyKind(r.Observation.ObservedAt, DateTimeKind.Utc)))
+                DateTime.SpecifyKind(r.Observation.ObservedAt, DateTimeKind.Utc), ProductKinds.Read(r.Title)))
             .ToArray();
     }
 

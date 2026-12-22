@@ -83,8 +83,13 @@ public sealed partial class ProductText
     private static string Number(string value) =>
         decimal.Parse(value, CultureInfo.InvariantCulture).ToString("0.##", CultureInfo.InvariantCulture);
 
-    private static string Title(string word) =>
-        word.Any(char.IsDigit) ? word.ToUpperInvariant() : char.ToUpperInvariant(word[0]) + word[1..];
+    private static readonly FrozenDictionary<string, string> Spellings = new Dictionary<string, string>
+    {
+        ["iphone"] = "iPhone", ["ipad"] = "iPad", ["macbook"] = "MacBook", ["airpods"] = "AirPods", ["oneplus"] = "OnePlus"
+    }.ToFrozenDictionary(StringComparer.Ordinal);
+
+    private static string Title(string word) => Spellings.GetValueOrDefault(word)
+        ?? (word.Any(char.IsDigit) ? word.ToUpperInvariant() : char.ToUpperInvariant(word[0]) + word[1..]);
 
     private static FrozenSet<string> Words(string list) => list.Split(' ').ToFrozenSet(StringComparer.Ordinal);
 

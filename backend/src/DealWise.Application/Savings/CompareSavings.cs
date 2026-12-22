@@ -17,7 +17,7 @@ public sealed class CompareSavings(ISavingsReader reader, IWalletReader wallets,
         var book = await reader.OffersAsync(prices.Select(p => p.MerchantId).ToHashSet(), now, token);
         var calculator = new SavingsCalculator(book, view.Shopper, now);
         return prices.Select(price => (price, plan: calculator.Best(
-                new Order(price.MerchantId, [new OrderLine(price.ProductId, price.Price)], price.Delivery))))
+                new Order(price.MerchantId, [new OrderLine(price.ProductId, price.Price, price.Kind)], price.Delivery))))
             .GroupBy(x => x.price.MerchantId).Select(store => store.MinBy(x => (x.plan.Effective, x.plan.Payable)))
             .OrderBy(x => x.plan.Effective).ThenBy(x => x.plan.Payable).Take(OfferRanking.MaximumStores)
             .Select(x => Describe(x.price, x.plan, view)).ToArray();
