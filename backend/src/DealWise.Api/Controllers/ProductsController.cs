@@ -1,4 +1,5 @@
 using DealWise.Application.Alternatives;
+using DealWise.Application.Prices;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -13,4 +14,8 @@ public sealed class ProductsController : ControllerBase
     [HttpGet("alternatives"), EnableRateLimiting("products-read")]
     public Task<Alternative[]> Alternatives(Guid variant, [FromServices] FindAlternatives finder, CancellationToken token) =>
         finder.ExecuteAsync(variant, token);
+
+    [HttpGet("history"), EnableRateLimiting("products-read")]
+    public Task<HistoryView> History(Guid variant, [FromServices] ReadPriceHistory history, CancellationToken token) =>
+        history.ExecuteAsync(variant, token);
 }

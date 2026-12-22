@@ -6,6 +6,7 @@ import { vi } from 'vitest';
 import { createAppStore } from '@/app/store/store';
 import SessionRoutes from '@/features/authentication/SessionRoutes';
 import * as session from '@/features/authentication/api/session';
+import type { PriceHistory } from '@/features/products/api/historyApi';
 import type { SearchResult, StoreOffer } from '../api/searchApi';
 
 type Call = { url: string; method?: string; params?: unknown; data?: unknown };
@@ -50,8 +51,19 @@ export const found: SearchResult = {
   choices: [],
 };
 
+const noHistory: PriceHistory = {
+  from: '2025-12-22',
+  to: '2026-12-22',
+  days: [],
+  lowest: null,
+  highest: null,
+  current: null,
+  percentAboveLowest: null,
+  advice: 'NotEnoughHistory',
+};
+
 // Answers each request by its address, so pages can load several resources in any order.
-export function openPage(path: string, respond: Route) {
+export function openPage(path: string, respond: Route, respondHistory?: PriceHistory | Error) {
   vi.spyOn(session, 'profile').mockResolvedValue({
     fullName: 'Test Shopper',
     email: 'test@example.invalid',
@@ -61,7 +73,7 @@ export function openPage(path: string, respond: Route) {
   vi.spyOn(session.protectedApi, 'request').mockImplementation((config) => {
     const call = config as Call;
     calls.push(call);
-    const data = respond(call);
+    const data = call.url.endsWith('/history') ? (respondHistory ?? noHistory) : respond(call);
     return data instanceof Error
       ? Promise.reject(data)
       : Promise.resolve({ status: data === undefined ? 204 : 200, data: data ?? '' });

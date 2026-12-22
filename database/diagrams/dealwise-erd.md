@@ -116,7 +116,8 @@ erDiagram
 ```
 
 See [DW-028 Offers and savings](offers.md), [DW-029 Lists and budget](shopping-lists.md),
-[DW-030 Wishlist and history](wishlist-history.md) and [DW-031 Ratings](ratings-alternatives.md) for the tables implemented so far.
+[DW-030 Wishlist and history](wishlist-history.md), [DW-031 Ratings](ratings-alternatives.md)
+and [DW-032 Price history](price-history.md) for the tables implemented so far.
 
 ## 5. Search, savings and comparison
 
