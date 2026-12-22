@@ -62,7 +62,7 @@ DW-007 · 68 proposed tables across seven [relationship views](diagrams/dealwise
 
 | Entity table | Fields in addition to default key | Constraints and access paths |
 | --- | --- | --- |
-| `offers` | code, title, offer_type, calculation_type, discount_value?, minimum_order_value?, maximum_discount?, application_level, timing, terms, verification_status, is_active, window, evidence, audit | Unique code and valid_from |
+| `offers` | code, title, offer_type, calculation_type, discount_value?, minimum_order_value?, maximum_discount?, application_level, eligible_kinds?, timing, terms, verification_status, is_active, window, evidence, audit | Unique code and valid_from |
 | `coupons` | offer_id, code, redemption_terms?, audit | Unique offer and code |
 | `offer_merchants` | offer_id, merchant_id | Pair PK |
 | `offer_banks` | offer_id, bank_id | Pair PK |
