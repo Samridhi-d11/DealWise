@@ -1,8 +1,11 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { expect, test, vi } from 'vitest';
 import { App } from '@/app/App';
+import { createAppStore } from '@/app/store/store';
+import { protectedApi } from '@/features/authentication/api/session';
 import { httpClient } from '@/shared/api/httpClient';
 
 const email = 'shopper@example.invalid';
@@ -10,13 +13,23 @@ const password = crypto.randomUUID() + 'Aa1!';
 const field = (label: string) => screen.getByLabelText(label);
 const button = (name: string) => screen.getByRole('button', { name });
 
+const account = { fullName: 'Sample Shopper', email, mobile: '9000000000' };
+const home = () =>
+  screen.findByRole('heading', { name: 'Welcome, Sample Shopper' }, { timeout: 3500 });
+
 async function openSignup() {
   const user = userEvent.setup();
-  const post = vi.spyOn(httpClient, 'post').mockResolvedValue({ status: 201 });
+  const post = vi
+    .spyOn(httpClient, 'post')
+    .mockResolvedValue({ status: 201, data: { accessToken: crypto.randomUUID() } });
+  vi.spyOn(protectedApi, 'get').mockResolvedValue({ data: account });
+  vi.spyOn(protectedApi, 'request').mockRejectedValue(new Error('Home tiles are not under test'));
   render(
-    <MemoryRouter initialEntries={['/signup']}>
-      <App />
-    </MemoryRouter>,
+    <Provider store={createAppStore()}>
+      <MemoryRouter initialEntries={['/signup']}>
+        <App />
+      </MemoryRouter>
+    </Provider>,
   );
   await screen.findByRole('heading', { name: 'Create your account' }, { timeout: 3000 });
   async function fill(label: string, value: string) {
@@ -94,7 +107,7 @@ test('DW-016-AC04 | required address and six-digit PIN are checked before sendin
   expect(post).not.toHaveBeenCalled();
 });
 
-test('DW-016-AC05 | valid signup sends the selected address type once and omits confirmation', async () => {
+test('DW-016-AC05 | valid signup is sent once without confirmation, then logs the customer in', async () => {
   const { user, post } = await ready();
   await user.selectOptions(field('Address type'), 'Office');
   let finish: () => void = () => undefined;
@@ -112,9 +125,11 @@ test('DW-016-AC05 | valid signup sends the selected address type once and omits 
   );
   expect(post.mock.calls[0]?.[1]).not.toHaveProperty('confirmPassword');
   finish();
-  expect(await screen.findByRole('heading', { name: 'Account created' })).toBeVisible();
-  expect(screen.getByRole('status')).toHaveTextContent(
-    'Your default delivery address has been saved.',
+  expect(await home()).toBeVisible();
+  expect(post).toHaveBeenLastCalledWith(
+    'auth/login',
+    { email, password, rememberMe: false },
+    { headers: { 'X-DealWise': '1' } },
   );
 });
 
@@ -130,7 +145,7 @@ test('DW-016-AC06 | duplicate email can be corrected without retyping the addres
   await user.click(button('Continue'));
   expect(await screen.findByLabelText('City')).toHaveValue('Test City');
   await user.click(button('Create account'));
-  expect(await screen.findByRole('status')).toHaveTextContent('Account created');
+  expect(await home()).toBeVisible();
 });
 
 test('DW-016-AC07 | a network error leaves the form available for retry', async () => {
@@ -140,6 +155,21 @@ test('DW-016-AC07 | a network error leaves the form available for retry', async 
   expect(await screen.findByRole('alert')).toHaveTextContent('Check your connection');
   expect(field('Address type')).toHaveValue('Home');
   await user.click(button('Create account'));
+  expect(await home()).toBeVisible();
+  expect(post.mock.calls.map(([url]) => url)).toEqual([
+    'auth/register',
+    'auth/register',
+    'auth/login',
+  ]);
+});
+
+test('A created account can still log in by hand when the automatic login fails', async () => {
+  const { user, post } = await ready();
+  post
+    .mockResolvedValueOnce({ status: 201 })
+    .mockRejectedValueOnce({ isAxiosError: true, response: { status: 503 } });
+  await user.click(button('Create account'));
   expect(await screen.findByRole('status')).toHaveTextContent('Account created');
+  expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
   expect(post).toHaveBeenCalledTimes(2);
 });

@@ -4,6 +4,7 @@ import { Button } from '@/shared/components/ui/button';
 import { PersonalDetails } from '../components/PersonalDetails';
 import { AddressDetails } from '../components/AddressDetails';
 import { useSignup } from '../hooks/useSignup';
+import { AuthTabs } from '@/app/layouts/AuthTabs';
 import { AuthLayout } from '@/app/layouts/AuthLayout';
 import { Link } from 'react-router-dom';
 
@@ -35,7 +36,7 @@ export default function SignupPage() {
           <h1 id="signup-title" tabIndex={-1}>
             Account created
           </h1>
-          <p>Your default delivery address has been saved.</p>
+          <p>Your default delivery address has been saved. Log in to start comparing prices.</p>
           <Button asChild className="mt-6">
             <Link to="/login">Log in</Link>
           </Button>
@@ -50,6 +51,7 @@ export default function SignupPage() {
               else void submit();
             }}
           >
+            <AuthTabs />
             <Progress first={first} />
             <h1 tabIndex={-1} id="signup-title">
               {first ? 'Create your account' : 'Delivery address'}
@@ -77,9 +79,6 @@ export default function SignupPage() {
                 <ArrowRight size={18} />
               </Button>
             </div>
-            <p className="dw-link">
-              Already have an account? <Link to="/login">Log in</Link>
-            </p>
           </form>
         </FormProvider>
       )}

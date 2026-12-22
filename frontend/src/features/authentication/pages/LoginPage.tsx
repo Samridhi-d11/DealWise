@@ -3,8 +3,9 @@ import { isAxiosError } from 'axios';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useDispatch } from 'react-redux';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { Button } from '@/shared/components/ui/button';
+import { AuthTabs } from '@/app/layouts/AuthTabs';
 import { AuthLayout } from '@/app/layouts/AuthLayout';
 import { Field } from '@/shared/components/Field';
 import { loginSchema, type Credentials } from '../validation/login';
@@ -42,8 +43,9 @@ export function LoginPage() {
             void form.handleSubmit(submit)(event);
           }}
         >
+          <AuthTabs />
           <h1>Welcome back</h1>
-          <p>Log in to your DealWise account.</p>
+          <p>Log in to see your cards, lists and saved prices.</p>
           {changed && (
             <p role="status" className="mt-4 rounded-xl bg-muted p-3 text-sm text-primary">
               Password updated. Log in with your new password.
@@ -83,9 +85,6 @@ export function LoginPage() {
               <ArrowRight size={18} />
             </Button>
           </div>
-          <p className="dw-link">
-            Don’t have an account? <Link to="/signup">Sign up</Link>
-          </p>
         </form>
       </FormProvider>
     </AuthLayout>

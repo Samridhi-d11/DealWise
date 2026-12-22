@@ -23,7 +23,7 @@ Deliver one small, verified change per branch. Each row represents a milestone. 
 | 8 | Reviews and alternatives | Merchant-specific counts, evidence-backed sentiment and comparable alternatives. [DW-031](../database/diagrams/ratings-alternatives.md) awaits review without sentiment, which needs an approved review source |
 | 9 | Price history | Trailing 12 months, partial coverage, low, high, percent above low and rule-based suggestion only. [DW-032](../database/diagrams/price-history.md) awaits review |
 | 10 | Release readiness | Accessibility, security, performance, deployment and tested recovery. [DW-033](development/release-readiness.md) awaits review without deployment |
-| UI | Interface redesign | One menu on every signed-in page, a home dashboard and visual price breakdowns. DW-034 awaits review |
+| UI | Interface redesign | One menu on every signed-in page, a home dashboard and visual price breakdowns. DW-034 and login with signup in the same style, DW-035, await review |
 
 ## Phase 1.1 · Product discovery
 
