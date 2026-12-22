@@ -2,7 +2,7 @@
 
 DealWise is a shopping assistant in development for shoppers in India. It will compare the same product variant across retailers and show two figures side by side — **what you pay at checkout** and **what the purchase may cost after cashback and rewards**.
 
-**Project status** — Accounts, addresses, cards and memberships are accepted. Card benefits, search, savings, lists, wishlist, history, ratings and price history are built and await review. Nothing is deployed. See the [roadmap](docs/ROADMAP.md), [configuration and secrets](docs/development/configuration.md) and [release readiness](docs/development/release-readiness.md).
+**Project status** — Accounts, addresses, cards, memberships and card benefits are accepted. Search, savings, lists, wishlist, history, ratings and price history are built and await review. Nothing is deployed. See the [roadmap](docs/ROADMAP.md), [configuration and secrets](docs/development/configuration.md) and [release readiness](docs/development/release-readiness.md).
 
 ## The problem
 
