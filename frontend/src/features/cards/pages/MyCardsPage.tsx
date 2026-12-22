@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft, CreditCard, Plus, ShoppingBag } from 'lucide-react';
+import { CreditCard, Plus } from 'lucide-react';
+import { CatalogHeader } from '@/shared/components/account/CatalogHeader';
 import { Button } from '@/shared/components/ui/button';
 import { type Catalog, type Saved, productKey, useMyCardsQuery } from '../api/cardsApi';
 import { CardDrawer } from '../components/CardDrawer';
 import { SavedItem } from '../components/SavedItem';
 import { RemoveCard } from '../components/RemoveCard';
-import './cards.css';
 
 type Panel = { mode: 'add' } | { mode: 'edit' | 'remove'; card: Saved };
 export default function MyCardsPage() {
@@ -28,16 +27,7 @@ export default function MyCardsPage() {
   return (
     <div className="dw-profile dw-cards">
       <title>My Cards · DealWise</title>
-      <header>
-        <nav>
-          <Link className="dw-brand" to="/home">
-            <ShoppingBag size={29} /> DealWise
-          </Link>
-          <Link className="profile-home" to="/profile">
-            <ArrowLeft size={17} /> Back to profile
-          </Link>
-        </nav>
-      </header>
+      <CatalogHeader />
       <main>
         <div className="profile-row">
           <h1 tabIndex={-1}>My Cards</h1>

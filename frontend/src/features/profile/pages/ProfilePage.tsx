@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ChevronRight,
   CreditCard,
+  BadgeCheck,
   KeyRound,
   MapPin,
   Mail,
@@ -149,6 +150,13 @@ function ProfileLinks() {
           label: 'Credit and debit cards',
           to: '/cards',
           action: 'Manage cards',
+        },
+        {
+          heading: 'My Memberships',
+          icon: BadgeCheck,
+          label: 'Shopping memberships',
+          to: '/memberships',
+          action: 'Manage memberships',
         },
         {
           heading: 'Delivery addresses',

@@ -12,6 +12,7 @@ import { LoginPage } from './pages/LoginPage';
 
 const AddressesPage = lazy(() => import('@/features/addresses/pages/AddressesPage'));
 const MyCardsPage = lazy(() => import('@/features/cards/pages/MyCardsPage'));
+const MembershipsPage = lazy(() => import('@/features/memberships/pages/MembershipsPage'));
 function useRestore() {
   const dispatch = useDispatch();
   const [state, setState] = useState<'checking' | 'ready' | 'failed'>('checking');
@@ -44,6 +45,14 @@ function useRestore() {
   return state;
 }
 
+function memberPage(pathname: string, user: NonNullable<RootState['session']['profile']>) {
+  if (pathname === '/addresses') return <AddressesPage />;
+  if (pathname === '/cards') return <MyCardsPage />;
+  if (pathname === '/memberships') return <MembershipsPage />;
+  if (pathname === '/profile') return <ProfilePage user={user} />;
+  return pathname === '/home' ? <HomePage user={user} /> : <Navigate to="/home" replace />;
+}
+
 export default function SessionRoutes() {
   const user = useSelector((state: RootState) => state.session.profile);
   const changed = useSelector((state: RootState) => state.session.passwordChanged);
@@ -64,12 +73,7 @@ export default function SessionRoutes() {
         </Button>
       </main>
     );
-  if (user) {
-    if (pathname === '/addresses') return <AddressesPage />;
-    if (pathname === '/cards') return <MyCardsPage />;
-    if (pathname === '/profile') return <ProfilePage user={user} />;
-    return pathname === '/home' ? <HomePage user={user} /> : <Navigate to="/home" replace />;
-  }
+  if (user) return memberPage(pathname, user);
   return pathname === '/login' ? (
     <LoginPage />
   ) : (
