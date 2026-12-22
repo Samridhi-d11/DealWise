@@ -60,6 +60,7 @@ const noHistory: PriceHistory = {
   current: null,
   percentAboveLowest: null,
   advice: 'NotEnoughHistory',
+  isSample: false,
 };
 
 // Answers each request by its address, so pages can load several resources in any order.

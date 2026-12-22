@@ -41,7 +41,7 @@ internal static class HistoryChecks
         Assert.Equal(first.Days.Length + 69, full.Days.Length);
         Assert.Equal("NearLowest", full.Advice);
         Assert.True(full.Lowest!.Price <= full.Current!.Price && full.Highest!.Price > full.Current.Price);
-        Assert.Empty(await new PriceReader(db, []).ReadAsync(phone, DateTime.UtcNow.AddYears(-1), default));
+        Assert.Empty(await new PriceReader(db, [], new SampleHistorySettings(false), TimeProvider.System).ReadAsync(phone, DateTime.UtcNow.AddYears(-1), default));
         var unknown = (await client.GetFromJsonAsync<HistoryView>($"/api/v1/products/{Guid.NewGuid()}/history"))!;
         Assert.Empty(unknown.Days);
         Assert.Null(unknown.Lowest);

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using DealWise.Application.Addresses;
 using DealWise.Application.Alternatives;
 using DealWise.Application.Benefits;
@@ -50,6 +51,7 @@ public static class DependencyInjection
         services.AddScoped<CompareSavings>();
         services.AddScoped<IAlternativeReader, AlternativeReader>();
         services.AddScoped<FindAlternatives>();
+        services.TryAddSingleton(new SampleHistorySettings(false));
         services.AddScoped<IPriceReader, PriceReader>();
         services.AddScoped<ReadPriceHistory>();
         services.AddScoped<IWishlistStore, WishlistStore>();

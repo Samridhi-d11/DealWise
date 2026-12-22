@@ -22,6 +22,16 @@ internal static class SearchServices
             throw new InvalidOperationException("Providers:Sample is only allowed in Development.");
         if (sample && services.All(s => s.ServiceType != typeof(IProductSource)))
             services.AddSingleton<IProductSource, SampleSource>();
+        AddSampleHistory(builder);
+    }
+
+    // Invented earlier prices for local review. Never outside development.
+    private static void AddSampleHistory(WebApplicationBuilder builder)
+    {
+        if (!builder.Configuration.GetValue<bool>("PriceHistory:Sample")) return;
+        if (!builder.Environment.IsDevelopment())
+            throw new InvalidOperationException("PriceHistory:Sample is only allowed in Development.");
+        builder.Services.AddSingleton(new SampleHistorySettings(true));
     }
 
     private static bool AddProvider(WebApplicationBuilder builder, string section, string name)

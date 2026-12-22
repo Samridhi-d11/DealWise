@@ -20,6 +20,7 @@ const history: PriceHistory = {
   current: days[3]!,
   percentAboveLowest: 5,
   advice: 'Typical',
+  isSample: false,
 };
 const open = (value: PriceHistory | Error) =>
   openPage('/search?q=aster', ({ url }) => (url === 'search' ? found : []), value);
@@ -36,6 +37,12 @@ test('States coverage, low, high and distance from the low', async () => {
   expect(region().getByText('₹42,000 at Flipkart, 5% above lowest')).toBeVisible();
   expect(region().getAllByRole('row', { hidden: true })).toHaveLength(5);
 });
+test('Made-up history is labelled and gives no advice', async () => {
+  open({ ...history, isSample: true });
+  await find(/earlier prices here are made up/);
+  expect(region().queryByText(/not unusually high/)).toBeNull();
+});
+
 test('Pointing at the chart reads out the nearest day', async () => {
   open(history);
   await find(/not unusually high/);

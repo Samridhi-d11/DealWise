@@ -4,6 +4,7 @@ using DealWise.Application.Alternatives;
 using DealWise.Application.Search;
 using DealWise.Domain.Products;
 using DealWise.Infrastructure.Persistence;
+using DealWise.Infrastructure.Search;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -42,7 +43,24 @@ internal static class ProductChecks
         var other = ProductText.Parse("Aster N5 Mint 128 GB");
         await catalog.RecordAsync(other, other.Attributes, [listing with { Price = 50 }], "TEST", time.AddDays(2), default);
         Assert.Equal(2, await db.Set<PriceObservation>().CountAsync());
+        await VerifySampleHistoryAsync(db, id);
         db.ChangeTracker.Clear();
+    }
+
+    // Invented history is added once, is marked, and stays out of every other price query.
+    private static async Task VerifySampleHistoryAsync(DealWiseDbContext db, Guid variant)
+    {
+        var reader = new PriceReader(db, [], new SampleHistorySettings(true), TimeProvider.System);
+        for (var pass = 0; pass < 2; pass++)
+        {
+            var seen = await reader.ReadAsync(variant, DateTime.UtcNow.AddYears(-1), default);
+            Assert.Equal(60, seen.Count(p => p.Sample));
+        }
+        Assert.Equal(62, await db.Set<PriceObservation>().CountAsync());
+        Assert.Equal(2, await db.Set<PriceObservation>().From(false).CountAsync());
+        var real = await new PriceReader(db, [], new SampleHistorySettings(false), TimeProvider.System)
+            .ReadAsync(variant, DateTime.UtcNow.AddYears(-1), default);
+        Assert.DoesNotContain(real, p => p.Sample);
     }
 
     internal static async Task VerifyApiAsync(WebApplicationFactory<Program> app, string jwt)

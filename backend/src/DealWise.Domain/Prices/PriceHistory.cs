@@ -1,6 +1,7 @@
 namespace DealWise.Domain.Prices;
 
-public sealed record SeenPrice(DateTime ObservedAt, decimal Price, string Merchant);
+// Sample marks an invented earlier price. It is never the current price.
+public sealed record SeenPrice(DateTime ObservedAt, decimal Price, string Merchant, bool Sample = false);
 
 // Lowest listed price seen on one day in India, before delivery and offers.
 public sealed record DayPrice(DateOnly Date, decimal Price, string Merchant);
@@ -42,7 +43,7 @@ public sealed class PriceHistory
             .Select(day => ToDay(day.MinBy(p => p.Price)!))
             .OrderBy(d => d.Date).ToArray();
         // Each store counts once with its latest price, so a price that already rose is not called current.
-        var current = seen.Where(p => p.ObservedAt >= now - freshness).GroupBy(p => p.Merchant)
+        var current = seen.Where(p => !p.Sample && p.ObservedAt >= now - freshness).GroupBy(p => p.Merchant)
             .Select(store => store.MaxBy(p => p.ObservedAt)!).MinBy(p => p.Price);
         return new PriceHistory(days, current is null ? null : ToDay(current));
     }

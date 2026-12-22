@@ -40,13 +40,19 @@ function History({ history }: { history: PriceHistory }) {
   if (!first || !lowest || !highest) return <p>No prices seen in the last 12 months.</p>;
   return (
     <>
+      {history.isSample && (
+        <p className="dw-notice">
+          Sample history. The earlier prices here are made up for testing and were never seen at any
+          store.
+        </p>
+      )}
       <p className="text-sm text-muted-foreground">
         Lowest listed price DealWise saw each day, before delivery and offers. Prices were seen on{' '}
         {days.length} {days.length === 1 ? 'day' : 'days'} since {formatDay(first.date)}. Other days
         are unknown.
       </p>
       <div className="dw-card-item mt-4">
-        <p className="font-semibold">{advice[history.advice]}</p>
+        {!history.isSample && <p className="font-semibold">{advice[history.advice]}</p>}
         <PriceRange history={history} />
         <dl className="dw-offer-lines text-sm">
           <Fact label="Lowest" day={lowest} />

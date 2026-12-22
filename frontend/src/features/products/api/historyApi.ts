@@ -11,6 +11,7 @@ const history = z.object({
   current: day.nullable(),
   percentAboveLowest: z.number().nullable(),
   advice: z.enum(['NotEnoughHistory', 'NoCurrentPrice', 'NearLowest', 'Typical', 'High']),
+  isSample: z.boolean(),
 });
 export type DayPrice = z.infer<typeof day>;
 export type PriceHistory = z.infer<typeof history>;
