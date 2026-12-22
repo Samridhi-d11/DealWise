@@ -1,5 +1,6 @@
 using DealWise.Application.Accounts;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace DealWise.Api.Controllers;
 
@@ -7,7 +8,7 @@ namespace DealWise.Api.Controllers;
 [Route("api/v1/auth")]
 public sealed class AuthController(RegisterUser register) : ControllerBase
 {
-    [HttpPost("register")]
+    [HttpPost("register"), EnableRateLimiting("sign-in")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]

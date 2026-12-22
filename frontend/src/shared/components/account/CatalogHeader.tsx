@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ShoppingBag } from 'lucide-react';
+import { SkipLink } from './SkipLink';
 import './catalog.css';
 
 export function CatalogHeader() {
   return (
     <header>
+      <SkipLink />
       <nav>
         <Link className="dw-brand" to="/home">
           <ShoppingBag size={29} /> DealWise

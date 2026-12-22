@@ -106,7 +106,9 @@ Without Database:Password, persistence stays disabled. The health-only host stil
 
 ### DW-027 · Product search providers
 
-Search stays off until a source is enabled. Add keys privately with Manage User Secrets on DealWise.Api.
+Search stays off until a source is enabled. Run `./scripts/set-provider-key.ps1 -Provider SerpApi`
+in a private terminal. It saves the key in DealWise.Api User Secrets, turns the provider on and makes no search.
+Use `-Provider Tavily` for the optional second one.
 
 | Setting | Use |
 | --- | --- |

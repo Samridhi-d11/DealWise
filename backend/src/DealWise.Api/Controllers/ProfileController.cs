@@ -4,6 +4,7 @@ using DealWise.Application.Accounts;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace DealWise.Api.Controllers;
 
@@ -14,7 +15,7 @@ namespace DealWise.Api.Controllers;
 public sealed class ProfileController(IValidator<UpdateProfileRequest> validator, IProfileStore? store = null)
     : ControllerBase
 {
-    [HttpPatch]
+    [HttpPatch, EnableRateLimiting("profile-write")]
     public async Task<ActionResult<AccountProfile>> Update(UpdateProfileRequest request, CancellationToken token)
     {
         if (store is null) return StatusCode(503);

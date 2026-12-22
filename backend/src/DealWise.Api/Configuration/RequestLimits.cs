@@ -35,13 +35,17 @@ internal static class RequestLimits
         Limit(options, "address-edit", 20);
         Limit(options, "address-remove", 10);
         Limit(options, "address-default", 20);
+        Limit(options, "profile-write", 20);
         Limit(options, "postal", 30);
+        // Account lockout protects one account. These slow down guessing across many.
+        Limit(options, "sign-in", 30);
+        Limit(options, "session", 120);
     }
 
     private static void Limit(RateLimiterOptions options, string name, int count) =>
         options.AddPolicy(name, context =>
         {
-            var key = name == "postal" ? context.Connection.RemoteIpAddress?.ToString()
+            var key = name is "postal" or "sign-in" or "session" ? context.Connection.RemoteIpAddress?.ToString()
                 : context.User.FindFirst("sub")?.Value;
             return RateLimitPartition.GetFixedWindowLimiter(key ?? "unknown", _ => new FixedWindowRateLimiterOptions
             {

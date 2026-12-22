@@ -29,7 +29,10 @@ internal sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger)
             HttpRequestException => (StatusCodes.Status502BadGateway, "An upstream request failed."),
             _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred.")
         };
-        logger.LogError("Request {TraceId} failed with {ErrorType} ({StatusCode})",
+        // The server rejects some requests before they reach a controller, such as an oversized body.
+        if (exception is BadHttpRequestException rejected)
+            (status, title) = (rejected.StatusCode, "The request could not be accepted.");
+        logger.Log(status < 500 ? LogLevel.Information : LogLevel.Error, "Request {TraceId} failed with {ErrorType} ({StatusCode})",
             context.TraceIdentifier, exception.GetType().Name, status);
         await Results.Problem(statusCode: status, title: title).ExecuteAsync(context);
         return true;

@@ -1,5 +1,6 @@
 import { NavLink, Link } from 'react-router-dom';
 import { ShoppingBag } from 'lucide-react';
+import { SkipLink } from './SkipLink';
 import './catalog.css';
 
 const links = [
@@ -13,6 +14,7 @@ const links = [
 export function MemberHeader() {
   return (
     <header>
+      <SkipLink />
       <nav aria-label="Main">
         <Link className="dw-brand" to="/home">
           <ShoppingBag size={29} /> DealWise
