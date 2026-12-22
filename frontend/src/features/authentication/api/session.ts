@@ -8,11 +8,27 @@ export const protectedApi = axios.create({
   baseURL: httpClient.defaults.baseURL ?? '/',
   timeout: httpClient.defaults.timeout ?? 10000,
 });
+// Session binding only. The server authenticates and validates the JWT.
+function sessionId(bearer: unknown): unknown {
+  if (typeof bearer !== 'string') return;
+  const part = bearer.split('.')[1];
+  if (!part) return;
+  try {
+    const data: unknown = JSON.parse(atob(part.replaceAll('-', '+').replaceAll('_', '/')));
+    if (data && typeof data === 'object' && 'sid' in data) return data.sid;
+    return undefined;
+  } catch {
+    return;
+  }
+}
+let generation = 0;
 let access: string | undefined;
 let renewal: Promise<void> | undefined;
 
 async function issue(path: 'login' | 'refresh', data?: Credentials) {
+  const started = generation;
   const response = await httpClient.post<{ accessToken: string }>('auth/' + path, data, options);
+  if (started !== generation) throw new axios.CanceledError();
   access = response.data.accessToken;
 }
 
@@ -36,6 +52,11 @@ protectedApi.interceptors.request.use((config) => {
   return config;
 });
 
+function matchesSession(original: unknown, method?: string) {
+  if (!access) return false;
+  if (method !== 'get' && !original) return false;
+  return original === sessionId(access);
+}
 protectedApi.interceptors.response.use(undefined, async (error: unknown) => {
   if (!isAxiosError(error) || error.response?.status !== 401 || !error.config) throw error;
   const config = error.config;
@@ -47,6 +68,11 @@ protectedApi.interceptors.response.use(undefined, async (error: unknown) => {
   if (config.headers.get('Authorization') === 'Bearer ' + access) {
     access = undefined;
     await refresh();
+  }
+  const original = sessionId(config.headers.get('Authorization'));
+  if (!matchesSession(original, config.method)) {
+    forget();
+    throw error;
   }
   return protectedApi.request(config);
 });
@@ -62,6 +88,7 @@ export async function login(credentials: Credentials) {
 }
 
 export function forget() {
+  generation++;
   access = undefined;
 }
 

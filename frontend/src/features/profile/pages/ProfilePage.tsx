@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ChevronRight,
   KeyRound,
+  MapPin,
   Mail,
   Phone,
   Pencil,
@@ -111,6 +112,19 @@ export function ProfilePage({ user }: { user: Profile }) {
             ) : (
               <Details user={user} />
             )}
+          </div>
+        </section>
+        <section className="profile-body">
+          <h2>Delivery addresses</h2>
+          <div className="profile-row profile-security">
+            <span>
+              <MapPin size={18} />
+              Saved addresses
+            </span>
+            <Link className="profile-home" to="/addresses">
+              Manage addresses
+              <ChevronRight size={17} />
+            </Link>
           </div>
         </section>
         <section className="profile-body">

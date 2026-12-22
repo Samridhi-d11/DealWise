@@ -3,12 +3,13 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useFormContext } from 'react-hook-form';
 type Props = Pick<
   ComponentProps<'input'>,
-  'placeholder' | 'autoComplete' | 'type' | 'inputMode' | 'maxLength'
+  'placeholder' | 'autoComplete' | 'type' | 'inputMode' | 'maxLength' | 'list'
 > & {
   name: string;
   label: string;
   optional?: boolean;
   wide?: boolean;
+  options?: readonly string[];
 };
 function Visibility({
   label,
@@ -31,7 +32,7 @@ function Visibility({
   );
 }
 
-export function Field({ name, label, optional, wide, type, ...props }: Props) {
+export function Field({ name, label, optional, wide, type, options, ...props }: Props) {
   const {
     register,
     formState: { errors },
@@ -53,9 +54,9 @@ export function Field({ name, label, optional, wide, type, ...props }: Props) {
       </label>
       <div className="dw-input">
         {name === 'mobile' && <span>+91</span>}
-        {name === 'addressType' ? (
+        {options ? (
           <select {...control}>
-            {['Home', 'Office', 'Other'].map((x) => (
+            {options.map((x) => (
               <option key={x}>{x}</option>
             ))}
           </select>
