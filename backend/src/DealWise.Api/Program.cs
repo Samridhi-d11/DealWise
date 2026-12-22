@@ -18,6 +18,7 @@ builder.Services.AddApplication().AddInfrastructure();
 AccessTokens.Configure(builder);
 builder.Services.AddControllers();
 builder.Services.AddPostalLookup();
+builder.AddProductSearch();
 builder.Services.AddRateLimiter(RequestLimits.Configure);
 builder.Services.AddProblemDetails(options =>
     options.CustomizeProblemDetails = details =>

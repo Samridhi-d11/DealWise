@@ -59,7 +59,7 @@ internal static class BenefitChecks
         using var client = app.CreateClient();
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(Route)).StatusCode);
         client.DefaultRequestHeaders.Authorization = new("Bearer", jwt);
-        Assert.Equal(7, (await client.GetFromJsonAsync<MerchantOption[]>("/api/v1/merchants"))!.Length);
+        Assert.Equal(12, (await client.GetFromJsonAsync<MerchantOption[]>("/api/v1/merchants"))!.Length);
         Assert.Empty((await ReadAsync(client))!);
         foreach (var bad in new[] { "merchant=UNKNOWN&amount=10", "merchant=AMAZON&amount=0", "merchant=AMAZON" })
             Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/v1/benefits?" + bad)).StatusCode);

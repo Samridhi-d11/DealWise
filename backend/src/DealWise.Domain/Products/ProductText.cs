@@ -1,0 +1,92 @@
+using System.Collections.Frozen;
+using System.Globalization;
+using System.Text.RegularExpressions;
+
+namespace DealWise.Domain.Products;
+
+// Reads a typed query or merchant title into model words, edition markers and variant attributes.
+public sealed partial class ProductText
+{
+    private static readonly FrozenSet<string> Editions = Words(
+        "ultra plus pro max mini fe edge lite air refurbished renewed used preowned unboxed");
+    private static readonly FrozenSet<string> Accessories = Words(
+        "case cover protector charger cable strap skin adapter holder stand tempered compatible replacement bundle combo");
+    private static readonly FrozenSet<string> Colours = Words(
+        "black white blue navy icyblue mint silver grey green red pink gold purple yellow orange beige brown violet lavender cream teal maroon olive coral graphite");
+    private static readonly FrozenSet<string> Noise = Words(
+        "a an and the with for of in by on at to from buy online india best price new latest smartphone mobile phone " +
+        "storage ram rom memory internal colour color size uk pack set men women mens womens unisex 5g 4g lte dual sim");
+
+    private ProductText(string[] words, FrozenSet<string> markers, VariantAttributes attributes) =>
+        (Model, Markers, Attributes) = (words, markers, attributes);
+
+    public IReadOnlyList<string> Model { get; }
+    public FrozenSet<string> Markers { get; }
+    public VariantAttributes Attributes { get; }
+    public bool IsUsable => Model.Count > 0 && Model.Any(word => word.Length > 1);
+
+    // Word order in titles is not meaningful, so the key is sorted.
+    public string ProductKey => string.Join(' ', Model.Concat(Markers).Distinct().Order(StringComparer.Ordinal));
+
+    public string Name => string.Join(' ', Model.Concat(Markers.Order(StringComparer.Ordinal)).Distinct().Select(Title));
+
+    // Fills gaps from a second description of the same page. Contradicting attributes become unknown.
+    public ProductText CompletedBy(ProductText other)
+    {
+        var agreed = Attributes.Values.Where(v => other.Attributes.Values.GetValueOrDefault(v.Key, v.Value) == v.Value);
+        var extra = other.Attributes.Values.Where(v => !Attributes.Values.ContainsKey(v.Key));
+        return new ProductText(Model.Union(other.Model).ToArray(), Markers.Union(other.Markers).ToFrozenSet(),
+            new VariantAttributes(agreed.Concat(extra).ToDictionary()));
+    }
+
+    public static ProductText Parse(string text)
+    {
+        var remaining = " " + Separators().Replace(text.ToLowerInvariant().Replace("gray", "grey", StringComparison.Ordinal), " ") + " ";
+        remaining = PlusSuffix().Replace(remaining, "$1 plus ");
+        var found = new Dictionary<string, string>();
+        remaining = Take(remaining, PackSize(), found, VariantAttributes.Pack, m => Number(Group(m)));
+        remaining = Take(remaining, ShoeSize(), found, VariantAttributes.Size, m => Number(Group(m)));
+        remaining = Take(remaining, MemorySize(), found, VariantAttributes.Memory, m => Group(m) + " GB");
+        remaining = Take(remaining, Capacity(), found, null, m => $"{Group(m)} {m.Groups[2].Value.ToUpperInvariant()}");
+        remaining = Take(remaining, Volume(), found, VariantAttributes.Quantity, m => $"{Number(Group(m))} {m.Groups[2].Value}");
+
+        var words = Edges().Replace(remaining, " ").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var colours = words.Where(Colours.Contains).Distinct().Order(StringComparer.Ordinal).ToArray();
+        if (colours.Length > 0) found[VariantAttributes.Colour] = string.Join(' ', colours);
+        var markers = words.Where(w => Editions.Contains(w) || Accessories.Contains(w)).ToFrozenSet();
+        var model = words.Where(w => !markers.Contains(w) && !Colours.Contains(w) && !Noise.Contains(w))
+            .Distinct().ToArray();
+        return new ProductText(model, markers, new VariantAttributes(found));
+    }
+
+    private static string Take(string text, Regex pattern, Dictionary<string, string> found, string? name,
+        Func<Match, string> read) => pattern.Replace(text, match =>
+        {
+            var value = read(match);
+            // Phones list RAM without a label. No current model ships with less than 32 GB of storage.
+            var key = name ?? (value.EndsWith("GB", StringComparison.Ordinal) &&
+                int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) < 32
+                    ? VariantAttributes.Memory : VariantAttributes.Storage);
+            found.TryAdd(key, value);
+            return " ";
+        });
+
+    private static string Group(Match match) => match.Groups.Cast<Group>().Skip(1).First(g => g.Success).Value;
+
+    private static string Number(string value) =>
+        decimal.Parse(value, CultureInfo.InvariantCulture).ToString("0.##", CultureInfo.InvariantCulture);
+
+    private static string Title(string word) =>
+        word.Any(char.IsDigit) ? word.ToUpperInvariant() : char.ToUpperInvariant(word[0]) + word[1..];
+
+    private static FrozenSet<string> Words(string list) => list.Split(' ').ToFrozenSet(StringComparer.Ordinal);
+
+    [GeneratedRegex(@"[^\p{L}\p{M}\p{N}.+]+")] private static partial Regex Separators();
+    [GeneratedRegex(@"(?<=\s)([a-z]*\d+[a-z]*)\s?\+(?=\s)")] private static partial Regex PlusSuffix();
+    [GeneratedRegex(@"(?<=\s)(?:(?:pack|set)\sof\s(\d{1,3})|(\d{1,3})\s?(?:pack|pcs|pieces))(?=\s)")] private static partial Regex PackSize();
+    [GeneratedRegex(@"(?<=\s)(?:uk|size)\s?(?:uk\s?)?(\d{1,2}(?:\.5)?)(?=\s)")] private static partial Regex ShoeSize();
+    [GeneratedRegex(@"(?<=\s)(\d{1,2})\s?gb\sram(?=\s)")] private static partial Regex MemorySize();
+    [GeneratedRegex(@"(?<=\s)(\d{1,4})\s?(gb|tb)(?=\s)")] private static partial Regex Capacity();
+    [GeneratedRegex(@"(?<=\s)(\d{1,4}(?:\.\d{1,2})?)\s?(ml|l|g|kg)(?=\s)")] private static partial Regex Volume();
+    [GeneratedRegex(@"(?<=\s)[.+]+|[.+]+(?=\s)")] private static partial Regex Edges();
+}
