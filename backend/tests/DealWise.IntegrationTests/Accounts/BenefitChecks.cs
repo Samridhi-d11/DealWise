@@ -80,6 +80,15 @@ internal static class BenefitChecks
         await client.PutAsJsonAsync(plans + "/AMAZON/PRIME", new UpdateMembership(new DateOnly(2020, 1, 1)));
         Assert.Equal(300m, (await ReadAsync(client))[0].Estimate!.Value);
 
+        var flipkart = await ReadAsync(client, "FLIPKART", 10000);
+        Assert.Equal(100m, flipkart.Single(c => c.Name == cards[0].Name).Estimate!.Value);
+
+        await client.PostAsJsonAsync("/api/v1/cards", new CardInput("SBI_CARD", "CASHBACK", null, null));
+        cards = await ReadAsync(client, "AMAZON", 50000);
+        var capped = cards.Single(c => c.Issuer == "SBI Card").Estimate!;
+        Assert.Equal(2000m, capped.Value);
+        Assert.True(capped.Capped);
+
         // Leave the account as the following checks expect it.
         await client.DeleteAsync(plans + "/AMAZON/PRIME");
         foreach (var card in cards) await client.DeleteAsync("/api/v1/cards/" + card.PublicId);
@@ -87,6 +96,9 @@ internal static class BenefitChecks
 
     private static async Task<CardEstimate[]> ReadAsync(HttpClient client) =>
         (await client.GetFromJsonAsync<CardEstimate[]>(Route))!;
+
+    private static async Task<CardEstimate[]> ReadAsync(HttpClient client, string merchant, int amount) =>
+        (await client.GetFromJsonAsync<CardEstimate[]>($"/api/v1/benefits?merchant={merchant}&amount={amount}"))!;
 
     private static async Task RejectAsync(DealWiseDbContext db, CardBenefit row, int code)
     {

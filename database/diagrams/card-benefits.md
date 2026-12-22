@@ -1,6 +1,6 @@
 # DW-026 · Phase 3.4 · Dated card benefits
 
-Status: Awaiting User Review. Not applied to any persistent database.
+Status: Accepted in local review on 22 December 2026. Applied to the local development database.
 
 ```mermaid
 erDiagram

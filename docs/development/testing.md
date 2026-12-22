@@ -123,6 +123,19 @@ binaries on PATH, starts a throwaway loopback server on a random port and remove
 
 [membership-tests]: ../../frontend/src/features/memberships/pages/MembershipsPage.test.tsx
 
+### Card benefits
+
+| Case ID | Page and preconditions | Action | Expected result | Approval reference | Test file |
+| --- | --- | --- | --- | --- | --- |
+| DW-026-AC01 | Card benefits · ICICI Amazon Pay saved, no Prime | Check Amazon for INR 10,000 | INR 300, and INR 500 suggested with Prime | Phase 3.4 user acceptance, 22 Dec 2026 | [API checks][benefit-checks] |
+| DW-026-AC02 | Card benefits · Active Prime membership | Check Amazon for INR 10,000 | INR 500 and no suggestion | Phase 3.4 user acceptance, 22 Dec 2026 | [API checks][benefit-checks] |
+| DW-026-AC03 | Card benefits · Expired Prime membership | Check Amazon for INR 10,000 | INR 300 | Phase 3.4 user acceptance, 22 Dec 2026 | [API checks][benefit-checks] |
+| DW-026-AC04 | Card benefits · ICICI Amazon Pay saved | Check Flipkart for INR 10,000 | INR 100 | Phase 3.4 user acceptance, 22 Dec 2026 | [API checks][benefit-checks] |
+| DW-026-AC05 | Card benefits · SBI Cashback saved | Check Amazon for INR 50,000 | INR 2,000, marked as capped | Phase 3.4 user acceptance, 22 Dec 2026 | [API checks][benefit-checks] |
+| DW-026-AC06 | Card benefits · Signed out, or amount zero | Request an estimate | Request rejected | Phase 3.4 user acceptance, 22 Dec 2026 | [API checks][benefit-checks] |
+
+[benefit-checks]: ../../backend/tests/DealWise.IntegrationTests/Accounts/BenefitChecks.cs
+
 ## Definition of done
 
 Verify the approved scope, tests, build where available, validation, errors, security, accessibility, responsiveness, updated documentation and clean diffs. Report skipped checks with reasons. Confirm user acceptance and regression evidence separately from Git permissions. Provide a proposed commit message and wait before proceeding.
