@@ -11,6 +11,7 @@ import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 
 const AddressesPage = lazy(() => import('@/features/addresses/pages/AddressesPage'));
+const MyCardsPage = lazy(() => import('@/features/cards/pages/MyCardsPage'));
 function useRestore() {
   const dispatch = useDispatch();
   const [state, setState] = useState<'checking' | 'ready' | 'failed'>('checking');
@@ -65,6 +66,7 @@ export default function SessionRoutes() {
     );
   if (user) {
     if (pathname === '/addresses') return <AddressesPage />;
+    if (pathname === '/cards') return <MyCardsPage />;
     if (pathname === '/profile') return <ProfilePage user={user} />;
     return pathname === '/home' ? <HomePage user={user} /> : <Navigate to="/home" replace />;
   }

@@ -23,6 +23,7 @@ internal static class SessionChecks
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
         var cookie = Cookie(login, false);
         var jwt = await ReadTokenAsync(login);
+        await CardApiChecks.VerifyAsync(app, jwt);
         Assert.Equal(HttpStatusCode.OK, await ProfileAsync(client, jwt));
 
         using var refreshed = await SendAsync(client, "refresh", cookie);

@@ -87,6 +87,25 @@ The Phase 0.4 local review approved the connection overview. The tooling smoke t
 [signup]: ../../frontend/src/features/registration/pages/SignupPage.test.tsx
 [connection]: ../../frontend/src/features/system/ConnectionPage.test.tsx
 
+### My Cards
+
+| Case ID | Page and preconditions | Action | Expected result | Approval reference | Test file |
+| --- | --- | --- | --- | --- | --- |
+| DW-023-AC01 | My Cards · Signed out | Open /cards | Login opens without requesting private cards | Phase 3.2 user acceptance | [My Cards tests][cards-tests] |
+| DW-023-AC02 | My Cards · Two saved cards | Manage cards from profile and return | Both network states display and the profile link works | Phase 3.2 user acceptance | [My Cards tests][cards-tests] |
+| DW-023-AC03 | My Cards · Catalog offline | Retry after failure | Add disabled until successful empty list | Phase 3.2 user acceptance | [My Cards tests][cards-tests] |
+| DW-023-AC04 | My Cards · Drawer open | Filter by type, search issuer and press Escape | Only matching options appear and drawer closes | Phase 3.2 user acceptance | [My Cards tests][cards-tests] |
+| DW-023-AC05 | My Cards · No saved cards | Save debit card with network and nickname | POST sends only references and trimmed nickname, list reloads | Phase 3.2 user acceptance | [My Cards tests][cards-tests] |
+| DW-023-AC06 | My Cards · Saved Visa card | Edit to a card without a confirmed network and clear nickname | PUT clears stale network and nickname | Phase 3.2 user acceptance | [My Cards tests][cards-tests] |
+| DW-023-AC07 | My Cards · Drawer open | Enter digits, then submit a duplicate | Validation prevents numeric nickname and conflict preserves form | Phase 3.2 user acceptance | [My Cards tests][cards-tests] |
+| DW-023-AC08 | My Cards · One saved card | Cancel removal then confirm | Only confirmed DELETE targets the saved ID | Phase 3.2 user acceptance | [My Cards tests][cards-tests] |
+| DW-023-AC09 | My Cards · Pending save | Attempt another submit | Save button stays disabled until completion | Phase 3.2 user acceptance | [My Cards tests][cards-tests] |
+
+[cards-tests]: ../../frontend/src/features/cards/pages/MyCardsPage.test.tsx
+
+Run `./scripts/test-mysql.ps1 -Accounts` for the authenticated API, ownership isolation,
+duplicate protection, network validation and repeatable catalog import.
+
 ## Definition of done
 
 Verify the approved scope, tests, build where available, validation, errors, security, accessibility, responsiveness, updated documentation and clean diffs. Report skipped checks with reasons. Confirm user acceptance and regression evidence separately from Git permissions. Provide a proposed commit message and wait before proceeding.

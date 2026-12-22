@@ -17,7 +17,7 @@ export function App() {
     >
       <Routes>
         <Route path="/signup" element={<SignupPage />} />
-        {['/', '/login', '/home', '/profile', '/addresses'].map((path) => (
+        {['/', '/login', '/home', '/profile', '/addresses', '/cards'].map((path) => (
           <Route key={path} path={path} element={<SessionRoutes />} />
         ))}
         <Route element={<SystemLayout />}>
