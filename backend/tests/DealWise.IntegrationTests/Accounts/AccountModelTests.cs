@@ -14,7 +14,8 @@ public sealed class AccountModelTests
         string[] tables =
         [
             "authentication_events", "banks", "card_networks", "card_product_networks", "card_products",
-            "postal_offices", "refresh_tokens", "user_addresses", "user_cards", "users"
+            "membership_plans", "merchants", "postal_offices", "refresh_tokens", "user_addresses",
+            "user_cards", "user_memberships", "users"
         ];
         Assert.Equal(tables, db.Model.GetEntityTypes().Select(entity => entity.GetTableName()).Order());
         Assert.Contains(db.Database.GetMigrations(), name => name.EndsWith("_InitialIdentity", StringComparison.Ordinal));

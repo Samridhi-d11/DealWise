@@ -501,6 +501,172 @@ namespace DealWise.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("DealWise.Domain.Memberships.MembershipPlan", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_active");
+
+                    b.Property<long>("MerchantId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("merchant_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("varchar(160)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_membership_plans");
+
+                    b.HasIndex("MerchantId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("uq_membership_plans_merchant_id_code");
+
+                    b.ToTable("membership_plans", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_membership_plans_active", "is_active IN (0, 1)");
+
+                            t.HasCheckConstraint("ck_membership_plans_required", "TRIM(code) <> '' AND TRIM(name) <> ''");
+                        });
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Memberships.Merchant", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("varchar(160)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<string>("WebsiteUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)")
+                        .HasColumnName("website_url");
+
+                    b.HasKey("Id")
+                        .HasName("pk_merchants");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("uq_merchants_code");
+
+                    b.ToTable("merchants", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_merchants_active", "is_active IN (0, 1)");
+
+                            t.HasCheckConstraint("ck_merchants_required", "TRIM(code) <> '' AND TRIM(name) <> ''");
+                        });
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Memberships.UserMembership", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly?>("ExpiresOn")
+                        .HasColumnType("date")
+                        .HasColumnName("expires_on");
+
+                    b.Property<long>("MembershipPlanId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("membership_plan_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_user_memberships");
+
+                    b.HasIndex("MembershipPlanId")
+                        .HasDatabaseName("ix_user_memberships_membership_plan_id");
+
+                    b.HasIndex("UserId", "MembershipPlanId")
+                        .IsUnique()
+                        .HasDatabaseName("uq_user_memberships_user_id_membership_plan_id");
+
+                    b.ToTable("user_memberships", (string)null);
+                });
+
             modelBuilder.Entity("DealWise.Infrastructure.Identity.ApplicationUser", b =>
                 {
                     b.Property<long>("Id")
@@ -791,6 +957,33 @@ namespace DealWise.Infrastructure.Persistence.Migrations
                         .HasForeignKey("CardProductId", "CardNetworkId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_user_cards_card_product_networks_card_product_id");
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Memberships.MembershipPlan", b =>
+                {
+                    b.HasOne("DealWise.Domain.Memberships.Merchant", null)
+                        .WithMany()
+                        .HasForeignKey("MerchantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_membership_plans_merchants_merchant_id");
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Memberships.UserMembership", b =>
+                {
+                    b.HasOne("DealWise.Domain.Memberships.MembershipPlan", null)
+                        .WithMany()
+                        .HasForeignKey("MembershipPlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_memberships_membership_plans_membership_plan_id");
+
+                    b.HasOne("DealWise.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_memberships_users_user_id");
                 });
 
             modelBuilder.Entity("DealWise.Infrastructure.Identity.AuthenticationEvent", b =>

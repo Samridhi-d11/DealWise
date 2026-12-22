@@ -41,6 +41,7 @@ erDiagram
 ## 2. My Cards and merchant catalog
 
 See [DW-022 My Cards review](my-cards.md) for the proposed keys, source tracking and optional network constraint.
+See [DW-024 My Memberships](my-memberships.md) for merchant and plan keys, expiry and ownership.
 
 ```mermaid
 erDiagram
