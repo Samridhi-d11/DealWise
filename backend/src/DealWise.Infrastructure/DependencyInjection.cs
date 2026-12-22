@@ -1,4 +1,6 @@
 using DealWise.Application.Addresses;
+using DealWise.Application.Cards;
+using DealWise.Infrastructure.Cards;
 using DealWise.Infrastructure.Addresses;
 using DealWise.Application.Accounts;
 using DealWise.Application.Abstractions.Persistence;
@@ -22,6 +24,7 @@ public static class DependencyInjection
         this IServiceCollection services, Action<DbContextOptionsBuilder> configureProvider)
     {
         services.AddScoped<IAddressStore, AddressStore>();
+        services.AddScoped<ICardStore, CardStore>();
         services.AddScoped<IAddressQueries, AddressQueries>();
         services.AddScoped<CreateAddress>();
         services.AddScoped<UpdateAddress>();

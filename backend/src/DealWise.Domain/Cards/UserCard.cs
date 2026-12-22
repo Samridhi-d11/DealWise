@@ -10,4 +10,11 @@ public sealed class UserCard(long userId, long cardProductId, long? cardNetworkI
     public string? Nickname { get; private set; } = nickname;
     public Guid PublicId { get; private set; } = Guid.NewGuid();
     public bool IsActive { get; private set; } = true;
+
+    public void UpdateSelection(long productId, long? networkId, string? label)
+    {
+        CardProductId = productId;
+        CardNetworkId = networkId;
+        Nickname = label;
+    }
 }

@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   ChevronRight,
+  CreditCard,
   KeyRound,
   MapPin,
   Mail,
@@ -114,19 +115,7 @@ export function ProfilePage({ user }: { user: Profile }) {
             )}
           </div>
         </section>
-        <section className="profile-body">
-          <h2>Delivery addresses</h2>
-          <div className="profile-row profile-security">
-            <span>
-              <MapPin size={18} />
-              Saved addresses
-            </span>
-            <Link className="profile-home" to="/addresses">
-              Manage addresses
-              <ChevronRight size={17} />
-            </Link>
-          </div>
-        </section>
+        <ProfileLinks />
         <section className="profile-body">
           <h2>{changing ? 'Change password' : 'Security'}</h2>
           {changing ? (
@@ -147,5 +136,42 @@ export function ProfilePage({ user }: { user: Profile }) {
         <LogoutButton disabled={editing || changing} />
       </main>
     </div>
+  );
+}
+
+function ProfileLinks() {
+  return (
+    <>
+      {[
+        {
+          heading: 'My Cards',
+          icon: CreditCard,
+          label: 'Credit and debit cards',
+          to: '/cards',
+          action: 'Manage cards',
+        },
+        {
+          heading: 'Delivery addresses',
+          icon: MapPin,
+          label: 'Saved addresses',
+          to: '/addresses',
+          action: 'Manage addresses',
+        },
+      ].map(({ heading, icon: Icon, label, to, action }) => (
+        <section className="profile-body" key={to}>
+          <h2>{heading}</h2>
+          <div className="profile-row profile-security">
+            <span>
+              <Icon size={18} />
+              {label}
+            </span>
+            <Link className="profile-home" to={to}>
+              {action}
+              <ChevronRight size={17} />
+            </Link>
+          </div>
+        </section>
+      ))}
+    </>
   );
 }

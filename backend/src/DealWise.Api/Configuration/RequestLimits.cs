@@ -18,6 +18,8 @@ internal static class RequestLimits
                 .ExecuteAsync(context.HttpContext);
         };
         Limit(options, "address-read", 60);
+        Limit(options, "cards-read", 60);
+        Limit(options, "cards-write", 30);
         Limit(options, "address-add", 10);
         Limit(options, "address-edit", 20);
         Limit(options, "address-remove", 10);

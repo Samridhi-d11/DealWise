@@ -53,6 +53,27 @@ the database administrator grants dealwise_app SELECT on banks, card_networks, c
 and card_product_networks, plus SELECT, INSERT, UPDATE and DELETE on user_cards.
 Keep catalog imports separate from the runtime identity. The setup script is for new accounts only.
 
+### DW-023 · My Cards
+
+After AddMyCards and the grants above, run `./scripts/import-cards.ps1` in a private
+PowerShell 7 terminal. The local administrator enters the password at the MySQL
+prompt. This imports reviewed reference values from `database/reference/initial-cards.sql`
+in one transaction. Existing keys are preserved. Expected initial counts are five
+issuers, ten products, three networks and five product-network pairs. Re-running
+the import adds no duplicates. Refreshing the collector fixture alone does not
+change the reviewed SQL. Review later source changes before updating reference data.
+
+Sign in and open My profile → Manage cards or `/cards`. Search for Global,
+choose Debit and select Visa. Save, reload, edit the nickname and confirm removal.
+The eight products without confirmed network pairs accept an unknown network only.
+No payment credentials or benefit calculations are required.
+
+Authenticated `GET /api/v1/cards` returns products and the current user's selections.
+POST to the same route or PUT to `/api/v1/cards/{publicId}` with issuerCode,
+productCode, optional networkCode and optional nickname. DELETE uses the same
+public ID route. Successful writes return 204. Invalid selections return 400,
+missing or unowned records return 404 and duplicate selections return 409.
+
 Without Database:Password, persistence stays disabled. The health-only host still starts without a database. See the [account migration checks](../../database/diagrams/account-persistence-erd.md) for isolated testing.
 
 | Future module | Public settings | Private backend settings |
