@@ -218,6 +218,289 @@ namespace DealWise.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("DealWise.Domain.Cards.Bank", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("LogoUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)")
+                        .HasColumnName("logo_url");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("varchar(160)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_banks");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("uq_banks_code");
+
+                    b.ToTable("banks", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_banks_active", "is_active IN (0, 1)");
+
+                            t.HasCheckConstraint("ck_banks_required", "TRIM(code) <> '' AND TRIM(name) <> ''");
+                        });
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Cards.CardNetwork", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("varchar(160)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_card_networks");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("uq_card_networks_code");
+
+                    b.ToTable("card_networks", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_card_networks_active", "is_active IN (0, 1)");
+
+                            t.HasCheckConstraint("ck_card_networks_required", "TRIM(code) <> '' AND TRIM(name) <> ''");
+                        });
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Cards.CardProduct", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<long>("BankId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bank_id");
+
+                    b.Property<short>("CardType")
+                        .HasColumnType("smallint")
+                        .HasColumnName("card_type");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("varchar(160)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTime>("ObservedUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("observed_utc");
+
+                    b.Property<string>("SourceUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)")
+                        .HasColumnName("source_url");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_card_products");
+
+                    b.HasIndex("BankId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("uq_card_products_bank_id_code");
+
+                    b.ToTable("card_products", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_card_products_active", "is_active IN (0, 1)");
+
+                            t.HasCheckConstraint("ck_card_products_required", "TRIM(code) <> '' AND TRIM(name) <> ''");
+
+                            t.HasCheckConstraint("ck_card_products_source", "TRIM(source_url) <> ''");
+
+                            t.HasCheckConstraint("ck_card_products_type", "card_type IN (1, 2)");
+                        });
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Cards.CardProductNetwork", b =>
+                {
+                    b.Property<long>("CardProductId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("card_product_id");
+
+                    b.Property<long>("CardNetworkId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("card_network_id");
+
+                    b.HasKey("CardProductId", "CardNetworkId")
+                        .HasName("pk_card_product_networks");
+
+                    b.HasIndex("CardNetworkId")
+                        .HasDatabaseName("ix_card_product_networks_card_network_id");
+
+                    b.ToTable("card_product_networks", (string)null);
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Cards.UserCard", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<long?>("CardNetworkId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("card_network_id");
+
+                    b.Property<long>("CardProductId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("card_product_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_active");
+
+                    b.Property<long>("NetworkKey")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("bigint")
+                        .HasColumnName("network_key")
+                        .HasComputedColumnSql("COALESCE(card_network_id, 0)", false);
+
+                    b.Property<string>("Nickname")
+                        .HasMaxLength(80)
+                        .HasColumnType("varchar(80)")
+                        .HasColumnName("nickname");
+
+                    b.Property<byte[]>("PublicId")
+                        .IsRequired()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("public_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_user_cards");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique()
+                        .HasDatabaseName("uq_user_cards_public_id");
+
+                    b.HasIndex("CardProductId", "CardNetworkId")
+                        .HasDatabaseName("ix_user_cards_card_product_id_card_network_id");
+
+                    b.HasIndex("UserId", "CardProductId", "NetworkKey")
+                        .IsUnique()
+                        .HasDatabaseName("uq_user_cards_user_id_card_product_id_network_key");
+
+                    b.ToTable("user_cards", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_user_cards_active", "is_active IN (0, 1)");
+                        });
+                });
+
             modelBuilder.Entity("DealWise.Infrastructure.Identity.ApplicationUser", b =>
                 {
                     b.Property<long>("Id")
@@ -458,6 +741,56 @@ namespace DealWise.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_user_addresses_users_user_id");
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Cards.CardProduct", b =>
+                {
+                    b.HasOne("DealWise.Domain.Cards.Bank", null)
+                        .WithMany()
+                        .HasForeignKey("BankId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_card_products_banks_bank_id");
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Cards.CardProductNetwork", b =>
+                {
+                    b.HasOne("DealWise.Domain.Cards.CardNetwork", null)
+                        .WithMany()
+                        .HasForeignKey("CardNetworkId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_card_product_networks_card_networks_card_network_id");
+
+                    b.HasOne("DealWise.Domain.Cards.CardProduct", null)
+                        .WithMany()
+                        .HasForeignKey("CardProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_card_product_networks_card_products_card_product_id");
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Cards.UserCard", b =>
+                {
+                    b.HasOne("DealWise.Domain.Cards.CardProduct", null)
+                        .WithMany()
+                        .HasForeignKey("CardProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_cards_card_products_card_product_id");
+
+                    b.HasOne("DealWise.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_cards_users_user_id");
+
+                    b.HasOne("DealWise.Domain.Cards.CardProductNetwork", null)
+                        .WithMany()
+                        .HasForeignKey("CardProductId", "CardNetworkId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_user_cards_card_product_networks_card_product_id");
                 });
 
             modelBuilder.Entity("DealWise.Infrastructure.Identity.AuthenticationEvent", b =>

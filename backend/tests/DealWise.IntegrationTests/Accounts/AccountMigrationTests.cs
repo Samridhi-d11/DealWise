@@ -40,10 +40,20 @@ public sealed class AccountMigrationTests
         Assert.Equal(1242, blocked.Number);
         await VerifySchemaAsync(db, 2, 11);
         Assert.Equal(1, await db.Database.ExecuteSqlRawAsync("DELETE FROM roles WHERE name = 'GuardFixture'"));
-        await migrator.MigrateAsync();
+        await migrator.MigrateAsync("RemoveUnusedIdentityTables");
         await VerifySchemaAsync(db, 3, 5);
         Assert.Equal(3, await db.Set<UserAddress>().CountAsync());
         await VerifyStoreAsync(scope.ServiceProvider, user);
+        await migrator.MigrateAsync("AddMyCards");
+        await VerifySchemaAsync(db, 4, 10);
+        await CardMigrationChecks.VerifyAsync(db, user.Id);
+        await migrator.MigrateAsync("RemoveUnusedIdentityTables");
+        await VerifySchemaAsync(db, 3, 5);
+        Assert.Equal(user.Id, await db.Users.Select(u => u.Id).SingleAsync());
+        Assert.Equal(3, await db.Set<UserAddress>().CountAsync(a => a.UserId == user.Id));
+        await migrator.MigrateAsync("AddMyCards");
+        await VerifySchemaAsync(db, 4, 10);
+        await CardMigrationChecks.VerifyAsync(db, user.Id);
         await migrator.MigrateAsync("AddAddresses");
         await VerifySchemaAsync(db, 2, 11);
         await migrator.MigrateAsync("InitialIdentity");
@@ -52,7 +62,7 @@ public sealed class AccountMigrationTests
         await migrator.MigrateAsync("0");
         await VerifySchemaAsync(db, 0, 0);
         await migrator.MigrateAsync();
-        await VerifySchemaAsync(db, 3, 5);
+        await VerifySchemaAsync(db, 4, 10);
         Assert.Empty(await db.Users.AsNoTracking().ToListAsync());
         await RegistrationChecks.VerifyAsync(connection);
     }

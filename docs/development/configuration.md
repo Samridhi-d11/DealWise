@@ -48,6 +48,11 @@ Development loads the password-free connection string from appsettings.Developme
 
 Run `dotnet run --project backend/src/DealWise.Api --launch-profile http -- --check-database` to check migration history and read access without applying migrations. The DealWise HeidiSQL profile targets 127.0.0.1 port 3306, user dealwise_app and database filter dealwise_dev. Enter the generated password privately from Manage User Secrets.
 
+After AddMyCards, expect ten application tables plus EF history. For existing installations,
+the database administrator grants dealwise_app SELECT on banks, card_networks, card_products
+and card_product_networks, plus SELECT, INSERT, UPDATE and DELETE on user_cards.
+Keep catalog imports separate from the runtime identity. The setup script is for new accounts only.
+
 Without Database:Password, persistence stays disabled. The health-only host still starts without a database. See the [account migration checks](../../database/diagrams/account-persistence-erd.md) for isolated testing.
 
 | Future module | Public settings | Private backend settings |

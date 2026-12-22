@@ -23,7 +23,7 @@ DW-007 · 68 proposed tables across seven [relationship views](diagrams/dealwise
 | `user_addresses` | user_id, public_id, address_type, custom_label?, address_line_1, address_line_2?, address_line_3?, address_line_4?, city, district?, state, postal_code, is_default, audit | Unique generated default owner. Index user |
 | `postal_offices` | external_office_id?, postal_code, office_name, office_type?, locality?, city?, district?, state, is_active, source, imported_at | Index postal_code. Unique known external ID per source |
 
-## 2. Wallet and merchant catalog
+## 2. My Cards and merchant catalog
 
 | Entity table | Fields in addition to default key | Constraints and access paths |
 | --- | --- | --- |
@@ -31,10 +31,10 @@ DW-007 · 68 proposed tables across seven [relationship views](diagrams/dealwise
 | `merchant_domains` | merchant_id, hostname | Unique normalized hostname |
 | `banks` | code, name, logo_url?, is_active, audit | Unique code |
 | `card_networks` | code, name, is_active, audit | Unique code |
-| `card_products` | bank_id, code, name, card_type, image_url?, is_active, audit | Unique bank and code per issued variant |
+| `card_products` | bank_id, code, name, card_type, source_url, observed_utc, is_active, audit | Unique bank and code per issued variant. Latest issuer observation. See [My Cards](diagrams/my-cards.md). |
 | `card_partners` | card_product_id, merchant_id | Pair PK for co-brands |
 | `card_product_networks` | card_product_id, card_network_id | Pair PK |
-| `user_cards` | user_id, card_product_id, card_network_id?, public_id, nickname?, is_active, audit | Composite FK to supported network pair when supplied. Deduplicate by user, product and network including unknown |
+| `user_cards` | user_id, card_product_id, card_network_id?, network_key (generated), public_id, nickname?, is_active, audit | Composite FK to supported network pair when supplied. Unique user, product and network_key including unknown |
 | `membership_plans` | merchant_id, code, name, is_active, audit | Unique merchant and code |
 | `user_memberships` | user_id, membership_plan_id, starts_at?, expires_at?, is_active, audit | Unique user and plan |
 | `reward_programs` | bank_id, code, name, inr_per_point?, window, evidence, audit | Unique bank, code and valid_from |
