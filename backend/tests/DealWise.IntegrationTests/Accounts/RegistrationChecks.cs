@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using DealWise.Application.Accounts;
+using DealWise.Application.Saved;
 using DealWise.Application.Search;
 using DealWise.Domain.Accounts;
 using DealWise.Infrastructure;
@@ -53,6 +54,7 @@ internal static class RegistrationChecks
         Assert.Equal(request.AddressType, address.AddressType);
         Assert.Equal(request.PostalCode, address.PostalCode);
         Assert.Null(address.AddressLine2);
+        await SavedChecks.VerifyLimitAsync(scope.ServiceProvider.GetRequiredService<IHistoryStore>(), user.Id);
         await SessionChecks.VerifyAsync(app, request);
         await ProfileChecks.VerifyAsync(app);
     }

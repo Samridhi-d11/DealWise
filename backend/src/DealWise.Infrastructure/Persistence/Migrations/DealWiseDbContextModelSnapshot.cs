@@ -1252,6 +1252,97 @@ namespace DealWise.Infrastructure.Persistence.Migrations
                     b.ToTable("product_variants", (string)null);
                 });
 
+            modelBuilder.Entity("DealWise.Domain.Saved.SearchRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<byte[]>("PublicId")
+                        .IsRequired()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("public_id");
+
+                    b.Property<string>("Query")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("query")
+                        .UseCollation("utf8mb4_bin");
+
+                    b.Property<DateTime>("SearchedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("searched_at");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_search_history");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique()
+                        .HasDatabaseName("uq_search_history_public_id");
+
+                    b.HasIndex("UserId", "Query")
+                        .IsUnique()
+                        .HasDatabaseName("uq_search_history_user_id_query");
+
+                    b.HasIndex("UserId", "SearchedAt")
+                        .HasDatabaseName("ix_search_history_user_id_searched_at");
+
+                    b.ToTable("search_history", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_search_history_query", "TRIM(query) <> ''");
+                        });
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Saved.WishlistItem", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<long>("ProductVariantId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("product_variant_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_wishlist_items");
+
+                    b.HasIndex("ProductVariantId")
+                        .HasDatabaseName("ix_wishlist_items_product_variant_id");
+
+                    b.HasIndex("UserId", "ProductVariantId")
+                        .IsUnique()
+                        .HasDatabaseName("uq_wishlist_items_user_id_product_variant_id");
+
+                    b.ToTable("wishlist_items", (string)null);
+                });
+
             modelBuilder.Entity("DealWise.Domain.Savings.Offer", b =>
                 {
                     b.Property<long>("Id")
@@ -1953,6 +2044,33 @@ namespace DealWise.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_product_variants_products_product_id");
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Saved.SearchRecord", b =>
+                {
+                    b.HasOne("DealWise.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_search_history_users_user_id");
+                });
+
+            modelBuilder.Entity("DealWise.Domain.Saved.WishlistItem", b =>
+                {
+                    b.HasOne("DealWise.Domain.Products.ProductVariant", null)
+                        .WithMany()
+                        .HasForeignKey("ProductVariantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_wishlist_items_product_variants_product_variant_id");
+
+                    b.HasOne("DealWise.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_wishlist_items_users_user_id");
                 });
 
             modelBuilder.Entity("DealWise.Domain.Savings.Offer", b =>

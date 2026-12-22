@@ -62,7 +62,7 @@ test('A savings failure keeps the comparison and can be retried', async () => {
   let attempt = 0;
   const { user } = openPage('/search?q=aster', ({ url }) => {
     if (url === 'search') return found;
-    if (url === 'lists') return [];
+    if (!url.startsWith('savings')) return [];
     attempt += 1;
     return attempt === 1 ? failed(500) : [];
   });

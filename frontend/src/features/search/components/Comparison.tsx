@@ -1,14 +1,11 @@
 import { AddToList } from '@/features/lists/components/AddToList';
+import { WishlistButton } from '@/features/saved/components/WishlistButton';
 import { SavingsPanel } from '@/features/savings/components/SavingsPanel';
 import { Button } from '@/shared/components/ui/button';
+import { formatMoment } from '@/shared/utils/dates';
 import type { SearchResult, StoreOffer } from '../api/searchApi';
 import { OfferCard } from './OfferCard';
 
-const time = new Intl.DateTimeFormat('en-IN', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: 'Asia/Kolkata',
-});
 type Props = { result: SearchResult; search: (text: string) => void };
 
 export function Comparison({ result, search }: Props) {
@@ -27,7 +24,7 @@ export function Comparison({ result, search }: Props) {
       {result.variant && <p>{result.variant}</p>}
       <p className="text-sm text-muted-foreground" role="status">
         {compared.length} compared {compared.length === 1 ? 'store' : 'stores'}. Checked{' '}
-        {time.format(new Date(result.observedAt + (result.observedAt.endsWith('Z') ? '' : 'Z')))}.
+        {formatMoment(result.observedAt)}.
       </p>
       {compared.length > 0 && !result.hasWinner && (
         <p className="dw-notice">Only one store has a complete total, so there’s no winner yet.</p>
@@ -47,7 +44,8 @@ export function Comparison({ result, search }: Props) {
 function VariantActions({ variant }: { variant: string }) {
   return (
     <>
-      <div className="mt-6">
+      <div className="mt-6 flex flex-wrap items-start gap-x-6 gap-y-3">
+        <WishlistButton variant={variant} />
         <AddToList variant={variant} />
       </div>
       <SavingsPanel variant={variant} />

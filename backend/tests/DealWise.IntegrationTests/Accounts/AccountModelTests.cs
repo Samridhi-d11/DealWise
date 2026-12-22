@@ -16,8 +16,8 @@ public sealed class AccountModelTests
             "authentication_events", "banks", "card_benefits", "card_networks", "card_product_networks", "card_products",
             "listing_price_observations", "membership_plans", "merchant_domains", "merchant_listings", "merchants",
             "offer_products", "offer_stacking_rules", "offers", "postal_offices", "product_variants", "products", "refresh_tokens", "reward_programs",
-            "shopping_list_items", "shopping_lists", "user_addresses",
-            "user_cards", "user_memberships", "users", "voucher_offers"
+            "search_history", "shopping_list_items", "shopping_lists", "user_addresses",
+            "user_cards", "user_memberships", "users", "voucher_offers", "wishlist_items"
         ];
         Assert.Equal(tables, db.Model.GetEntityTypes().Select(entity => entity.GetTableName()).Order());
         Assert.Contains(db.Database.GetMigrations(), name => name.EndsWith("_InitialIdentity", StringComparison.Ordinal));

@@ -16,6 +16,8 @@ const MembershipsPage = lazy(() => import('@/features/memberships/pages/Membersh
 const BenefitsPage = lazy(() => import('@/features/benefits/pages/BenefitsPage'));
 const SearchPage = lazy(() => import('@/features/search/pages/SearchPage'));
 const ListsPage = lazy(() => import('@/features/lists/pages/ListsPage'));
+const WishlistPage = lazy(() => import('@/features/saved/pages/WishlistPage'));
+const HistoryPage = lazy(() => import('@/features/saved/pages/HistoryPage'));
 
 function useRestore() {
   const dispatch = useDispatch();
@@ -56,6 +58,8 @@ const pages: Record<string, ReactNode> = {
   '/benefits': <BenefitsPage />,
   '/search': <SearchPage />,
   '/lists': <ListsPage />,
+  '/wishlist': <WishlistPage />,
+  '/history': <HistoryPage />,
 };
 
 function memberPage(pathname: string, user: NonNullable<RootState['session']['profile']>) {

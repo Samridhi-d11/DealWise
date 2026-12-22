@@ -20,7 +20,7 @@ $sql += "GRANT SELECT ON dealwise_dev.__EFMigrationsHistory TO $account;"
 foreach ($table in 'banks','card_networks','card_products','card_product_networks','merchants','membership_plans','reward_programs','card_benefits','merchant_domains','offers','offer_products','offer_stacking_rules','voucher_offers') {
     $sql += "GRANT SELECT ON dealwise_dev.$table TO $account;"
 }
-foreach ($table in 'users','user_addresses','refresh_tokens','authentication_events','postal_offices','user_cards','user_memberships','products','product_variants','merchant_listings','listing_price_observations','shopping_lists','shopping_list_items') {
+foreach ($table in 'users','user_addresses','refresh_tokens','authentication_events','postal_offices','user_cards','user_memberships','products','product_variants','merchant_listings','listing_price_observations','shopping_lists','shopping_list_items','wishlist_items','search_history') {
     $sql += "GRANT SELECT, INSERT, UPDATE, DELETE ON dealwise_dev.$table TO $account;"
 }
 try {
