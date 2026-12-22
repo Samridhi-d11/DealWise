@@ -29,7 +29,7 @@ public sealed partial class TavilyPrices(HttpClient client, IOptionsMonitor<Prov
             var reply = await response.Content.ReadFromJsonAsync<Reply>(token);
             return (reply?.Results ?? []).OfType<Page>().Where(p => p.Url is not null && urls.Contains(p.Url))
                 .DistinctBy(p => p.Url).Select(p => (Url: p.Url!, Page: Read(p.Raw_content ?? string.Empty)))
-                .Where(p => p.Page is not null).ToDictionary(p => p.Url, p => p.Page!);
+                .ToDictionary(p => p.Url, p => p.Page);
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested) { return Nothing; }
         catch (Exception error) when (error is HttpRequestException or JsonException or NotSupportedException)
@@ -41,15 +41,15 @@ public sealed partial class TavilyPrices(HttpClient client, IOptionsMonitor<Prov
     private static readonly Dictionary<string, StorePage> Nothing = [];
 
     // A standalone price directly above the MRP. EMI, exchange and promotional amounts never match.
-    internal static StorePage? Read(string text)
+    internal static StorePage Read(string text)
     {
         var start = text[..Math.Min(text.Length, 4000)];
         var matches = SellingPrice().Matches(start);
         var quotes = matches.Select(m => m.Groups[1].Value).Distinct().Take(2).ToArray();
         return quotes.Length == 1 && decimal.TryParse(quotes[0], NumberStyles.Number, CultureInfo.InvariantCulture,
             out var price) && price is > 0 and < 100_000_000
-            ? new StorePage(price, start[..matches[0].Index].Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-            : null;
+            ? new StorePage(price, start[..matches[0].Index].Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries), start)
+            : new StorePage(null, [], start);
     }
 
     [GeneratedRegex(@"^[ \t]*₹[ \t]*([\d,]+(?:\.\d{1,2})?)[ \t]*\r?\n\s*(?:MRP|M\.R\.P)\b", RegexOptions.IgnoreCase | RegexOptions.Multiline)]

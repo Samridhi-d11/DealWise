@@ -3,7 +3,7 @@ using DealWise.Domain.Products;
 namespace DealWise.Application.Search;
 
 public sealed class SearchProducts(IProductCatalog catalog, IEnumerable<IProductSource> sources,
-    IEnumerable<IPriceDetails> details, TimeProvider clock)
+    IEnumerable<IPriceDetails> details, IEnumerable<IStoreQuotes> quotes, TimeProvider clock)
 {
     private const int MaximumDetailLookups = 5;
 
@@ -22,8 +22,9 @@ public sealed class SearchProducts(IProductCatalog catalog, IEnumerable<IProduct
         var observed = clock.GetUtcNow().UtcDateTime;
         var matched = Matching(found.Select(listing => new Candidate(listing, Read(listing), wanted)))
             .GroupBy(c => c.Listing.Link.Url).Select(Merge).ToArray();
-        // A choice is asked for before any store page is read, because those reads cost credits.
-        if (Choices(wanted, matched).Length == 0) matched = Matching(await ReadPagesAsync(matched, wanted, token));
+        // A choice is asked for before the extra lookups, because those cost credits.
+        if (Choices(wanted, matched).Length == 0)
+            matched = Matching(await CompleteAsync(matched, wanted, words!.Trim(), stores, token));
         if (Choices(wanted, matched) is { Length: > 0 } choices)
             return Empty(wanted, source, observed) with { Choices = choices.Select(c => Choice(wanted, c)).ToArray() };
 
@@ -54,17 +55,30 @@ public sealed class SearchProducts(IProductCatalog catalog, IEnumerable<IProduct
     private static VariantAttributes[] Choices(ProductText wanted, Candidate[] matched) =>
         VariantMatcher.Choices(wanted, Exact(matched).Select(c => c.Text));
 
-    // One batch. Pages of confirmed variants come first, then those whose title was too short to tell.
-    private async Task<Candidate[]> ReadPagesAsync(Candidate[] matched, ProductText wanted, CancellationToken token)
+    // One batch each. Pages of confirmed variants come first, then those whose title was too short to tell.
+    private async Task<Candidate[]> CompleteAsync(Candidate[] matched, ProductText wanted, string query,
+        Store[] stores, CancellationToken token)
     {
         var unclear = matched.Where(c => c.Listing.Availability != Availability.OutOfStock
                 && (c.Listing.Price is null || c.Match == VariantMatch.Uncertain))
             .OrderByDescending(c => c.Match).Select(c => c.Listing.Link.Url).Take(MaximumDetailLookups).ToArray();
-        if (unclear.Length == 0 || details.FirstOrDefault() is not { } reader) return matched;
-        var pages = await reader.ReadAsync(unclear, token);
-        return matched.Select(c => pages.TryGetValue(c.Listing.Link.Url, out var page)
-            ? new Candidate(c.Listing with { Price = c.Listing.Price ?? page.Price },
-                VariantMatcher.Confirm(wanted, c.Text, page.Lines), wanted) : c).ToArray();
+        if (unclear.Length == 0) return matched;
+        var reading = details.FirstOrDefault()?.ReadAsync(unclear, token);
+        var quoting = quotes.FirstOrDefault()?.ReadAsync(query, stores, token);
+        var pages = reading is null ? new Dictionary<string, StorePage>() : await reading;
+        var offers = quoting is null ? [] : await quoting;
+        return matched.Select(c => unclear.Contains(c.Listing.Link.Url)
+            ? Complete(c, pages.GetValueOrDefault(c.Listing.Link.Url), offers) : c).ToArray();
+    }
+
+    private static Candidate Complete(Candidate c, StorePage? page, StoreQuote[] offers)
+    {
+        if (page?.Price is { } price)
+            return new Candidate(c.Listing with { Price = c.Listing.Price ?? price },
+                VariantMatcher.Confirm(c.Wanted, c.Text, page.Lines), c.Wanted);
+        return c.Listing.Price is null && QuoteEvidence.Find(c.Wanted, c.Text,
+            offers.Where(o => o.StoreId == c.Listing.Link.Store.Id), page?.Text) is { } proof
+            ? new Candidate(c.Listing with { Price = proof.Price }, proof.Text, c.Wanted) : c;
     }
 
     // One page can appear twice. Its clearest title counts, and conflicting quotes make the price unknown.

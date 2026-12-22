@@ -9,7 +9,10 @@ internal static class SearchServices
     {
         var services = builder.Services;
         if (AddProvider(builder, "SerpApi", SerpApiSource.Name))
+        {
             AddClient<IProductSource, SerpApiSource>(services, SerpApiSource.Name, "https://serpapi.com/");
+            AddClient<IStoreQuotes, SerpApiShopping>(services, SerpApiSource.Name, "https://serpapi.com/");
+        }
         if (AddProvider(builder, "Tavily", TavilyPrices.Name))
             AddClient<IPriceDetails, TavilyPrices>(services, TavilyPrices.Name, "https://api.tavily.com/");
 

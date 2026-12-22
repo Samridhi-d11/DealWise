@@ -112,8 +112,8 @@ Use `-Provider Tavily` for the optional second one.
 
 | Setting | Use |
 | --- | --- |
-| `Providers:SerpApi:Enabled`, `Providers:SerpApi:ApiKey` | Finds store pages. One credit per new search, no retries |
-| `Providers:Tavily:Enabled`, `Providers:Tavily:ApiKey` | Optional. Reads up to five store pages per search when a price is missing or a title is too short to confirm the variant |
+| `Providers:SerpApi:Enabled`, `Providers:SerpApi:ApiKey` | Finds store pages. One credit per new search, plus one Google Shopping lookup when a price or variant is unclear. No retries |
+| `Providers:Tavily:Enabled`, `Providers:Tavily:ApiKey` | Optional. Reads up to five store pages per search when a price or variant is unclear. Without it, most Google Shopping prices stay unconfirmed |
 | `Providers:Sample:Enabled` | Invented products for local review. Development only and ignored when SerpApi is enabled |
 
 Identical searches are served from memory for 15 minutes. Each account can search 15 times a minute.

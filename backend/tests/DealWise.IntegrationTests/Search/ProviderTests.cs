@@ -71,18 +71,18 @@ public sealed class ProviderTests
     [InlineData("₹ 1,299\nMRP ₹1,999", 1299)]
     [InlineData("EMI from ₹99 per month\n₹1,299.50\nM.R.P.: ₹1,999", 1299.50)]
     public void Page_price_needs_the_mrp_line_after_it(string text, decimal expected) =>
-        Assert.Equal(expected, TavilyPrices.Read(text)?.Price);
+        Assert.Equal(expected, TavilyPrices.Read(text).Price);
 
     [Theory]
     [InlineData("₹1,299")]
     [InlineData("Save ₹500\nwith exchange")]
     [InlineData("₹1,299\nMRP ₹1,999\n₹1,499\nMRP ₹1,999")]
-    public void Unclear_page_prices_stay_unknown(string text) => Assert.Null(TavilyPrices.Read(text));
+    public void Unclear_page_prices_stay_unknown(string text) => Assert.Null(TavilyPrices.Read(text).Price);
 
     [Fact]
     public void Page_lines_stop_at_the_price() =>
         Assert.Equal(["Phone A (Black, 256 GB)", "8 GB RAM"],
-            TavilyPrices.Read("Phone A (Black, 256 GB)\r\n\n 8 GB RAM \n₹1,299\nMRP ₹1,999\nPhone B 12 GB RAM")!.Lines);
+            TavilyPrices.Read("Phone A (Black, 256 GB)\r\n\n 8 GB RAM \n₹1,299\nMRP ₹1,999\nPhone B 12 GB RAM").Lines);
 
     [Theory]
     [InlineData(HttpStatusCode.InternalServerError, "{}")]
@@ -106,6 +106,39 @@ public sealed class ProviderTests
         var error = Assert.ThrowsAny<Exception>(() => app.CreateClient());
         Assert.Contains("Providers:", error.ToString());
     }
+
+    [Fact]
+    public async Task Shopping_keeps_only_new_items_from_known_stores_in_rupees()
+    {
+        var stub = new Stub(HttpStatusCode.OK, """
+            {"shopping_results":[
+              {"title":"Phone A","source":"Amazon.in","price":"₹1,299","extracted_price":1299},
+              {"title":"Phone B","source":"Flipkart","price":"₹1,399.50","extracted_price":1399.5},
+              {"title":"Used","source":"Flipkart","price":"₹900","extracted_price":900,"second_hand_condition":"refurbished"},
+              {"title":"Reseller","source":"Shopsy By Flipkart","price":"₹950","extracted_price":950},
+              {"title":"Monthly","source":"Flipkart","price":"₹99/mo","extracted_price":99},
+              {"title":"Dollars","source":"Amazon","price":"$12","extracted_price":12},
+              "broken"
+            ]}
+            """);
+        var quotes = await Shopping(stub).ReadAsync("phone", [Amazon, Samsung, Flipkart], default);
+        Assert.Equal([new StoreQuote(1, "Phone A", 1299), new StoreQuote(3, "Phone B", 1399.5m)], quotes);
+        Assert.Equal(1, stub.Count);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.TooManyRequests, "{}")]
+    [InlineData(HttpStatusCode.OK, "broken")]
+    [InlineData(HttpStatusCode.OK, "[]")]
+    public async Task Shopping_fails_quietly_without_a_retry(HttpStatusCode status, string body)
+    {
+        var stub = new Stub(status, body);
+        Assert.Empty(await Shopping(stub).ReadAsync("phone", [Amazon], default));
+        Assert.Equal(1, stub.Count);
+    }
+
+    private static SerpApiShopping Shopping(Stub stub) =>
+        new(new HttpClient(stub) { BaseAddress = new Uri("https://search.invalid/") }, Options());
 
     private static SerpApiSource Source(Stub stub) =>
         new(new HttpClient(stub) { BaseAddress = new Uri("https://search.invalid/") }, Options());
