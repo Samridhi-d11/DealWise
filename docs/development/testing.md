@@ -106,6 +106,21 @@ The Phase 0.4 local review approved the connection overview. The tooling smoke t
 Run `./scripts/test-mysql.ps1 -Accounts` for the authenticated API, ownership isolation,
 duplicate protection, network validation and repeatable catalog import.
 
+### My Memberships
+
+| Case ID | Page and preconditions | Action | Expected result | Approval reference | Test file |
+| --- | --- | --- | --- | --- | --- |
+| DW-024-AC01 | My Memberships · Signed out | Open memberships | Login without private request | Phase 3.3 user acceptance | [Membership tests][membership-tests] |
+| DW-024-AC02 | My Memberships · Multiple saved plans | Follow profile link and return | Active and expired plans displayed | Phase 3.3 user acceptance | [Membership tests][membership-tests] |
+| DW-024-AC03 | My Memberships · Offline | Retry | Empty list restored | Phase 3.3 user acceptance | [Membership tests][membership-tests] |
+| DW-024-AC04 | My Memberships · Add drawer | Search store then plan | Stale selection cleared, Escape closes | Phase 3.3 user acceptance | [Membership tests][membership-tests] |
+| DW-024-AC05 | My Memberships · No expiry | Save plan | POST null expiry, hide saved plan from picker | Phase 3.3 user acceptance | [Membership tests][membership-tests] |
+| DW-024-AC06 | My Memberships · Active plan | Edit expiry and renew | PUT calendar date then null, expired then active | Phase 3.3 user acceptance | [Membership tests][membership-tests] |
+| DW-024-AC07 | My Memberships · Duplicate | Submit already saved plan | Conflict keeps selection | Phase 3.3 user acceptance | [Membership tests][membership-tests] |
+| DW-024-AC08 | My Memberships · Retired plan | Cancel then confirm removal | No editing, DELETE only on confirmation | Phase 3.3 user acceptance | [Membership tests][membership-tests] |
+
+[membership-tests]: ../../frontend/src/features/memberships/pages/MembershipsPage.test.tsx
+
 ## Definition of done
 
 Verify the approved scope, tests, build where available, validation, errors, security, accessibility, responsiveness, updated documentation and clean diffs. Report skipped checks with reasons. Confirm user acceptance and regression evidence separately from Git permissions. Provide a proposed commit message and wait before proceeding.

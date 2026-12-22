@@ -27,7 +27,7 @@ DW-007 · 68 proposed tables across seven [relationship views](diagrams/dealwise
 
 | Entity table | Fields in addition to default key | Constraints and access paths |
 | --- | --- | --- |
-| `merchants` | code, name, website_url, logo_url?, is_active, audit | Unique code |
+| `merchants` | code, name, website_url, is_active, audit | Unique code |
 | `merchant_domains` | merchant_id, hostname | Unique normalized hostname |
 | `banks` | code, name, logo_url?, is_active, audit | Unique code |
 | `card_networks` | code, name, is_active, audit | Unique code |
@@ -36,7 +36,7 @@ DW-007 · 68 proposed tables across seven [relationship views](diagrams/dealwise
 | `card_product_networks` | card_product_id, card_network_id | Pair PK |
 | `user_cards` | user_id, card_product_id, card_network_id?, network_key (generated), public_id, nickname?, is_active, audit | Composite FK to supported network pair when supplied. Unique user, product and network_key including unknown |
 | `membership_plans` | merchant_id, code, name, is_active, audit | Unique merchant and code |
-| `user_memberships` | user_id, membership_plan_id, starts_at?, expires_at?, is_active, audit | Unique user and plan |
+| `user_memberships` | user_id, membership_plan_id, expires_on?, audit | Unique user and plan. Optional DATE inclusive through the Indian calendar day. |
 | `reward_programs` | bank_id, code, name, inr_per_point?, window, evidence, audit | Unique bank, code and valid_from |
 | `card_benefits` | card_product_id, merchant_id?, membership_plan_id?, reward_program_id?, benefit_code, benefit_type, calculation_type, benefit_value, spend_unit?, minimum_spend?, maximum_benefit?, cap_period?, spend_channel, priority, window, evidence, audit | Unique product, benefit_code and valid_from |
 | `card_benefit_rules` | card_benefit_id, rule_type, parameters, is_exclusion | Index benefit |

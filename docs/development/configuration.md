@@ -74,6 +74,27 @@ productCode, optional networkCode and optional nickname. DELETE uses the same
 public ID route. Successful writes return 204. Invalid selections return 400,
 missing or unowned records return 404 and duplicate selections return 409.
 
+### DW-024 · My Memberships
+
+After the approved AddMemberships migration, expect 13 application tables and EF
+history. The migration includes seven merchants and eight plans. For an existing
+local app account, grant SELECT on merchants and membership_plans and SELECT,
+INSERT, UPDATE and DELETE on user_memberships. Use the development database
+check above to confirm migration history and read access. No API keys are needed.
+
+Open My profile → Manage memberships at `/memberships`. Choose a plan,
+save a past expiry and check for Expired. Renew by changing the date to today
+or clearing it. Reload to see Active. Cancel removal before confirming it.
+Expiry is inclusive through the selected date in India, evaluated on each list
+request. A blank expiry is a user declaration, not merchant verification.
+DealWise never renews or cancels a subscription at the merchant.
+
+Authenticated GET and POST use `/api/v1/memberships`. POST accepts merchantCode,
+planCode and an optional expiresOn (YYYY-MM-DD). PUT and DELETE use
+`/api/v1/memberships/{merchantCode}/{planCode}`. PUT requires expiresOn,
+which can be null. Successful writes return 204. Invalid entries return 400,
+absent selections return 404 and duplicates return 409.
+
 Without Database:Password, persistence stays disabled. The health-only host still starts without a database. See the [account migration checks](../../database/diagrams/account-persistence-erd.md) for isolated testing.
 
 | Future module | Public settings | Private backend settings |
