@@ -46,13 +46,8 @@ internal sealed class RegistrationStore(DealWiseDbContext db, UserManager<Applic
         throw new ValidationException([new ValidationFailure("Account", "Check your email and password.")]);
     }
 
-    private static UserAddress DefaultAddress(RegistrationRequest request, long userId) => new()
-    {
-        UserId = userId, IsDefault = true, AddressType = request.AddressType,
-        AddressLine1 = request.AddressLine1.Trim(), AddressLine2 = Optional(request.AddressLine2),
-        AddressLine3 = Optional(request.AddressLine3), AddressLine4 = Optional(request.AddressLine4),
-        City = request.City.Trim(), State = request.State.Trim(), PostalCode = request.PostalCode
-    };
-
-    private static string? Optional(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    private static UserAddress DefaultAddress(RegistrationRequest request, long userId) =>
+        new(userId, new AddressDetails(request.AddressType, request.AddressLine1, request.City,
+            request.State, request.PostalCode, request.AddressLine2, request.AddressLine3,
+            request.AddressLine4), primary: true);
 }

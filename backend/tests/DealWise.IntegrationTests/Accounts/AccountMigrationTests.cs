@@ -120,11 +120,8 @@ public sealed class AccountMigrationTests
         }, 1062);
     }
 
-    private static UserAddress Address(long userId, bool primary, string pin = "560001") => new()
-    {
-        UserId = userId, IsDefault = primary, AddressType = AddressType.Home,
-        AddressLine1 = "Fixture", City = "Test City", State = "Test State", PostalCode = pin
-    };
+    private static UserAddress Address(long userId, bool primary, string pin = "560001") =>
+        new(userId, new AddressDetails(AddressType.Home, "Fixture", "Test City", "Test State", pin), primary);
 
     private static async Task RejectAsync(DealWiseDbContext db, object row, int code)
     {

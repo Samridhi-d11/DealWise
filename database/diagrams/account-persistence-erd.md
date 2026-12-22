@@ -42,7 +42,7 @@ erDiagram
     }
 ```
 
-Only selected columns are shown. The generated default_owner_id is the owner for a default address and NULL otherwise. Its unique index allows many ordinary addresses. The application will choose a default during signup. The first of four address lines is required. PIN suggestions use an independent postal office table because several offices can share a PIN and manually corrected address text must survive catalog changes.
+Only selected columns are shown. The generated default_owner_id is the owner for a default address and NULL otherwise. Its unique index allows many ordinary addresses. The application will choose a default during signup. The first of four address lines is required. The optional PIN lookup uses a provider and memory cache. Phase 2.5 leaves the existing postal office table untouched. Confirmed address text survives provider changes. Hard deletion of a default requires an explicit replacement in the same transaction. The last address cannot be deleted.
 
 Identity uses the users table for email and password accounts. Refresh sessions and addresses restrict deletion until explicitly removed. An authentication event can survive with a NULL actor. Audit identifiers carry no ownership rights. Refresh token digests must be 32 bytes. Never store raw refresh tokens. Session rotation and password flows require later application logic.
 

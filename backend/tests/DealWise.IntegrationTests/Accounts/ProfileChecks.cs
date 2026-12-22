@@ -26,6 +26,7 @@ internal static class ProfileChecks
         await LoginAsync(first, owner.Email, owner.Password);
         await LoginAsync(second, owner.Email, owner.Password);
         await LoginAsync(other, neighbor.Email, neighbor.Password);
+        await AddressChecks.VerifyAsync(first, other, app.Services);
         await CheckEditsAsync(first, second, owner);
         await CheckPasswordAsync(first, second, owner);
         var unchanged = await other.GetFromJsonAsync<AccountProfile>(Auth + "me");
