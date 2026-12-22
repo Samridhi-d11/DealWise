@@ -40,6 +40,13 @@ scratch copy. It passed here on 30 tables. The file holds personal data, so stor
 To recover, create an empty database, load the file with the MySQL client `source` command, then run the API with
 `--check-database` before using it. Never load a backup over a database that still holds wanted data.
 
+## Updating an existing local database
+
+1. Back up as above, then apply the pending migrations with an administrator account.
+2. Run `./scripts/import-cards.ps1` with `-Catalog app-grants`, `card-benefits` and, for review, `sample-offers`.
+3. Start the API with `--check-database`. Expect all 29 tables to be readable.
+4. For review without keys, set `Providers__Sample__Enabled` to `true` before starting the API in Development.
+
 ## Before any deployment
 
 - Choose hosting, HTTPS, a managed secret store and a production database account. The current database setup only
