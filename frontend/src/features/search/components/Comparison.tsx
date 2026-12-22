@@ -28,6 +28,7 @@ export function Comparison({ result, search }: Props) {
         {compared.length} compared {compared.length === 1 ? 'store' : 'stores'}. Checked{' '}
         {formatMoment(result.observedAt)}.
       </p>
+      <Freshness result={result} />
       {compared.length > 0 && !result.hasWinner && (
         <p className="dw-notice">Only one store has a complete total, so there’s no winner yet.</p>
       )}
@@ -40,6 +41,16 @@ export function Comparison({ result, search }: Props) {
         before you pay.
       </p>
     </>
+  );
+}
+
+function Freshness({ result }: { result: SearchResult }) {
+  if (result.isSample || result.offers.every((offer) => offer.price === null)) return null;
+  return (
+    <p className="dw-notice">
+      These prices come from search results and saved store pages, so they may be out of date. Check
+      the price at the store before you decide.
+    </p>
   );
 }
 

@@ -12,6 +12,7 @@ test('A query from home opens search and compares complete totals', async () => 
   expect(within(best).getByText('₹42,048')).toBeVisible();
   expect(within(best).getByText('₹49')).toBeVisible();
   expect(screen.getAllByText('Lowest total')).toHaveLength(1);
+  expect(screen.getByText(/they may be out of date/)).toBeVisible();
   const link = within(best).getByRole('link', { name: /View at Flipkart/ });
   expect(link).toHaveAttribute('href', 'https://www.flipkart.com/aster/p/itm1');
   expect(link).toHaveAttribute('rel', 'noreferrer');
@@ -63,6 +64,7 @@ test('Sample results are labelled and have no store link', async () => {
   openPage('/search?q=aster', () => ({ ...found, variantId: null, isSample: true }));
   expect(await find('Sample data.')).toBeVisible();
   expect(screen.queryByRole('link', { name: /View at/ })).not.toBeInTheDocument();
+  expect(screen.queryByText(/they may be out of date/)).toBeNull();
 });
 test('Failures explain the cause and can be retried', async () => {
   let attempt = 0;
