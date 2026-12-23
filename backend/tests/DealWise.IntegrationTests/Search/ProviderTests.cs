@@ -139,7 +139,7 @@ public sealed class ProviderTests
     }
 
     private static SerpApiShopping Shopping(Stub stub) =>
-        new(new HttpClient(stub) { BaseAddress = new Uri("https://search.invalid/") }, Options());
+        new(new HttpClient(stub) { BaseAddress = new Uri("https://search.invalid/") }, Options(), NullLogger<SerpApiShopping>.Instance);
 
     private static SerpApiSource Source(Stub stub) =>
         new(new HttpClient(stub) { BaseAddress = new Uri("https://search.invalid/") }, Options());
