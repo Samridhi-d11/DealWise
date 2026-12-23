@@ -63,6 +63,12 @@ const pages: Record<string, ReactNode> = {
   '/history': <HistoryPage />,
 };
 
+function arrival(changed: boolean | undefined, back: string | boolean, entry: string) {
+  if (changed) return 'password-changed';
+  if (!back) return null;
+  return { from: back === true ? entry : back };
+}
+
 function memberPage(
   pathname: string,
   user: NonNullable<RootState['session']['profile']>,
@@ -80,6 +86,7 @@ export default function SessionRoutes() {
   const location = useLocation();
   const { pathname, search } = location;
   const sent = location.state as { from?: string } | string | null;
+  const expired = useSelector((state: RootState) => state.session.expired);
   // The page a signed-out visitor asked for, so that logging in can return there.
   const [entry] = useState(() => ({ pathname, from: pathname + search }));
   const state = useRestore();
@@ -99,19 +106,8 @@ export default function SessionRoutes() {
     );
   const from = typeof sent === 'object' ? sent?.from : undefined;
   if (user) return <AppShell>{memberPage(pathname, user, from)}</AppShell>;
-  return pathname === '/login' ? (
-    <LoginPage />
-  ) : (
-    <Navigate
-      to="/login"
-      replace
-      state={
-        changed
-          ? 'password-changed'
-          : state === 'guest' && pathname === entry.pathname
-            ? { from: entry.from }
-            : null
-      }
-    />
-  );
+  if (pathname === '/login') return <LoginPage />;
+  // Remember the page when the session ended, or when a signed-out visitor asked for it.
+  const back = expired ? pathname + search : state === 'guest' && pathname === entry.pathname;
+  return <Navigate to="/login" replace state={arrival(changed, back, entry.from)} />;
 }

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axios, { type AxiosAdapter } from 'axios';
 import { Provider } from 'react-redux';
@@ -6,6 +6,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { App } from '@/app/App';
 import { createAppStore } from '@/app/store/store';
+import { sessionExpired } from './sessionSlice';
 import { httpClient } from '@/shared/api/httpClient';
 
 const userInfo = { fullName: 'Sample Shopper', email: 'shopper@example.invalid' };
@@ -209,4 +210,16 @@ test('Logging in returns to the page a signed-out visitor asked for', async () =
   await user.type(input('Password'), crypto.randomUUID());
   await user.click(button('Log in'));
   await waitFor(() => expect(screen.getByTestId('current-path')).toHaveTextContent('/cards'));
+});
+
+test('A session that ends by itself is explained and returns to the same page', async () => {
+  const { user, post, store } = open('/login', true);
+  await home();
+  act(() => void store.dispatch(sessionExpired()));
+  expect(await screen.findByText(/Your session ended/)).toBeVisible();
+  post.mockResolvedValueOnce(issue());
+  await user.type(input('Email address'), userInfo.email);
+  await user.type(input('Password'), crypto.randomUUID());
+  await user.click(button('Log in'));
+  await waitFor(() => expect(screen.getByTestId('current-path')).toHaveTextContent('/home'));
 });

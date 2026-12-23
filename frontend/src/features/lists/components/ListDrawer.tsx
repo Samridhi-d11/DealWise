@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { Button } from '@/shared/components/ui/button';
 import { Drawer } from '@/shared/components/ui/Drawer';
-import { useSaveListMutation, type ListInput } from '../api/listsApi';
+import { useListsQuery, useSaveListMutation, type ListInput } from '../api/listsApi';
 import { listFailure } from '../api/listFailure';
 
 type Props = {
@@ -19,8 +19,13 @@ const initial = (list: Props['list']) => ({
 const validBudget = (value: string) =>
   /^\d+(\.\d{1,2})?$/.test(value) && Number(value) >= 1 && Number(value) <= 10_000_000;
 
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
 export function ListDrawer({ list, close, done }: Props) {
   const [save, { isLoading, error }] = useSaveListMutation();
+  const { data: lists = [] } = useListsQuery();
+  const unused = (value: string) =>
+    !lists.some((other) => other.id !== list?.id && same(other.name, value));
   const { register, handleSubmit, formState } = useForm({
     defaultValues: initial(list),
   });
@@ -41,10 +46,15 @@ export function ListDrawer({ list, close, done }: Props) {
             <input
               maxLength={80}
               aria-invalid={!!formState.errors.name}
-              {...register('name', { validate: (value) => !!value.trim() })}
+              {...register('name', {
+                validate: {
+                  given: (value) => !!value.trim() || 'Enter a name for this list.',
+                  unused: (value) => unused(value) || 'You already have a list with this name.',
+                },
+              })}
             />
           </label>
-          {formState.errors.name && <p role="alert">Enter a name for this list.</p>}
+          {formState.errors.name && <p role="alert">{formState.errors.name.message}</p>}
           <label>
             Budget in rupees (optional)
             <input

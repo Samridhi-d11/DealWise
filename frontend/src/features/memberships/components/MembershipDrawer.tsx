@@ -18,7 +18,9 @@ function title(item: Membership | undefined) {
 export function MembershipDrawer({ options, item, close, done }: Props) {
   const [choice, choose] = useState(item);
   const [save, { isLoading, error }] = useSaveMembershipMutation();
-  const { register, handleSubmit } = useForm({ defaultValues: { expiry: item?.expiresOn ?? '' } });
+  // Renewing starts blank, so the old date cannot be saved again by mistake.
+  const initial = { expiry: item?.active ? (item.expiresOn ?? '') : '' };
+  const { register, handleSubmit } = useForm({ defaultValues: initial });
   const submit = handleSubmit(async ({ expiry }) => {
     if (!choice) return;
     const result = await save({ item: choice, expiresOn: expiry || null });

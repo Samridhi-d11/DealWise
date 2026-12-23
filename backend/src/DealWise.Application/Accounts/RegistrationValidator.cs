@@ -7,7 +7,7 @@ public sealed class RegistrationValidator : AbstractValidator<RegistrationReques
 {
     public RegistrationValidator()
     {
-        RuleFor(x => x.FullName).NotEmpty().MaximumLength(150);
+        RuleFor(x => x.FullName).NotEmpty().MaximumLength(150).Matches(@"\p{L}");
         RuleFor(x => x.Email).NotEmpty().MaximumLength(256).EmailAddress()
             .Matches(@"^[a-zA-Z0-9_.+\-]+@[a-zA-Z0-9\-]+(\.[a-zA-Z0-9\-]+)+\z");
         RuleFor(x => x.Mobile).MobileNumber();

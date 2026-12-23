@@ -2,7 +2,8 @@ import { ArrowRight } from 'lucide-react';
 import { isAxiosError } from 'axios';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import type { RootState } from '@/app/store/store';
 import { useLocation } from 'react-router-dom';
 import { Button } from '@/shared/components/ui/button';
 import { AuthTabs } from '@/app/layouts/AuthTabs';
@@ -14,6 +15,7 @@ import { signedIn } from '../sessionSlice';
 
 export function LoginPage() {
   const changed = useLocation().state === 'password-changed';
+  const expired = useSelector((state: RootState) => state.session.expired);
   const dispatch = useDispatch();
   const form = useForm<Credentials>({
     resolver: zodResolver(loginSchema),
@@ -46,11 +48,7 @@ export function LoginPage() {
           <AuthTabs />
           <h1>Welcome back</h1>
           <p>Log in to see your cards, lists and saved prices.</p>
-          {changed && (
-            <p role="status" className="mt-4 rounded-xl bg-muted p-3 text-sm text-primary">
-              Password updated. Log in with your new password.
-            </p>
-          )}
+          <Notice changed={changed} expired={expired} />
           <div className="dw-fields">
             <Field
               wide
@@ -88,5 +86,16 @@ export function LoginPage() {
         </form>
       </FormProvider>
     </AuthLayout>
+  );
+}
+
+function Notice({ changed, expired }: { changed: boolean; expired: boolean | undefined }) {
+  if (!changed && !expired) return null;
+  return (
+    <p role="status" className="mt-4 rounded-xl bg-muted p-3 text-sm text-primary">
+      {changed
+        ? 'Password updated. Log in with your new password.'
+        : 'Your session ended, so nothing was saved. Log in again to continue.'}
+    </p>
   );
 }

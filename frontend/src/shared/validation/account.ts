@@ -3,7 +3,8 @@ export const fullName = z
   .string()
   .trim()
   .min(1, 'Enter your full name.')
-  .max(150, 'Use up to 150 characters.');
+  .max(150, 'Use up to 150 characters.')
+  .regex(/\p{L}/u, 'Use your name, with letters.');
 export const mobile = z
   .string()
   .trim()

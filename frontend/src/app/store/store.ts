@@ -1,11 +1,15 @@
-import session, { signedOut, passwordUpdated } from '@/features/authentication/sessionSlice';
+import session, {
+  signedOut,
+  sessionExpired,
+  passwordUpdated,
+} from '@/features/authentication/sessionSlice';
 import { configureStore, createListenerMiddleware, isAnyOf } from '@reduxjs/toolkit';
 import { baseApi } from '@/shared/api/baseApi';
 
 export function createAppStore() {
   const cleanup = createListenerMiddleware();
   cleanup.startListening({
-    matcher: isAnyOf(signedOut, passwordUpdated),
+    matcher: isAnyOf(signedOut, sessionExpired, passwordUpdated),
     effect: (_, api) => {
       api.dispatch(baseApi.util.resetApiState());
     },
