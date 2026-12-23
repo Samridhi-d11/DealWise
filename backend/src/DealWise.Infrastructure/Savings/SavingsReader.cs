@@ -12,7 +12,7 @@ namespace DealWise.Infrastructure.Savings;
 internal sealed class SavingsReader(DealWiseDbContext db, IEnumerable<IProductSource> sources) : ISavingsReader
 {
     // Invented review offers use this prefix and only apply while the sample source is active.
-    private const string SamplePrefix = "SAMPLE_";
+    internal const string SamplePrefix = "SAMPLE_";
     private readonly bool _sample = sources.Any(s => s.IsSample);
 
     public async Task<CurrentPrice[]> PricesAsync(IReadOnlyCollection<Guid> variants, DateTime since, CancellationToken token)

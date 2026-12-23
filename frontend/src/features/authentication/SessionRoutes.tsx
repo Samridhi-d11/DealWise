@@ -12,6 +12,7 @@ import { HomePage } from '@/features/home/pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 
 const AddressesPage = lazy(() => import('@/features/addresses/pages/AddressesPage'));
+const GiftCardsPage = lazy(() => import('@/features/gift-cards/pages/GiftCardsPage'));
 const CardsPage = lazy(() => import('@/features/cards/pages/CardsPage'));
 const MembershipsPage = lazy(() => import('@/features/memberships/pages/MembershipsPage'));
 const BenefitsPage = lazy(() => import('@/features/benefits/pages/BenefitsPage'));
@@ -57,6 +58,7 @@ const pages: Record<string, ReactNode> = {
   '/cards': <CardsPage />,
   '/memberships': <MembershipsPage />,
   '/benefits': <BenefitsPage />,
+  '/gift-cards': <GiftCardsPage />,
   '/search': <SearchPage />,
   '/lists': <ListsPage />,
   '/wishlist': <WishlistPage />,

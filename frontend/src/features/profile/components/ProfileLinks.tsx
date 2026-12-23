@@ -1,4 +1,4 @@
-import { BadgeCheck, ChevronRight, CreditCard, History, MapPin, Percent } from 'lucide-react';
+import { BadgeCheck, ChevronRight, CreditCard, Gift, History, MapPin, Percent } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const LINKS = [
@@ -22,6 +22,13 @@ const LINKS = [
     label: 'What each card can earn',
     to: '/benefits',
     action: 'Check benefits',
+  },
+  {
+    heading: 'Gift cards',
+    icon: Gift,
+    label: 'Pay less with store gift cards',
+    to: '/gift-cards',
+    action: 'See gift cards',
   },
   {
     heading: 'History',

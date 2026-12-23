@@ -141,3 +141,8 @@ The authenticated address list is available at /addresses via Profile. The API s
 PIN suggestions are disabled by default. For a development API process only, set the environment variable PostalCodes__Enabled to true before starting the API. Unset it afterwards. Only the six-digit PIN goes to api.postalpincode.in. Never include a saved address in a provider request. Successful suggestions are cached in memory for 24 hours. The provider times out after three seconds. State and district suggestions remain editable. City is entered manually. Disabled or unavailable lookup never blocks a valid manual entry.
 
 The optional public lookup is limited to 30 requests per minute per IP. Per-account limits per minute are 60 reads, 10 adds, 20 edits, 10 deletes and 20 default selections. Concurrent ordinary edits use the last successful save. Address data stays in memory until leaving the page or ending the session.
+
+## Gift card offers
+
+Import `database/reference/gift-cards.sql` after `initial-cards.sql`. It adds Hubble and GyFTR discounts read on
+23 December 2026, valid for one month. Only rates read on the seller's brand page are counted in savings estimates.

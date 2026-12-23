@@ -1,6 +1,7 @@
 import {
   BadgeCheck,
   CreditCard,
+  Gift,
   Heart,
   History,
   House,
@@ -34,6 +35,7 @@ export const groups: Group[] = [
       { to: '/cards', label: 'Cards', icon: CreditCard },
       { to: '/memberships', label: 'Memberships', icon: BadgeCheck },
       { to: '/benefits', label: 'Benefits', icon: Percent },
+      { to: '/gift-cards', label: 'Gift cards', icon: Gift },
     ],
   },
   {

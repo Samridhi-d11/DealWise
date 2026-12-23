@@ -52,6 +52,7 @@ public static class DependencyInjection
         services.AddScoped<ICardStore, CardStore>();
         services.AddScoped<IMembershipStore, MembershipStore>();
         services.AddScoped<IMerchantQueries, MerchantQueries>();
+        services.AddScoped<IGiftCardQueries, GiftCardQueries>();
         services.AddMemoryCache();
         services.AddScoped<IProductCatalog, ProductCatalog>();
         services.AddScoped<ISavingsReader, SavingsReader>();

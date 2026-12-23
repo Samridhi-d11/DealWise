@@ -15,6 +15,7 @@ const memberPaths = [
   '/cards',
   '/memberships',
   '/benefits',
+  '/gift-cards',
   '/search',
   '/lists',
   '/wishlist',

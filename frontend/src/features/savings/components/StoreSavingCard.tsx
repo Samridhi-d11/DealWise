@@ -64,6 +64,7 @@ export function StoreSavingCard({ store, best }: { store: StoreSaving; best: boo
         )}
       </dl>
       {store.card && <p className="mt-3 text-sm">Pay with {store.card}.</p>}
+      <GiftCardLink steps={store.steps} />
       {code && (
         <p className="mt-1 text-sm">
           Enter coupon <strong>{code}</strong> at checkout.
@@ -75,5 +76,18 @@ export function StoreSavingCard({ store, best }: { store: StoreSaving; best: boo
         </p>
       )}
     </li>
+  );
+}
+
+function GiftCardLink({ steps }: { steps: Step[] }) {
+  const url = steps.find((step) => step.kind === 'Gift voucher')?.sourceUrl;
+  if (!url?.startsWith('https://')) return null;
+  return (
+    <p className="mt-1 text-sm">
+      <a href={url} target="_blank" rel="noopener noreferrer">
+        Buy the gift card first
+      </a>
+      , then pay the store with it.
+    </p>
   );
 }
