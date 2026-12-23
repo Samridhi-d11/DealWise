@@ -22,8 +22,8 @@ INSERT INTO banks (code, name, is_active, created_at) VALUES
     ('FEDERAL', 'Federal Bank', 1, UTC_TIMESTAMP(6)),
     ('BOB', 'Bank of Baroda', 1, UTC_TIMESTAMP(6)),
     ('PNB', 'Punjab National Bank', 1, UTC_TIMESTAMP(6)),
-    ('CANARA', 'Canara Bank', 1, UTC_TIMESTAMP(6)),
-    ('UNION', 'Union Bank of India', 1, UTC_TIMESTAMP(6))
+    ('UNION', 'Union Bank of India', 1, UTC_TIMESTAMP(6)),
+    ('CANARA', 'Canara Bank', 1, UTC_TIMESTAMP(6))
 ON DUPLICATE KEY UPDATE id = id;
 
 INSERT INTO card_products (bank_id, code, name, card_type, source_url, observed_utc, is_active, created_at)
@@ -367,6 +367,36 @@ FROM (
     UNION ALL SELECT 'PNB', 'VISA_GOLD_DEBIT', 'VISA Gold', 2, 'https://pnb.bank.in/ATM-Debit-Card.html'
     UNION ALL SELECT 'PNB', 'VISA_SIGNATURE_DEBIT', 'VISA Signature', 2, 'https://pnb.bank.in/ATM-Debit-Card.html'
     UNION ALL SELECT 'PNB', 'RUPAY_SELECT_DEBIT', 'RuPay Select', 2, 'https://pnb.bank.in/ATM-Debit-Card.html'
+    UNION ALL SELECT 'PNB', 'RUPAY_PLATINUM_CREDIT', 'RuPay Platinum', 1, 'https://creditcard.pnb.bank.in/types.html'
+    UNION ALL SELECT 'PNB', 'RUPAY_SELECT_CREDIT', 'RuPay Select', 1, 'https://creditcard.pnb.bank.in/types.html'
+    UNION ALL SELECT 'PNB', 'RUPAY_MILLENNIAL_CREDIT', 'RuPay Millennial', 1, 'https://creditcard.pnb.bank.in/types.html'
+    UNION ALL SELECT 'PNB', 'RAKSHAK_RUPAY_PLATINUM_CREDIT', 'Rakshak RuPay Platinum', 1, 'https://creditcard.pnb.bank.in/types.html'
+    UNION ALL SELECT 'PNB', 'RAKSHAK_RUPAY_SELECT_CREDIT', 'Rakshak RuPay Select', 1, 'https://creditcard.pnb.bank.in/types.html'
+    UNION ALL SELECT 'PNB', 'VISA_CLASSIC_CREDIT', 'Visa Classic', 1, 'https://creditcard.pnb.bank.in/types.html'
+    UNION ALL SELECT 'PNB', 'VISA_GOLD_CREDIT', 'Visa Gold', 1, 'https://creditcard.pnb.bank.in/types.html'
+    UNION ALL SELECT 'PNB', 'VISA_PLATINUM_CREDIT', 'Visa Platinum', 1, 'https://creditcard.pnb.bank.in/types.html'
+    UNION ALL SELECT 'PNB', 'VISA_SIGNATURE_CREDIT', 'Visa Signature', 1, 'https://creditcard.pnb.bank.in/types.html'
+    UNION ALL SELECT 'PNB', 'WAVE_AND_PAY_CREDIT', 'Wave and Pay', 1, 'https://creditcard.pnb.bank.in/types.html'
+    UNION ALL SELECT 'PNB', 'BLISS_CREDIT', 'BLISS', 1, 'https://creditcard.pnb.bank.in/types.html'
+    UNION ALL SELECT 'PNB', 'SALARY_RUPAY_PLATINUM_CREDIT', 'Salary RuPay Platinum', 1, 'https://creditcard.pnb.bank.in/types.html'
+    UNION ALL SELECT 'PNB', 'SALARY_RUPAY_SELECT_CREDIT', 'Salary RuPay Select', 1, 'https://creditcard.pnb.bank.in/types.html'
+    UNION ALL SELECT 'PNB', 'RUPAY_METAL_LUXURA_CREDIT', 'RuPay Metal Luxura', 1, 'https://creditcard.pnb.bank.in/types.html'
+    UNION ALL SELECT 'PNB', 'VISA_METAL_LUXURA_CREDIT', 'Visa Metal Luxura', 1, 'https://creditcard.pnb.bank.in/types.html'
+    UNION ALL SELECT 'PNB', 'PATANJALI_RUPAY_SELECT_CREDIT', 'Patanjali RuPay Select', 1, 'https://creditcard.pnb.bank.in/types.html'
+    UNION ALL SELECT 'PNB', 'PATANJALI_RUPAY_PLATINUM_CREDIT', 'Patanjali RuPay Platinum', 1, 'https://creditcard.pnb.bank.in/types.html'
+    UNION ALL SELECT 'PNB', 'EMT_RUPAY_CREDIT', 'EMT RuPay', 1, 'https://creditcard.pnb.bank.in/types.html'
+    UNION ALL SELECT 'UNION', 'NEXTERIA_CREDIT', 'NEXTERIA', 1, 'https://www.unionbankofindia.bank.in/en/listing/credit-cards'
+    UNION ALL SELECT 'UNION', 'UNICORN_RUPAY_CREDIT', 'Unicorn RuPay', 1, 'https://www.unionbankofindia.bank.in/en/listing/credit-cards'
+    UNION ALL SELECT 'UNION', 'DIVAA_ICON_CREDIT', 'DIVAA ICON', 1, 'https://www.unionbankofindia.bank.in/en/listing/credit-cards'
+    UNION ALL SELECT 'UNION', 'JCB_WELLNESS_CREDIT', 'JCB Wellness', 1, 'https://www.unionbankofindia.bank.in/en/listing/credit-cards'
+    UNION ALL SELECT 'UNION', 'RUPAY_SELECT_CREDIT', 'RuPay Select', 1, 'https://www.unionbankofindia.bank.in/en/listing/credit-cards'
+    UNION ALL SELECT 'UNION', 'JCB_HEALTH_CREDIT', 'JCB Health', 1, 'https://www.unionbankofindia.bank.in/en/listing/credit-cards'
+    UNION ALL SELECT 'UNION', 'UNI_CARBON_CREDIT', 'UNI-CARBON', 1, 'https://www.unionbankofindia.bank.in/en/listing/credit-cards'
+    UNION ALL SELECT 'UNION', 'RUPAY_PLATINUM_CREDIT', 'RuPay Platinum', 1, 'https://www.unionbankofindia.bank.in/en/listing/credit-cards'
+    UNION ALL SELECT 'UNION', 'VISA_SIGNATURE_CREDIT', 'Visa Signature', 1, 'https://www.unionbankofindia.bank.in/en/listing/credit-cards'
+    UNION ALL SELECT 'UNION', 'VISA_PLATINUM_CREDIT', 'Visa Platinum', 1, 'https://www.unionbankofindia.bank.in/en/listing/credit-cards'
+    UNION ALL SELECT 'UNION', 'VISA_GOLD_CREDIT', 'Visa Gold', 1, 'https://www.unionbankofindia.bank.in/en/listing/credit-cards'
+    UNION ALL SELECT 'UNION', 'SPARSH_CREDIT', 'Sparsh', 1, 'https://www.unionbankofindia.bank.in/en/listing/credit-cards'
     UNION ALL SELECT 'CANARA', 'MASTER_WORLD_APEX_DEBIT', 'Master World Apex', 2, 'https://www.canarabank.bank.in/debit-cards'
     UNION ALL SELECT 'CANARA', 'RUPAY_SELECT_DEBIT', 'RuPay Select', 2, 'https://www.canarabank.bank.in/debit-cards'
     UNION ALL SELECT 'CANARA', 'MASTERCARD_WORLD_DEBIT', 'Mastercard World', 2, 'https://www.canarabank.bank.in/debit-cards'

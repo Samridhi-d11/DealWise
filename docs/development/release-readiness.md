@@ -44,7 +44,7 @@ To recover, create an empty database, load the file with the MySQL client `sourc
 
 1. Back up as above, then apply the pending migrations with an administrator account.
 2. Run `./scripts/import-cards.ps1` with `-Catalog app-grants`, `card-benefits` and, for review, `sample-offers`.
-   Then `online-rewards` and `card-catalog` for the wider card list (names only for cards without a verified rate).
+   Then `online-rewards`, `card-catalog` and `popular-rewards` for the wider card list (names only for cards without a verified rate).
 3. Start the API with `--check-database`. Expect all 29 tables to be readable.
 4. For review without keys, set `Providers__Sample__Enabled` to `true` before starting the API in Development.
 

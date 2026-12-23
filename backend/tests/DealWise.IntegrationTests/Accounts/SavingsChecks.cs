@@ -50,15 +50,27 @@ internal static class SavingsChecks
 
     private static async Task ImportCardNamesAsync(DealWiseDbContext db)
     {
-        using var stream = typeof(SavingsChecks).Assembly.GetManifestResourceStream("CardCatalog.sql")!;
-        using var reader = new StreamReader(stream);
-        var sql = await reader.ReadToEndAsync();
-        var batch = sql[sql.IndexOf("START TRANSACTION;", StringComparison.Ordinal)..];
+        var batch = await ScriptAsync("CardCatalog.sql");
         for (var pass = 0; pass < 2; pass++)
         {
             await db.Database.ExecuteSqlRawAsync(batch);
-            Assert.Equal(372, await db.Set<CardProduct>().CountAsync());
+            Assert.Equal(402, await db.Set<CardProduct>().CountAsync());
         }
+        var popular = await ScriptAsync("PopularRewards.sql");
+        for (var pass = 0; pass < 2; pass++)
+        {
+            await db.Database.ExecuteSqlRawAsync(popular);
+            Assert.Equal(403, await db.Set<CardProduct>().CountAsync());
+            Assert.Equal(30, await db.Set<CardBenefit>().CountAsync());
+        }
+    }
+
+    private static async Task<string> ScriptAsync(string name)
+    {
+        using var stream = typeof(SavingsChecks).Assembly.GetManifestResourceStream(name)!;
+        using var reader = new StreamReader(stream);
+        var sql = await reader.ReadToEndAsync();
+        return sql[sql.IndexOf("START TRANSACTION;", StringComparison.Ordinal)..];
     }
 
     internal static async Task VerifyConstraintsAsync(DealWiseDbContext db)
