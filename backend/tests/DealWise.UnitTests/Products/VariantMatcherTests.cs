@@ -36,6 +36,21 @@ public sealed class VariantMatcherTests
         Assert.Equal(expected, VariantMatcher.Compare(ProductText.Parse(query), ProductText.Parse(title)));
 
     [Fact]
+    public void A_pack_is_never_merged_with_a_single_item()
+    {
+        var wanted = ProductText.Parse("Dewleaf Serum 30 ml");
+        ProductText[] titles = [ProductText.Parse("Dewleaf Serum 30 ml"), ProductText.Parse("Dewleaf Serum 30 ml Pack of 2")];
+        Assert.Equal(["30 ml · Pack of 1", "30 ml · Pack of 2"],
+            VariantMatcher.Choices(wanted, titles).Select(c => c.Label));
+        var single = ProductText.Parse("Dewleaf Serum 30 ml pack of 1");
+        Assert.Equal(VariantMatch.Exact, VariantMatcher.Compare(single, titles[0]));
+        Assert.Equal(VariantMatch.Different, VariantMatcher.Compare(single, titles[1]));
+        Assert.Equal("30 ml", VariantMatcher.Resolve(single, titles[..1]).Label);
+        Assert.Equal("30 ml", VariantMatcher.Resolve(wanted, titles[..1]).Label);
+        Assert.Equal("30 ml · Pack of 2", VariantMatcher.Resolve(wanted, titles[1..]).Label);
+    }
+
+    [Fact]
     public void Disagreement_on_an_open_attribute_asks_the_user_to_choose()
     {
         var wanted = ProductText.Parse("Samsung Galaxy S25 Mint");

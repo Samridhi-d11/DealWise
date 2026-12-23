@@ -12,8 +12,11 @@ public static class VariantMatcher
         var result = VariantMatch.Exact;
         foreach (var (name, value) in wanted.Attributes.Values)
         {
-            if (!candidate.Attributes.Values.TryGetValue(name, out var offered)) result = VariantMatch.Uncertain;
-            else if (offered != value) return VariantMatch.Different;
+            if (candidate.Attributes.Values.TryGetValue(name, out var offered))
+            {
+                if (offered != value) return VariantMatch.Different;
+            }
+            else if (name != VariantAttributes.Pack || value != VariantAttributes.Single) result = VariantMatch.Uncertain;
         }
         return result;
     }
@@ -29,7 +32,7 @@ public static class VariantMatcher
     // Attributes the query left open and the exact matches disagree on. The user must choose one.
     public static VariantAttributes[] Choices(ProductText wanted, IEnumerable<ProductText> matches)
     {
-        var options = matches.Select(m => m.Attributes).ToArray();
+        var options = WithPacks(matches).Select(m => m.Attributes).ToArray();
         var open = options.SelectMany(o => o.Values).Where(v => !wanted.Attributes.Values.ContainsKey(v.Key))
             .GroupBy(v => v.Key).Where(g => g.Select(v => v.Value).Distinct().Skip(1).Any())
             .Select(g => g.Key).ToHashSet();
@@ -40,8 +43,19 @@ public static class VariantMatcher
     }
 
     // Fill in attributes that every match which mentions them agrees on.
+    // One item is the normal case, so it is not part of the variant's key or name.
     public static VariantAttributes Resolve(ProductText wanted, IEnumerable<ProductText> matches) =>
-        wanted.Attributes.With(Agreed(matches).Values);
+        wanted.Attributes.With(Agreed(WithPacks(matches)).Values)
+            .Without(VariantAttributes.Pack, VariantAttributes.Single);
+
+    // Once any title states a pack size, the others mean a single item and must not join that pack.
+    private static ProductText[] WithPacks(IEnumerable<ProductText> texts)
+    {
+        var all = texts.ToArray();
+        if (!all.Any(t => t.Attributes.Values.ContainsKey(VariantAttributes.Pack))) return all;
+        var one = KeyValuePair.Create(VariantAttributes.Pack, VariantAttributes.Single);
+        return all.Select(t => t.WithAttributes(t.Attributes.With([one]))).ToArray();
+    }
 
     private static VariantAttributes Agreed(IEnumerable<ProductText> texts) =>
         new(texts.SelectMany(t => t.Attributes.Values).Distinct()

@@ -6,6 +6,9 @@ public sealed record VariantAttributes(IReadOnlyDictionary<string, string> Value
     public const string Memory = "RAM", Storage = "STORAGE", Size = "SIZE", Quantity = "QUANTITY",
         Pack = "PACK", Colour = "COLOUR";
 
+    // A title that states no pack size sells one.
+    public const string Single = "1";
+
     private static readonly string[] Order = [Colour, Memory, Storage, Size, Quantity, Pack];
 
     public string Key => string.Join(';', Values.OrderBy(v => v.Key, StringComparer.Ordinal)
@@ -15,6 +18,9 @@ public sealed record VariantAttributes(IReadOnlyDictionary<string, string> Value
 
     public VariantAttributes With(IEnumerable<KeyValuePair<string, string>> extra) =>
         new(Values.Concat(extra.Where(e => !Values.ContainsKey(e.Key))).ToDictionary());
+
+    public VariantAttributes Without(string name, string value) =>
+        new(Values.Where(v => v.Key != name || v.Value != value).ToDictionary());
 
     private static string Describe(string name, string value) => name switch
     {
