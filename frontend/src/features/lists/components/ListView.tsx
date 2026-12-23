@@ -41,7 +41,7 @@ export function ListView({ id }: { id: string }) {
             <Pencil size={15} /> Edit list
           </Button>
           <Button variant="outline" onClick={() => setPanel('delete')}>
-            <Trash2 size={15} /> Delete
+            <Trash2 size={15} /> Delete list
           </Button>
         </div>
       </div>

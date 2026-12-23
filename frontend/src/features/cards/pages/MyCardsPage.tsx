@@ -26,11 +26,11 @@ export default function MyCardsPage() {
   const products = data?.products ?? [];
   return (
     <div className="dw-profile dw-cards">
-      <title>My Cards · DealWise</title>
+      <title>My cards · DealWise</title>
       <main>
         <BackLink to="/profile">Back to profile</BackLink>
         <div className="profile-row">
-          <h1 tabIndex={-1}>My Cards</h1>
+          <h1 tabIndex={-1}>My cards</h1>
           <Button
             disabled={cannotAdd(products, isFetching, isError)}
             onClick={() => open({ mode: 'add' })}

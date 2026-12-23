@@ -104,9 +104,9 @@ test('Changes quantity and deletes only after confirmation', async () => {
     url: `lists/${list.id}/items/${phone.variantId}`,
     data: { quantity: 3 },
   });
-  await user.click(button('Delete'));
-  expect(calls.some((call) => call.method === 'DELETE')).toBe(false);
   await user.click(button('Delete list'));
+  expect(calls.some((call) => call.method === 'DELETE')).toBe(false);
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete list' }));
   expect(calls.find((call) => call.method === 'DELETE')?.url).toBe(`lists/${list.id}`);
 });
 test('Adds the compared variant to the chosen list', async () => {

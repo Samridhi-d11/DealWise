@@ -13,7 +13,7 @@ public sealed class SearchProductsTests
     public async Task A_page_confirms_a_title_that_was_cut_short()
     {
         var pages = new Pages(new StorePage(42000, ["Home", "Aster N5 5G (Black, 256 GB) (8 GB RAM)"], string.Empty));
-        var offer = Assert.Single((await Search(pages, CutShort))!.Offers);
+        var offer = Assert.Single((await SearchAsync(pages, CutShort))!.Offers);
         Assert.Equal((42000m, true, 1), (offer.Price, offer.ExactVariant, offer.Rank));
         Assert.Equal(1, pages.Calls);
     }
@@ -25,19 +25,19 @@ public sealed class SearchProductsTests
     [InlineData("Aster N5 (8 GB RAM)", "Aster N5 (12 GB RAM)")]
     public async Task An_unclear_page_never_confirms_the_variant(params string[] lines)
     {
-        var offer = Assert.Single((await Search(new Pages(new StorePage(42000, lines, string.Empty)), CutShort))!.Offers);
+        var offer = Assert.Single((await SearchAsync(new Pages(new StorePage(42000, lines, string.Empty)), CutShort))!.Offers);
         Assert.Equal((false, null), (offer.ExactVariant, offer.Rank));
     }
 
     [Fact]
     public async Task A_page_for_another_variant_is_dropped() =>
-        Assert.Empty((await Search(new Pages(new StorePage(42000, ["Aster N5 5G (Black, 256 GB) (12 GB RAM)"], string.Empty)), CutShort))!.Offers);
+        Assert.Empty((await SearchAsync(new Pages(new StorePage(42000, ["Aster N5 5G (Black, 256 GB) (12 GB RAM)"], string.Empty)), CutShort))!.Offers);
 
     [Fact]
     public async Task Complete_listings_and_open_choices_cost_no_page_read()
     {
         var pages = new Pages(null);
-        await Search(pages, "Aster N5 Black 8 GB RAM 256 GB", 42000);
+        await SearchAsync(pages, "Aster N5 Black 8 GB RAM 256 GB", 42000);
         var result = await new SearchProducts(new Catalog(), [new Source(null, "Aster N5 128 GB", "Aster N5 256 GB")], [pages], [],
             TimeProvider.System).ExecuteAsync("Aster N5", default);
         Assert.Equal(2, result!.Choices.Length);
@@ -51,7 +51,7 @@ public sealed class SearchProductsTests
         Assert.Single((await search.ExecuteAsync(Query, default))!.Offers);
     }
 
-    private static Task<SearchResult?> Search(Pages pages, string title, decimal? price = null) =>
+    private static Task<SearchResult?> SearchAsync(Pages pages, string title, decimal? price = null) =>
         new SearchProducts(new Catalog(), [new Source(price, title)], [pages], [], TimeProvider.System).ExecuteAsync(Query, default);
 
     private sealed class Pages(StorePage? page) : IPriceDetails

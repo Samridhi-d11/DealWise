@@ -10,28 +10,28 @@ public sealed class BasketOptimizer(SavingsCalculator calculator, Shopper shoppe
 {
     private readonly Dictionary<(long Store, uint Items), StoreOrder[]> options = [];
     private const int MaximumWork = 300_000;
-    private BasketPlan? best;
-    private int work;
+    private BasketPlan? _best;
+    private int _work;
 
     public BasketResult Solve(CancellationToken token = default)
     {
         if (items.Count is 0 or > ShoppingList.MaximumItems || items.Any(i => i.Prices.Count == 0))
             throw new ArgumentException("Every item needs a price.", nameof(items));
-        (best, work) = (null, 0);
+        (_best, _work) = (null, 0);
         var splits = items.Aggregate(BigInteger.One, (count, item) => count * item.Prices.Count);
         var exact = splits <= exactLimit;
         if (exact) TryAll(new int[items.Count], 0, token);
-        if (work >= MaximumWork) (exact, work) = (false, 0);
+        if (_work >= MaximumWork) (exact, _work) = (false, 0);
         if (!exact) Improve(token);
-        return new BasketResult(best!, Fits(best!), exact);
+        return new BasketResult(_best!, Fits(_best!), exact);
     }
 
     // Null when no single store sells everything.
     public BasketResult? SolveOneStore()
     {
-        (best, work) = (null, 0);
+        (_best, _work) = (null, 0);
         foreach (var split in OneStoreSplits()) Consider(split);
-        return best is null ? null : new BasketResult(best, Fits(best), work < MaximumWork);
+        return _best is null ? null : new BasketResult(_best, Fits(_best), _work < MaximumWork);
     }
 
     private void TryAll(int[] split, int index, CancellationToken token)
@@ -59,7 +59,7 @@ public sealed class BasketOptimizer(SavingsCalculator calculator, Shopper shoppe
     // Moves one item at a time and stops when no move helps.
     private int[]? Step(int[] split, CancellationToken token)
     {
-        var before = best;
+        var before = _best;
         int[]? improved = null;
         for (var i = 0; i < items.Count; i++)
             for (var choice = 0; choice < items[i].Prices.Count; choice++)
@@ -69,8 +69,8 @@ public sealed class BasketOptimizer(SavingsCalculator calculator, Shopper shoppe
                 var candidate = (int[])split.Clone();
                 candidate[i] = choice;
                 Consider(candidate);
-                if (ReferenceEquals(before, best)) continue;
-                (before, improved) = (best, candidate);
+                if (ReferenceEquals(before, _best)) continue;
+                (before, improved) = (_best, candidate);
             }
         return improved;
     }
@@ -100,7 +100,7 @@ public sealed class BasketOptimizer(SavingsCalculator calculator, Shopper shoppe
 
     private void Combine(StoreOrder[][] orders, StoreOrder[] chosen, int index)
     {
-        if (best is not null && (++work >= MaximumWork || CannotImprove(orders, chosen, index))) return;
+        if (_best is not null && (++_work >= MaximumWork || CannotImprove(orders, chosen, index))) return;
         if (index < orders.Length)
         {
             foreach (var option in orders[index])
@@ -112,16 +112,16 @@ public sealed class BasketOptimizer(SavingsCalculator calculator, Shopper shoppe
         }
         var plan = new BasketPlan([.. chosen], chosen.Sum(o => o.Plan.Payable),
             RewardLimits.Later(chosen.Select(o => o.Plan), shopper.Programs));
-        if (best is null || IsBetter(plan, best)) best = plan;
+        if (_best is null || IsBetter(plan, _best)) _best = plan;
     }
 
     // Sharing a reward limit can only raise the cost, so the unshared sums are safe lower bounds.
     private bool CannotImprove(StoreOrder[][] orders, StoreOrder[] chosen, int index)
     {
         var payable = chosen.Take(index).Sum(o => o.Plan.Payable) + orders.Skip(index).Sum(o => o.Min(x => x.Plan.Payable));
-        if (!Fits(best!)) return payable > best!.Payable;
+        if (!Fits(_best!)) return payable > _best!.Payable;
         return payable > (budget ?? decimal.MaxValue)
-            || chosen.Take(index).Sum(o => o.Plan.Effective) + orders.Skip(index).Sum(o => o[0].Plan.Effective) > best!.Effective;
+            || chosen.Take(index).Sum(o => o.Plan.Effective) + orders.Skip(index).Sum(o => o[0].Plan.Effective) > _best!.Effective;
     }
 
     private bool Fits(BasketPlan plan) => budget is null || plan.Payable <= budget;

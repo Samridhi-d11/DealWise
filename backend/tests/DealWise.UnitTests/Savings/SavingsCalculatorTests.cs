@@ -9,7 +9,7 @@ public sealed class SavingsCalculatorTests
     private const long Store = 1, Phone = 100, Gold = 101, Bank = 7, OtherBank = 8, Prime = 50;
     private static readonly DateTime Now = new(2026, 6, 15, 0, 0, 0, DateTimeKind.Utc);
     private static readonly HashSet<long> NoPlans = [];
-    private long next;
+    private long _next;
 
     private Offer Make(OfferKind kind, decimal value, DiscountCalculation how = DiscountCalculation.Percentage,
         decimal? minimum = null, decimal? cap = null, long? plan = null, bool verified = true, DateTime? until = null)
@@ -21,7 +21,7 @@ public sealed class SavingsCalculatorTests
             BankId = kind == OfferKind.Coupon ? null : Bank, ValidFrom = Now.AddDays(-1), ValidUntil = until,
             SourceUrl = "https://example.invalid", VerifiedAt = verified ? Now : null
         };
-        typeof(Domain.Shared.BaseEntity).GetProperty("Id")!.SetValue(offer, ++next);
+        typeof(Domain.Shared.BaseEntity).GetProperty("Id")!.SetValue(offer, ++_next);
         return offer;
     }
 

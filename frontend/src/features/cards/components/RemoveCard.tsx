@@ -16,7 +16,7 @@ export function RemoveCard({ card, product, close, done }: Props) {
   return (
     <Dialog title="Remove card?" busy={isLoading} close={close}>
       <div className="modal-body">
-        Remove {card.nickname ?? product?.name ?? 'this card'} from My Cards?
+        Remove {card.nickname ?? product?.name ?? 'this card'} from My cards?
         {error && <p role="alert">{failure(error)}</p>}
       </div>
       <div className="modal-actions">

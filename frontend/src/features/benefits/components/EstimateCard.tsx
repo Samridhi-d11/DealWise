@@ -76,7 +76,7 @@ export function EstimateCard({ card, most }: Props) {
       {card.withMembership && (
         <p className="dw-notice text-sm">
           {worth(card.withMembership)} with {card.withMembership.membership}. Add it under My
-          Memberships if you already have it.
+          memberships if you already have it.
         </p>
       )}
     </article>

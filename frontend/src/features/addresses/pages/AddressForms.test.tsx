@@ -19,7 +19,7 @@ async function rejectedEdit() {
   const view = await drawer(true);
   await view.user.type(field('Address line 1'), ' B');
   view.api.mockRejectedValueOnce(conflict);
-  await view.user.click(button('Update address'));
+  await view.user.click(button('Save address'));
   await find(/already saved/);
   return view;
 }
@@ -90,7 +90,7 @@ test('DW-021-AC11 | Edit – Prefilled fields without PIN lookup', async () => {
 
 test('DW-021-AC12 | Check Update – Button disabled', async () => {
   await drawer(true);
-  expect(button('Update address')).toBeDisabled();
+  expect(button('Save address')).toBeDisabled();
 });
 
 test('DW-021-AC13 | Cancel and discard – Original remains', async () => {
@@ -166,7 +166,7 @@ test('DW-021-AC29 | Correct and save – Error clears and update succeeds', asyn
   expect(screen.queryByText(/already saved/)).not.toBeInTheDocument();
   const saved = { ...home, addressLine1: 'Fixture B2' };
   api.mockResolvedValueOnce({ data: saved }).mockResolvedValue({ data: [saved] });
-  await user.click(button('Update address'));
+  await user.click(button('Save address'));
   expect(await find(/^Fixture B2/)).toBeVisible();
   expect(api).toHaveBeenCalledWith(
     expect.objectContaining({ method: 'PUT', url: 'addresses/' + home.publicId }),

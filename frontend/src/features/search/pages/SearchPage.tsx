@@ -11,7 +11,7 @@ export default function SearchPage() {
   const search = (text: string) => setParams({ q: text });
   return (
     <div className="dw-profile dw-cards">
-      <title>Search products · DealWise</title>
+      <title>Compare prices · DealWise</title>
       <main>
         <h1 tabIndex={-1}>Compare prices</h1>
         <p className="text-muted-foreground">

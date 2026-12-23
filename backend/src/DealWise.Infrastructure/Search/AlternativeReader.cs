@@ -10,7 +10,7 @@ namespace DealWise.Infrastructure.Search;
 internal sealed class AlternativeReader(DealWiseDbContext db, IEnumerable<IProductSource> sources) : IAlternativeReader
 {
     private const int MaximumRows = 500;
-    private readonly bool sample = sources.Any(s => s.IsSample);
+    private readonly bool _sample = sources.Any(s => s.IsSample);
 
     public Task<AlternativeListing[]> CurrentAsync(Guid variant, DateTime since, CancellationToken token) =>
         ReadAsync(db.Set<ProductVariant>().Where(v => v.PublicId == variant), since, 0, decimal.MaxValue, token);
@@ -22,7 +22,7 @@ internal sealed class AlternativeReader(DealWiseDbContext db, IEnumerable<IProdu
     private async Task<AlternativeListing[]> ReadAsync(IQueryable<ProductVariant> variants, DateTime since,
         decimal lowest, decimal highest, CancellationToken token)
     {
-        var rows = await (from o in db.Set<PriceObservation>().From(sample)
+        var rows = await (from o in db.Set<PriceObservation>().From(_sample)
                           join l in db.Set<MerchantListing>() on o.MerchantListingId equals l.Id
                           join v in variants on l.ProductVariantId equals v.Id
                           join p in db.Set<Product>() on v.ProductId equals p.Id

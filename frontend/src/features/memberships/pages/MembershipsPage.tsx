@@ -30,11 +30,11 @@ export default function MembershipsPage() {
   const options = data.filter((item) => item.available && !item.saved);
   return (
     <div className="dw-profile dw-cards">
-      <title>My Memberships · DealWise</title>
+      <title>My memberships · DealWise</title>
       <main>
         <BackLink to="/profile">Back to profile</BackLink>
         <div className="profile-row">
-          <h1 tabIndex={-1}>My Memberships</h1>
+          <h1 tabIndex={-1}>My memberships</h1>
           <Button
             disabled={!options.length || isFetching || isError}
             onClick={() => open({ mode: 'add' })}

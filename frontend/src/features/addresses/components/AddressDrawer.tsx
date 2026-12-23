@@ -13,7 +13,7 @@ import type { Address } from '../types/address';
 type Props = { address: Address | undefined; close: () => void; done: (message: string) => void };
 function submitLabel(busy: boolean, editing: boolean) {
   if (busy) return 'Saving…';
-  return editing ? 'Update address' : 'Save address';
+  return editing ? 'Save address' : 'Save address';
 }
 export function AddressDrawer({ address, close, done }: Props) {
   const [discard, setDiscard] = useState(false);
@@ -39,7 +39,7 @@ export function AddressDrawer({ address, close, done }: Props) {
     done(address ? 'Address updated.' : 'Address added.');
   }
   return (
-    <Drawer title={address ? 'Edit address' : 'Add new address'} close={cancel} busy={isSubmitting}>
+    <Drawer title={address ? 'Edit address' : 'Add address'} close={cancel} busy={isSubmitting}>
       <FormProvider {...form}>
         <form
           className="address-form"

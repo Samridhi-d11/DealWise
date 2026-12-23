@@ -11,7 +11,7 @@ namespace DealWise.Infrastructure.Search;
 internal sealed class PriceReader(DealWiseDbContext db, IEnumerable<IProductSource> sources,
     SampleHistorySettings demo, TimeProvider clock, KeepaImport? keepa = null) : IPriceReader
 {
-    private readonly bool sample = sources.Any(s => s.IsSample);
+    private readonly bool _sample = sources.Any(s => s.IsSample);
 
     // Live prices plus imported ones. Invented prices appear only where no real imported history exists.
     private async Task<IQueryable<PriceObservation>> RealAsync(Guid variant, DateTime since, CancellationToken token)
@@ -32,7 +32,7 @@ internal sealed class PriceReader(DealWiseDbContext db, IEnumerable<IProductSour
     // Sold-out prices are left out because nobody could buy at them.
     public async Task<SeenPrice[]> ReadAsync(Guid variant, DateTime since, CancellationToken token)
     {
-        var observations = sample ? db.Set<PriceObservation>().From(true)
+        var observations = _sample ? db.Set<PriceObservation>().From(true)
             : await RealAsync(variant, since, token);
         var rows = await (from v in db.Set<ProductVariant>()
                           join l in db.Set<MerchantListing>() on v.Id equals l.ProductVariantId

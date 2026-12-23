@@ -135,14 +135,14 @@ function ProfileLinks() {
     <div className="dw-shortcuts">
       {[
         {
-          heading: 'My Cards',
+          heading: 'My cards',
           icon: CreditCard,
           label: 'Credit and debit cards',
           to: '/cards',
           action: 'Manage cards',
         },
         {
-          heading: 'My Memberships',
+          heading: 'My memberships',
           icon: BadgeCheck,
           label: 'Shopping memberships',
           to: '/memberships',
@@ -163,7 +163,7 @@ function ProfileLinks() {
           action: 'Open history',
         },
         {
-          heading: 'Delivery addresses',
+          heading: 'My addresses',
           icon: MapPin,
           label: 'Saved addresses',
           to: '/addresses',
