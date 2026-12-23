@@ -44,7 +44,7 @@ export function searchFailure(error: unknown) {
     if ('code' in error && error.code === 'search_disabled')
       return 'Product search isn’t set up yet. Add a provider key to start comparing stores.';
     if ('status' in error && error.status === 400)
-      return 'Enter a product name, or a product link from a supported store.';
+      return 'Enter a product name, or a supported store link that includes the product name.';
     if ('status' in error && error.status === 429)
       return 'Too many searches. Wait a minute and try again.';
   }

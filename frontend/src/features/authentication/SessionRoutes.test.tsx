@@ -200,3 +200,13 @@ test('DW-019-AC10 | another tab logging out clears the welcome page', async () =
     channel.close();
   }
 });
+
+test('Logging in returns to the page a signed-out visitor asked for', async () => {
+  const { user, post } = open('/cards');
+  await welcome();
+  post.mockResolvedValueOnce(issue());
+  await user.type(input('Email address'), userInfo.email);
+  await user.type(input('Password'), crypto.randomUUID());
+  await user.click(button('Log in'));
+  await waitFor(() => expect(screen.getByTestId('current-path')).toHaveTextContent('/cards'));
+});

@@ -15,6 +15,10 @@ const initial = (list: Props['list']) => ({
   budget: list?.budget?.toString() ?? '',
 });
 
+// The server keeps paise, so a third decimal would be rounded without saying so.
+const validBudget = (value: string) =>
+  /^\d+(\.\d{1,2})?$/.test(value) && Number(value) >= 1 && Number(value) <= 10_000_000;
+
 export function ListDrawer({ list, close, done }: Props) {
   const [save, { isLoading, error }] = useSaveListMutation();
   const { register, handleSubmit, formState } = useForm({
@@ -49,11 +53,13 @@ export function ListDrawer({ list, close, done }: Props) {
               step="0.01"
               aria-invalid={!!formState.errors.budget}
               {...register('budget', {
-                validate: (value) => !value || (Number(value) >= 1 && Number(value) <= 10_000_000),
+                validate: (value) => !value || validBudget(value),
               })}
             />
           </label>
-          {formState.errors.budget && <p role="alert">Enter ₹1 to ₹1,00,00,000, or leave blank.</p>}
+          {formState.errors.budget && (
+            <p role="alert">Enter ₹1 to ₹1,00,00,000 with at most 2 decimals, or leave blank.</p>
+          )}
           <p>The budget covers what you pay today. Later rewards don’t count towards it.</p>
           {error && <p role="alert">{listFailure(error)}</p>}
         </div>

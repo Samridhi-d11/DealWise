@@ -22,7 +22,7 @@ const HistoryPage = lazy(() => import('@/features/saved/pages/HistoryPage'));
 
 function useRestore() {
   const dispatch = useDispatch();
-  const [state, setState] = useState<'checking' | 'ready' | 'failed'>('checking');
+  const [state, setState] = useState<'checking' | 'ready' | 'guest' | 'failed'>('checking');
   useEffect(() => {
     let current = true;
     const channel = new BroadcastChannel('dealwise-auth');
@@ -42,7 +42,7 @@ function useRestore() {
       .catch((error: unknown) => {
         if (!current) return;
         dispatch(signedOut());
-        setState(isAxiosError(error) && error.response?.status === 401 ? 'ready' : 'failed');
+        setState(isAxiosError(error) && error.response?.status === 401 ? 'guest' : 'failed');
       });
     return () => {
       current = false;
@@ -63,7 +63,12 @@ const pages: Record<string, ReactNode> = {
   '/history': <HistoryPage />,
 };
 
-function memberPage(pathname: string, user: NonNullable<RootState['session']['profile']>) {
+function memberPage(
+  pathname: string,
+  user: NonNullable<RootState['session']['profile']>,
+  from = '/home',
+) {
+  if (pathname === '/login') return <Navigate to={from} replace />;
   if (pathname === '/profile') return <ProfilePage user={user} />;
   if (pathname === '/home') return <HomePage user={user} />;
   return pages[pathname] ?? <Navigate to="/home" replace />;
@@ -72,7 +77,11 @@ function memberPage(pathname: string, user: NonNullable<RootState['session']['pr
 export default function SessionRoutes() {
   const user = useSelector((state: RootState) => state.session.profile);
   const changed = useSelector((state: RootState) => state.session.passwordChanged);
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname, search } = location;
+  const sent = location.state as { from?: string } | string | null;
+  // The page a signed-out visitor asked for, so that logging in can return there.
+  const [entry] = useState(() => ({ pathname, from: pathname + search }));
   const state = useRestore();
   if (state === 'checking')
     return (
@@ -88,10 +97,21 @@ export default function SessionRoutes() {
         <Button onClick={() => window.location.reload()}>Retry</Button>
       </main>
     );
-  if (user) return <AppShell>{memberPage(pathname, user)}</AppShell>;
+  const from = typeof sent === 'object' ? sent?.from : undefined;
+  if (user) return <AppShell>{memberPage(pathname, user, from)}</AppShell>;
   return pathname === '/login' ? (
     <LoginPage />
   ) : (
-    <Navigate to="/login" replace state={changed ? 'password-changed' : null} />
+    <Navigate
+      to="/login"
+      replace
+      state={
+        changed
+          ? 'password-changed'
+          : state === 'guest' && pathname === entry.pathname
+            ? { from: entry.from }
+            : null
+      }
+    />
   );
 }

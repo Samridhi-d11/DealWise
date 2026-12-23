@@ -63,6 +63,16 @@
   font-size: 14px;
   font-weight: 600;
 }
+/* Short text links get a finger-sized target on touch screens. */
+@media (pointer: coarse), (max-width: 860px) {
+  .dw-back,
+  .dw-tile .profile-row a,
+  .profile-home {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
 .dw-shell main h1 {
   scroll-margin-top: 120px;
 }
