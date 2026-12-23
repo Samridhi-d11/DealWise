@@ -11,9 +11,9 @@ export default function SearchPage() {
   const search = (text: string) => setParams({ q: text });
   return (
     <div className="dw-profile dw-cards">
-      <title>Compare prices · DealWise</title>
+      <title>Compare · DealWise</title>
       <main>
-        <h1 tabIndex={-1}>Compare prices</h1>
+        <h1 tabIndex={-1}>Compare</h1>
         <p className="text-muted-foreground">
           Search for one exact product to compare its full price across stores.
         </p>
@@ -33,7 +33,7 @@ function Results({ query, search }: { query: string; search: (text: string) => v
       <div role="alert" className="profile-body">
         <p>{searchFailure(error)}</p>
         <Button className="mt-4" variant="outline" onClick={() => void refetch()}>
-          Try again
+          Retry
         </Button>
       </div>
     );

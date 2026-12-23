@@ -5,7 +5,7 @@ import { Button } from '@/shared/components/ui/button';
 import { useMembershipsQuery, type Membership } from '../api/membershipsApi';
 import { MembershipList, type Panel } from '../components/MembershipList';
 import { MembershipDrawer } from '../components/MembershipDrawer';
-import { RemoveMembership } from '../components/RemoveMembership';
+import { RemoveMembershipDialog } from '../components/RemoveMembershipDialog';
 
 export default function MembershipsPage() {
   const {
@@ -30,11 +30,11 @@ export default function MembershipsPage() {
   const options = data.filter((item) => item.available && !item.saved);
   return (
     <div className="dw-profile dw-cards">
-      <title>My memberships · DealWise</title>
+      <title>Memberships · DealWise</title>
       <main>
         <BackLink to="/profile">Back to profile</BackLink>
         <div className="profile-row">
-          <h1 tabIndex={-1}>My memberships</h1>
+          <h1 tabIndex={-1}>Memberships</h1>
           <Button
             disabled={!options.length || isFetching || isError}
             onClick={() => open({ mode: 'add' })}
@@ -79,7 +79,7 @@ function PanelContent({
   done: (message: string) => void;
 }) {
   if (panel.mode === 'remove')
-    return <RemoveMembership item={panel.item} close={close} done={done} />;
+    return <RemoveMembershipDialog item={panel.item} close={close} done={done} />;
   return (
     <MembershipDrawer
       options={options}

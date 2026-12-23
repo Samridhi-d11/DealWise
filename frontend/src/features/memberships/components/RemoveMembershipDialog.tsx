@@ -2,7 +2,7 @@ import { Button } from '@/shared/components/ui/button';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { feedback, type Membership, useRemoveMembershipMutation } from '../api/membershipsApi';
 type Props = { item: Membership; close: () => void; done: (message: string) => void };
-export function RemoveMembership({ item, close, done }: Props) {
+export function RemoveMembershipDialog({ item, close, done }: Props) {
   const [remove, { isLoading, error }] = useRemoveMembershipMutation();
   async function confirm() {
     const result = await remove(item);

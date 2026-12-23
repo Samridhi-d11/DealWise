@@ -55,13 +55,13 @@ test('Creates a list and keeps the form open when saving fails', async () => {
     return attempts === 1 ? failed(500) : { id: list.id };
   });
   await find('No lists yet');
-  await user.click(button('New list'));
+  await user.click(button('Add list'));
   await user.click(button('Save list'));
   expect(await find('Enter a name for this list.')).toBeVisible();
   await user.type(screen.getByLabelText('List name'), ' Festival ');
   await user.type(screen.getByLabelText(/Budget/), '50000');
   await user.click(button('Save list'));
-  expect(await find(/Could not save this change/)).toBeVisible();
+  expect(await find(/Couldn’t save this change/)).toBeVisible();
   await user.click(button('Save list'));
   expect(await find('List created.')).toBeVisible();
   expect(calls.filter((call) => call.method === 'POST').at(-1)?.data).toEqual({
@@ -126,4 +126,15 @@ test('Adds the compared variant to the chosen list', async () => {
     variantId: found.variantId,
     quantity: 1,
   });
+});
+test('A second list cannot take the same name in other letters', async () => {
+  const { user, calls } = openPage('/lists', ({ method }) =>
+    method ? { id: list.id } : [{ ...list, items: 0 }],
+  );
+  await find(list.name);
+  await user.click(button('Add list'));
+  await user.type(screen.getByLabelText('List name'), ` ${list.name.toUpperCase()} `);
+  await user.click(button('Save list'));
+  expect(await find('You already have a list with this name.')).toBeVisible();
+  expect(calls.filter((call) => call.method)).toHaveLength(0);
 });

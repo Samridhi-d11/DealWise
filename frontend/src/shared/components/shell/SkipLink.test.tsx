@@ -10,5 +10,5 @@ test('Keyboard users can skip the menu, and a followed link moves focus to the n
   await user.keyboard('{Enter}');
   expect(screen.getByRole('heading', { name: 'Wishlist' })).toHaveFocus();
   await user.click(screen.getByRole('link', { name: 'History' }));
-  expect(await screen.findByRole('heading', { name: 'Search history' })).toHaveFocus();
+  expect(await screen.findByRole('heading', { name: 'History' })).toHaveFocus();
 });

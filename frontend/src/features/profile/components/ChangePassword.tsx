@@ -32,7 +32,7 @@ export function ChangePassword({ cancel }: { cancel: () => void }) {
         return;
       }
       form.setError('root', {
-        message: 'Could not confirm the change. Please try logging in again.',
+        message: 'Couldn’t confirm the change. Please try logging in again.',
       });
     }
   }

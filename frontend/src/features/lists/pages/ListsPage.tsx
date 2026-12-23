@@ -11,7 +11,7 @@ export default function ListsPage() {
   const id = useSearchParams()[0].get('list');
   return (
     <div className="dw-profile dw-cards">
-      <title>Shopping lists · DealWise</title>
+      <title>Lists · DealWise</title>
       <main>
         {id ? (
           <>
@@ -37,9 +37,9 @@ function Overview() {
   return (
     <>
       <div className="profile-row">
-        <h1 tabIndex={-1}>Shopping lists</h1>
+        <h1 tabIndex={-1}>Lists</h1>
         <Button onClick={() => setAdding(true)}>
-          <Plus size={17} /> New list
+          <Plus size={17} /> Add list
         </Button>
       </div>
       <p className="text-muted-foreground">

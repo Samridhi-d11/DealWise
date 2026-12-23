@@ -69,7 +69,7 @@ async function check(cards: CardEstimate[]) {
 test('Profile links to card benefits', async () => {
   const { user } = open('/profile');
   await user.click(await find('Check benefits'));
-  expect(await screen.findByRole('heading', { name: 'Card benefits' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'Benefits' })).toBeVisible();
 });
 test('Shows the current rate and suggests Prime separately', async () => {
   const { api } = await check([card]);

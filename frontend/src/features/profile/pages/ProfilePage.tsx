@@ -65,10 +65,10 @@ export function ProfilePage({ user }: { user: Profile }) {
   const cancel = () => setMode('view');
   return (
     <div className="dw-profile">
-      <title>My profile · DealWise</title>
+      <title>Profile · DealWise</title>
       <main>
         <BackLink to="/home">Back to home</BackLink>
-        <h1 tabIndex={-1}>My profile</h1>
+        <h1 tabIndex={-1}>Profile</h1>
         <p className="text-muted-foreground">Manage your personal information and password.</p>
         {mode === 'saved' && (
           <p role="status" className="profile-saved">
@@ -135,35 +135,35 @@ function ProfileLinks() {
     <div className="dw-shortcuts">
       {[
         {
-          heading: 'My cards',
+          heading: 'Cards',
           icon: CreditCard,
           label: 'Credit and debit cards',
           to: '/cards',
           action: 'Manage cards',
         },
         {
-          heading: 'My memberships',
+          heading: 'Memberships',
           icon: BadgeCheck,
           label: 'Shopping memberships',
           to: '/memberships',
           action: 'Manage memberships',
         },
         {
-          heading: 'Card benefits',
+          heading: 'Benefits',
           icon: Percent,
           label: 'What each card can earn',
           to: '/benefits',
           action: 'Check benefits',
         },
         {
-          heading: 'Search history',
+          heading: 'History',
           icon: History,
           label: 'Products you looked up',
           to: '/history',
           action: 'Open history',
         },
         {
-          heading: 'My addresses',
+          heading: 'Addresses',
           icon: MapPin,
           label: 'Saved addresses',
           to: '/addresses',

@@ -31,7 +31,7 @@ export function EditDetails({ user, cancel, saved }: Props) {
         endSession();
         return;
       }
-      form.setError('root', { message: 'Could not save changes. Please try again.' });
+      form.setError('root', { message: 'Couldn’t save changes. Please try again.' });
     }
   }
   return (

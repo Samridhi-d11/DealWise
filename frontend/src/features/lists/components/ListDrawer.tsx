@@ -38,7 +38,7 @@ export function ListDrawer({ list, close, done }: Props) {
     if (!result.error) done(list ? 'List updated.' : 'List created.');
   });
   return (
-    <Drawer title={list ? 'Edit list' : 'New list'} close={close} busy={isLoading}>
+    <Drawer title={list ? 'Edit list' : 'Add list'} close={close} busy={isLoading}>
       <form className="dw-card-form" noValidate onSubmit={(event) => void submit(event)}>
         <div className="dw-card-fields">
           <label>

@@ -12,7 +12,7 @@ function cardName(card: Saved, product: Product | undefined) {
   return card.nickname ? `${name} (${card.nickname})` : name;
 }
 
-export function RemoveCard({ card, product, close, done }: Props) {
+export function RemoveCardDialog({ card, product, close, done }: Props) {
   const [remove, { isLoading, error }] = useRemoveCardMutation();
   async function confirm() {
     const result = await remove(card.publicId);
@@ -21,7 +21,7 @@ export function RemoveCard({ card, product, close, done }: Props) {
   return (
     <Dialog title="Remove card?" busy={isLoading} close={close}>
       <div className="modal-body">
-        Remove {cardName(card, product)} from Cards?
+        Remove {cardName(card, product)} from your cards?
         {error && <p role="alert">{failure(error)}</p>}
       </div>
       <div className="modal-actions">

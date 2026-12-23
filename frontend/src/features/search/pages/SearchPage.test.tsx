@@ -76,9 +76,9 @@ test('Failures explain the cause and can be retried', async () => {
       : { ...found, variantId: null, offers: [] };
   });
   expect(await find(/isn’t set up yet/)).toBeVisible();
-  await user.click(button('Try again'));
+  await user.click(button('Retry'));
   expect(await find(/couldn’t check stores/)).toBeVisible();
-  await user.click(button('Try again'));
+  await user.click(button('Retry'));
   expect(await find(/No matching listing for Aster N5/)).toBeVisible();
 });
 

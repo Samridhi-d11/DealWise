@@ -40,7 +40,7 @@ async function save(
   const message =
     result === 'invalid'
       ? 'Check your account and address details.'
-      : 'Could not confirm registration. Check your connection and try again.';
+      : 'Couldn’t confirm registration. Check your connection and try again.';
   form.setError('root', { message });
 }
 

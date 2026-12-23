@@ -5,10 +5,10 @@ import { Button } from '@/shared/components/ui/button';
 import { type Catalog, type Saved, productKey, useMyCardsQuery } from '../api/cardsApi';
 import { CardDrawer } from '../components/CardDrawer';
 import { SavedItem } from '../components/SavedItem';
-import { RemoveCard } from '../components/RemoveCard';
+import { RemoveCardDialog } from '../components/RemoveCardDialog';
 
 type Panel = { mode: 'add' } | { mode: 'edit' | 'remove'; card: Saved };
-export default function MyCardsPage() {
+export default function CardsPage() {
   const { data, isFetching, isError, refetch } = useMyCardsQuery();
   const [panel, setPanel] = useState<Panel>();
   const [message, notify] = useState('');
@@ -26,11 +26,11 @@ export default function MyCardsPage() {
   const products = data?.products ?? [];
   return (
     <div className="dw-profile dw-cards">
-      <title>My cards · DealWise</title>
+      <title>Cards · DealWise</title>
       <main>
         <BackLink to="/profile">Back to profile</BackLink>
         <div className="profile-row">
-          <h1 tabIndex={-1}>My cards</h1>
+          <h1 tabIndex={-1}>Cards</h1>
           <Button
             disabled={cannotAdd(products, isFetching, isError)}
             onClick={() => open({ mode: 'add' })}
@@ -115,6 +115,6 @@ function CardPanel({
   const card = panel.mode === 'add' ? undefined : panel.card;
   const product = card ? products.find((p) => productKey(p) === productKey(card)) : undefined;
   if (panel.mode === 'remove')
-    return <RemoveCard card={panel.card} product={product} close={close} done={done} />;
+    return <RemoveCardDialog card={panel.card} product={product} close={close} done={done} />;
   return <CardDrawer products={products} card={card} initial={product} close={close} done={done} />;
 }

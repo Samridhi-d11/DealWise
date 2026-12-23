@@ -10,10 +10,10 @@ export default function BenefitsPage() {
   const [check, result] = useLazyBenefitsQuery();
   return (
     <div className="dw-profile dw-cards">
-      <title>Card benefits · DealWise</title>
+      <title>Benefits · DealWise</title>
       <main>
         <BackLink to="/profile">Back to profile</BackLink>
-        <h1 tabIndex={-1}>Card benefits</h1>
+        <h1 tabIndex={-1}>Benefits</h1>
         <p className="text-muted-foreground">
           See what each saved card could earn on an online purchase.
         </p>

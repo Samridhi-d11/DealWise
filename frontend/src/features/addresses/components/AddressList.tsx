@@ -32,7 +32,7 @@ export function AddressList({
       )}
       {(isError || Boolean(error)) && (
         <div role="alert" className="address-retry">
-          {isError ? 'Could not refresh your addresses.' : feedback(error)}
+          {isError ? 'Couldn’t refresh your addresses.' : feedback(error)}
           <Button variant="outline" onClick={retry}>
             Retry
           </Button>

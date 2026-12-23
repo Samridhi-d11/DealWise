@@ -29,7 +29,7 @@ export function DeleteAddressDialog({ address, items, close, done }: Props) {
       <div className="modal-body">
         <p>
           Remove <strong>{title(address)}</strong> in {address.city} – {address.postalCode}? This
-          cannot be undone.
+          can’t be undone.
         </p>
         {primary && (
           <fieldset className="mt-4" disabled={isLoading}>

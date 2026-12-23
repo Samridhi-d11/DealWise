@@ -146,7 +146,7 @@ test('DW-019-AC06 | failed logout displays retry feedback and preserves the sess
   await home();
   post.mockRejectedValueOnce(new Error('offline'));
   await user.click(button('Log out'));
-  expect(await screen.findByRole('alert')).toHaveTextContent('Could not log out.');
+  expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t log out.');
   expect(store.getState().session.profile).toEqual(userInfo);
   post.mockResolvedValueOnce({ status: 204 });
   await user.click(button('Log out'));

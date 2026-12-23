@@ -63,7 +63,7 @@ issuers, ten products, three networks and five product-network pairs. Re-running
 the import adds no duplicates. Refreshing the collector fixture alone does not
 change the reviewed SQL. Review later source changes before updating reference data.
 
-Sign in and open My profile → Manage cards or `/cards`. Search for Global,
+Sign in and open Profile → Manage cards or `/cards`. Search for Global,
 choose Debit and select Visa. Save, reload, edit the nickname and confirm removal.
 The eight products without confirmed network pairs accept an unknown network only.
 No payment credentials or benefit calculations are required.
@@ -82,7 +82,7 @@ local app account, grant SELECT on merchants and membership_plans and SELECT,
 INSERT, UPDATE and DELETE on user_memberships. Use the development database
 check above to confirm migration history and read access. No API keys are needed.
 
-Open My profile → Manage memberships at `/memberships`. Choose a plan,
+Open Profile → Manage memberships at `/memberships`. Choose a plan,
 save a past expiry and check for Expired. Renew by changing the date to today
 or clearing it. Reload to see Active. Cancel removal before confirming it.
 Expiry is inclusive through the selected date in India, evaluated on each list
@@ -136,7 +136,7 @@ Review staged paths and diffs before each commit. If a real credential is expose
 
 ## Address management (DW-021)
 
-The authenticated address list is available at /addresses via My profile. The API serves /api/v1/addresses and uses the existing account database. No new migration is needed. Run scripts/test-mysql.ps1 -Accounts to check ownership, duplicate writes and rollback on isolated MySQL.
+The authenticated address list is available at /addresses via Profile. The API serves /api/v1/addresses and uses the existing account database. No new migration is needed. Run scripts/test-mysql.ps1 -Accounts to check ownership, duplicate writes and rollback on isolated MySQL.
 
 PIN suggestions are disabled by default. For a development API process only, set the environment variable PostalCodes__Enabled to true before starting the API. Unset it afterwards. Only the six-digit PIN goes to api.postalpincode.in. Never include a saved address in a provider request. Successful suggestions are cached in memory for 24 hours. The provider times out after three seconds. State and district suggestions remain editable. City is entered manually. Disabled or unavailable lookup never blocks a valid manual entry.
 

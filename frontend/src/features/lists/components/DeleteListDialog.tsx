@@ -5,7 +5,7 @@ import { listFailure } from '../api/listFailure';
 
 type Props = { id: string; name: string; close: () => void; done: () => void };
 
-export function DeleteList({ id, name, close, done }: Props) {
+export function DeleteListDialog({ id, name, close, done }: Props) {
   const [remove, { isLoading, error }] = useDeleteListMutation();
   async function confirm() {
     const result = await remove(id);

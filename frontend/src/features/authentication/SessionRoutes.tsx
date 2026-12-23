@@ -12,7 +12,7 @@ import { HomePage } from '@/features/home/pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 
 const AddressesPage = lazy(() => import('@/features/addresses/pages/AddressesPage'));
-const MyCardsPage = lazy(() => import('@/features/cards/pages/MyCardsPage'));
+const CardsPage = lazy(() => import('@/features/cards/pages/CardsPage'));
 const MembershipsPage = lazy(() => import('@/features/memberships/pages/MembershipsPage'));
 const BenefitsPage = lazy(() => import('@/features/benefits/pages/BenefitsPage'));
 const SearchPage = lazy(() => import('@/features/search/pages/SearchPage'));
@@ -54,7 +54,7 @@ function useRestore() {
 
 const pages: Record<string, ReactNode> = {
   '/addresses': <AddressesPage />,
-  '/cards': <MyCardsPage />,
+  '/cards': <CardsPage />,
   '/memberships': <MembershipsPage />,
   '/benefits': <BenefitsPage />,
   '/search': <SearchPage />,
@@ -100,7 +100,7 @@ export default function SessionRoutes() {
     return (
       <main className="grid min-h-dvh place-content-center justify-items-center gap-4 p-8 text-center">
         <h1 className="text-3xl font-bold">DealWise</h1>
-        <p role="alert">Could not connect to DealWise.</p>
+        <p role="alert">Couldn’t connect to DealWise.</p>
         <Button onClick={() => window.location.reload()}>Retry</Button>
       </main>
     );

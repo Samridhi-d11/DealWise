@@ -20,7 +20,7 @@ export function LogoutButton({ disabled = false }: { disabled?: boolean }) {
     <div>
       {status === 'failed' && (
         <p role="alert" className="dw-error">
-          Could not log out. Please try again.
+          Couldn’t log out. Please try again.
         </p>
       )}
       <Button

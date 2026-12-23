@@ -5,7 +5,7 @@ import { Button } from '@/shared/components/ui/button';
 import { formatMoney } from '@/shared/utils/money';
 import { useListQuery } from '../api/listsApi';
 import { BasketPlan } from './BasketPlan';
-import { DeleteList } from './DeleteList';
+import { DeleteListDialog } from './DeleteListDialog';
 import { ItemRow } from './ItemRow';
 import { ListDrawer } from './ListDrawer';
 
@@ -62,7 +62,7 @@ export function ListView({ id }: { id: string }) {
       )}
       {panel === 'edit' && <ListDrawer list={data} close={close} done={close} />}
       {panel === 'delete' && (
-        <DeleteList
+        <DeleteListDialog
           id={id}
           name={data.name}
           close={close}

@@ -35,11 +35,11 @@ export default function AddressesPage() {
   const busy = isFetching || selecting;
   return (
     <div className="dw-profile address-page">
-      <title>My addresses · DealWise</title>
+      <title>Addresses · DealWise</title>
       <main>
         <BackLink to="/profile">Back to profile</BackLink>
         <div className="profile-row">
-          <h1 tabIndex={-1}>My addresses</h1>
+          <h1 tabIndex={-1}>Addresses</h1>
           <Button onClick={() => open({ mode: 'add' })} disabled={busy || isError}>
             <Plus size={17} />
             Add address

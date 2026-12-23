@@ -10,5 +10,5 @@ const byStatus: Record<string, string> = {
 
 export function listFailure(error: object) {
   const { code = '', status = '' } = error as { code?: string; status?: number | string };
-  return byCode[code] ?? byStatus[status] ?? 'Could not save this change. Please try again.';
+  return byCode[code] ?? byStatus[status] ?? 'Couldn’t save this change. Please try again.';
 }

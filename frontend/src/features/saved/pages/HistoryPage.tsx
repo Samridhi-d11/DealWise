@@ -14,10 +14,10 @@ export default function HistoryPage() {
   const [clearing, setClearing] = useState(false);
   return (
     <div className="dw-profile dw-cards">
-      <title>Search history · DealWise</title>
+      <title>History · DealWise</title>
       <main>
         <div className="profile-row">
-          <h1 tabIndex={-1}>Search history</h1>
+          <h1 tabIndex={-1}>History</h1>
           {!!data?.length && (
             <Button variant="outline" onClick={() => setClearing(true)}>
               Clear history
