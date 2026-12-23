@@ -112,7 +112,7 @@ internal static class SavingsChecks
         await client.PostAsJsonAsync("/api/v1/memberships", new AddMembership("AMAZON", "PRIME", null));
         var amazon = (await client.GetFromJsonAsync<StoreSaving[]>(route))![0];
         // 42,999 - 500 coupon - 1,500 bank offer = 40,999 today, then 5% Prime reward.
-        Assert.Equal(("Amazon", 40999m, 2049.95m, 38949.05m, "Daily"),
+        Assert.Equal(("Amazon", 40999m, 2049.95m, 38949.05m, "ICICI Bank Amazon Pay (Daily)"),
             (amazon.Merchant, amazon.Payable, amazon.Later, amazon.Effective, amazon.Card));
         Assert.Equal(["Coupon", "Bank offer", "Card reward"], amazon.Steps.Select(s => s.Kind));
 
