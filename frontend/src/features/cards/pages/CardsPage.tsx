@@ -1,3 +1,4 @@
+import { LoadState } from '@/shared/components/LoadState';
 import { useState } from 'react';
 import { CreditCard, Plus } from 'lucide-react';
 import { BackLink } from '@/shared/components/shell/BackLink';
@@ -46,15 +47,7 @@ export default function CardsPage() {
             {message}
           </p>
         )}
-        {isFetching && <p role="status">Loading cards…</p>}
-        {isError && (
-          <div role="alert" className="profile-body">
-            Couldn’t load cards.{' '}
-            <Button variant="outline" onClick={() => void refetch()}>
-              Retry
-            </Button>
-          </div>
-        )}
+        <LoadState name="cards" loading={isFetching} failed={isError} retry={refetch} />
         {data && !isError && <CardList data={data} open={open} busy={isFetching} />}
         <CardPanel panel={panel} products={products} close={close} done={done} />{' '}
       </main>

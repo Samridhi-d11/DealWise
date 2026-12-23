@@ -37,8 +37,10 @@ public static class DevelopmentDatabase
                 string.IsNullOrEmpty(connection.Password))
                 return connection;
         }
-        catch (ArgumentException) { }
-        catch (FormatException) { }
+        catch (Exception error) when (error is ArgumentException or FormatException)
+        {
+            // The parser's message can repeat the connection string, so report only where to look.
+        }
 
         throw new InvalidOperationException("Check ConnectionStrings:DealWise in appsettings.Development.json.");
     }
@@ -51,35 +53,42 @@ public static class DevelopmentDatabase
         if (!applied.SequenceEqual(db.Database.GetMigrations()))
             throw new InvalidOperationException("Local migration history differs from the application.");
 
-        await db.Users.AnyAsync();
-        await db.Set<UserAddress>().AnyAsync();
-        await db.Set<PostalOffice>().AnyAsync();
-        await db.Set<AuthenticationEvent>().AnyAsync();
-        await db.Set<RefreshToken>().AnyAsync();
-        await db.Set<Bank>().AnyAsync();
-        await db.Set<CardNetwork>().AnyAsync();
-        await db.Set<CardProduct>().AnyAsync();
-        await db.Set<CardProductNetwork>().AnyAsync();
-        await db.Set<UserCard>().AnyAsync();
-        await db.Set<Merchant>().AnyAsync();
-        await db.Set<MembershipPlan>().AnyAsync();
-        await db.Set<UserMembership>().AnyAsync();
-        await db.Set<RewardProgram>().AnyAsync();
-        await db.Set<CardBenefit>().AnyAsync();
-        await db.Set<MerchantDomain>().AnyAsync();
-        await db.Set<Product>().AnyAsync();
-        await db.Set<ProductVariant>().AnyAsync();
-        await db.Set<MerchantListing>().AnyAsync();
-        await db.Set<PriceObservation>().AnyAsync();
-        await db.Set<Offer>().AnyAsync();
-        await db.Set<OfferProduct>().AnyAsync();
-        await db.Set<OfferPair>().AnyAsync();
-        await db.Set<VoucherOffer>().AnyAsync();
-        await db.Set<ShoppingList>().AnyAsync();
-        await db.Set<ShoppingListItem>().AnyAsync();
-        await db.Set<WishlistItem>().AnyAsync();
-        await db.Set<SearchRecord>().AnyAsync();
-        await db.Set<ListingRating>().AnyAsync();
-        Console.WriteLine("Connected to dealwise_dev. Migration history matches and all 29 application tables are readable.");
+        var tables = Tables(db);
+        foreach (var table in tables) await table.AnyAsync();
+        Console.WriteLine(
+            $"Connected to dealwise_dev. Migration history matches and all {tables.Length} application tables are readable.");
     }
+
+    private static IQueryable<object>[] Tables(DealWiseDbContext db) =>
+    [
+        db.Users,
+        db.Set<UserAddress>(),
+        db.Set<PostalOffice>(),
+        db.Set<AuthenticationEvent>(),
+        db.Set<RefreshToken>(),
+        db.Set<Bank>(),
+        db.Set<CardNetwork>(),
+        db.Set<CardProduct>(),
+        db.Set<CardProductNetwork>(),
+        db.Set<UserCard>(),
+        db.Set<Merchant>(),
+        db.Set<MembershipPlan>(),
+        db.Set<UserMembership>(),
+        db.Set<RewardProgram>(),
+        db.Set<CardBenefit>(),
+        db.Set<MerchantDomain>(),
+        db.Set<Product>(),
+        db.Set<ProductVariant>(),
+        db.Set<MerchantListing>(),
+        db.Set<PriceObservation>(),
+        db.Set<Offer>(),
+        db.Set<OfferProduct>(),
+        db.Set<OfferPair>(),
+        db.Set<VoucherOffer>(),
+        db.Set<ShoppingList>(),
+        db.Set<ShoppingListItem>(),
+        db.Set<WishlistItem>(),
+        db.Set<SearchRecord>(),
+        db.Set<ListingRating>(),
+    ];
 }

@@ -1,3 +1,4 @@
+import { LoadState } from '@/shared/components/LoadState';
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { BackLink } from '@/shared/components/shell/BackLink';
@@ -51,17 +52,8 @@ export default function MembershipsPage() {
             {message}
           </p>
         )}
-        {isFetching && <p role="status">Loading memberships…</p>}
-        {isError ? (
-          <div role="alert" className="profile-body">
-            Couldn’t load memberships.{' '}
-            <Button variant="outline" onClick={() => void refetch()}>
-              Retry
-            </Button>
-          </div>
-        ) : (
-          <MembershipList items={data} busy={isFetching} open={open} />
-        )}
+        <LoadState name="memberships" loading={isFetching} failed={isError} retry={refetch} />
+        {!isError && <MembershipList items={data} busy={isFetching} open={open} />}
         {panel && <PanelContent panel={panel} options={options} close={close} done={done} />}
       </main>
     </div>

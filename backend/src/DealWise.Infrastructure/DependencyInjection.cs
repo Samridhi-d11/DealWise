@@ -39,36 +39,54 @@ public static class DependencyInjection
     public static IServiceCollection AddPersistence(
         this IServiceCollection services, Action<DbContextOptionsBuilder> configureProvider)
     {
+        services.AddStores();
+        services.AddUseCases();
+        services.AddDatabase(configureProvider);
+        services.AddAccountIdentity();
+        return services;
+    }
+
+    private static void AddStores(this IServiceCollection services)
+    {
         services.AddScoped<IAddressStore, AddressStore>();
         services.AddScoped<ICardStore, CardStore>();
         services.AddScoped<IMembershipStore, MembershipStore>();
         services.AddScoped<IMerchantQueries, MerchantQueries>();
         services.AddMemoryCache();
         services.AddScoped<IProductCatalog, ProductCatalog>();
-        services.AddScoped<SearchProducts>();
-        services.AddScoped<CachedSearch>();
         services.AddScoped<ISavingsReader, SavingsReader>();
-        services.AddScoped<CompareSavings>();
         services.AddScoped<IAlternativeReader, AlternativeReader>();
-        services.AddScoped<FindAlternatives>();
         services.TryAddSingleton(new SampleHistorySettings(false));
         services.AddScoped<IPriceReader, PriceReader>();
-        services.AddScoped<ReadPriceHistory>();
         services.AddScoped<IWishlistStore, WishlistStore>();
         services.AddScoped<IHistoryStore, HistoryStore>();
-        services.AddScoped<ReadWishlist>();
         services.AddScoped<IListStore, ListStore>();
-        services.AddScoped<PlanBasket>();
         services.AddScoped<IWalletReader, WalletReader>();
-        services.AddScoped<EstimateBenefits>();
         services.AddScoped<IAddressQueries, AddressQueries>();
+        services.AddScoped<IProfileStore, ProfileStore>();
+        services.AddScoped<IAccountSessions, AccountSessions>();
+        services.AddScoped<IRegistrationStore, RegistrationStore>();
+    }
+
+    private static void AddUseCases(this IServiceCollection services)
+    {
+        services.AddScoped<SearchProducts>();
+        services.AddScoped<CachedSearch>();
+        services.AddScoped<CompareSavings>();
+        services.AddScoped<FindAlternatives>();
+        services.AddScoped<ReadPriceHistory>();
+        services.AddScoped<ReadWishlist>();
+        services.AddScoped<PlanBasket>();
+        services.AddScoped<EstimateBenefits>();
         services.AddScoped<CreateAddress>();
         services.AddScoped<UpdateAddress>();
         services.AddScoped<DeleteAddress>();
         services.AddScoped<SetDefaultAddress>();
-        services.AddScoped<IProfileStore, ProfileStore>();
-        services.AddScoped<IAccountSessions, AccountSessions>();
-        services.AddScoped<IRegistrationStore, RegistrationStore>();
+    }
+
+    private static void AddDatabase(
+        this IServiceCollection services, Action<DbContextOptionsBuilder> configureProvider)
+    {
         services.AddScoped<AuditSaveChangesInterceptor>();
         services.AddDbContext<DealWiseDbContext>((provider, options) =>
         {
@@ -76,6 +94,9 @@ public static class DependencyInjection
             options.AddInterceptors(provider.GetRequiredService<AuditSaveChangesInterceptor>());
         });
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<DealWiseDbContext>());
+    }
+
+    private static void AddAccountIdentity(this IServiceCollection services) =>
         services.AddIdentityCore<ApplicationUser>(options =>
         {
             options.Lockout.MaxFailedAccessAttempts = 5;
@@ -84,6 +105,4 @@ public static class DependencyInjection
             options.User.RequireUniqueEmail = true;
             options.SignIn.RequireConfirmedEmail = false;
         }).AddUserStore<AccountStore>();
-        return services;
-    }
 }

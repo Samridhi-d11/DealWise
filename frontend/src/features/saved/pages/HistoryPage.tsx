@@ -5,7 +5,7 @@ import { Button } from '@/shared/components/ui/button';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { formatMoment } from '@/shared/utils/dates';
 import { useHistoryQuery, useRemoveHistoryMutation, type HistoryEntry } from '../api/savedApi';
-import { LoadState } from '../components/LoadState';
+import { LoadState } from '@/shared/components/LoadState';
 
 export default function HistoryPage() {
   const { data, isLoading, isError, refetch } = useHistoryQuery(undefined, {

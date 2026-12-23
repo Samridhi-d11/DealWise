@@ -17,22 +17,22 @@ internal sealed class ProductCatalog(DealWiseDbContext db) : IProductCatalog
          select new Store(m.Id, m.Code, m.Name, d.Hostname, d.PathPrefix)).ToArrayAsync(token);
 
     public async Task<Guid> RecordAsync(ProductText product, VariantAttributes attributes,
-        IReadOnlyList<FoundListing> listings, string provider, DateTime observedAt, CancellationToken token)
+        PriceSnapshot snapshot, CancellationToken token)
     {
         try
         {
-            return await SaveAsync(product, attributes, listings, provider, observedAt, token);
+            return await SaveAsync(product, attributes, snapshot, token);
         }
         catch (DbUpdateException error) when (error.GetBaseException() is MySqlException { Number: 1062 })
         {
             // Another search created the same product first. The second pass finds those rows.
             db.ChangeTracker.Clear();
-            return await SaveAsync(product, attributes, listings, provider, observedAt, token);
+            return await SaveAsync(product, attributes, snapshot, token);
         }
     }
 
     private async Task<Guid> SaveAsync(ProductText text, VariantAttributes attributes,
-        IReadOnlyList<FoundListing> listings, string provider, DateTime observedAt, CancellationToken token)
+        PriceSnapshot snapshot, CancellationToken token)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(token);
         var product = await db.Set<Product>().SingleOrDefaultAsync(p => p.ProductKey == text.ProductKey, token);
@@ -49,14 +49,15 @@ internal sealed class ProductCatalog(DealWiseDbContext db) : IProductCatalog
             db.Add(variant = new ProductVariant(product.Id, key, attributes.Label));
             await db.SaveChangesAsync(token);
         }
-        await AddPricesAsync(variant.Id, listings.Where(l => l.Price is not null).ToArray(), provider, observedAt, token);
+        await AddPricesAsync(variant.Id, snapshot, token);
         await transaction.CommitAsync(token);
         return variant.PublicId;
     }
 
-    private async Task AddPricesAsync(long variantId, FoundListing[] listings, string provider,
-        DateTime observedAt, CancellationToken token)
+    private async Task AddPricesAsync(long variantId, PriceSnapshot snapshot, CancellationToken token)
     {
+        var (reported, provider, observedAt) = snapshot;
+        var listings = reported.Where(l => l.Price is not null).ToArray();
         var ids = listings.Select(l => l.Link.ExternalId).ToArray();
         var known = await db.Set<MerchantListing>().Where(l => ids.Contains(l.ExternalId)).ToListAsync(token);
         var rows = listings.Select(found => (found, row: known.SingleOrDefault(l =>

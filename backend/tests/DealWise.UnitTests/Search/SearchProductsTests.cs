@@ -80,7 +80,7 @@ public sealed class SearchProductsTests
     {
         public Task<Store[]> StoresAsync(CancellationToken token) => Task.FromResult<Store[]>([Shop]);
 
-        public Task<Guid> RecordAsync(ProductText product, VariantAttributes attributes, IReadOnlyList<FoundListing> listings,
-            string provider, DateTime observedAt, CancellationToken token) => Task.FromResult(Guid.NewGuid());
+        public Task<Guid> RecordAsync(ProductText product, VariantAttributes attributes, PriceSnapshot snapshot,
+            CancellationToken token) => Task.FromResult(Guid.NewGuid());
     }
 }

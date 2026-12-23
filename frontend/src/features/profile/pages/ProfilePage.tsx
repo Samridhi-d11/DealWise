@@ -1,21 +1,8 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import {
-  CheckCircle2,
-  ChevronRight,
-  CreditCard,
-  History,
-  BadgeCheck,
-  KeyRound,
-  MapPin,
-  Mail,
-  Phone,
-  Pencil,
-  Percent,
-  UserRound,
-} from 'lucide-react';
+import { CheckCircle2, ChevronRight, KeyRound, Mail, Phone, Pencil, UserRound } from 'lucide-react';
 import { BackLink } from '@/shared/components/shell/BackLink';
 import { Button } from '@/shared/components/ui/button';
+import { ProfileLinks } from '../components/ProfileLinks';
 import { LogoutButton } from '@/features/authentication/components/LogoutButton';
 import type { Profile } from '@/features/authentication/sessionSlice';
 import { EditDetails } from '../components/EditDetails';
@@ -126,64 +113,6 @@ export function ProfilePage({ user }: { user: Profile }) {
         </section>
         <LogoutButton disabled={editing || changing} />
       </main>
-    </div>
-  );
-}
-
-function ProfileLinks() {
-  return (
-    <div className="dw-shortcuts">
-      {[
-        {
-          heading: 'Cards',
-          icon: CreditCard,
-          label: 'Credit and debit cards',
-          to: '/cards',
-          action: 'Manage cards',
-        },
-        {
-          heading: 'Memberships',
-          icon: BadgeCheck,
-          label: 'Shopping memberships',
-          to: '/memberships',
-          action: 'Manage memberships',
-        },
-        {
-          heading: 'Benefits',
-          icon: Percent,
-          label: 'What each card can earn',
-          to: '/benefits',
-          action: 'Check benefits',
-        },
-        {
-          heading: 'History',
-          icon: History,
-          label: 'Products you looked up',
-          to: '/history',
-          action: 'Open history',
-        },
-        {
-          heading: 'Addresses',
-          icon: MapPin,
-          label: 'Saved addresses',
-          to: '/addresses',
-          action: 'Manage addresses',
-        },
-      ].map(({ heading, icon: Icon, label, to, action }) => (
-        <section className="profile-body" key={to}>
-          <h2>{heading}</h2>
-          <div className="profile-row profile-security">
-            <span>
-              <Icon size={18} />
-              {label}
-            </span>
-            <Link className="profile-home" to={to}>
-              {action}
-              <ChevronRight size={17} />
-            </Link>
-          </div>
-        </section>
-      ))}
     </div>
   );
 }

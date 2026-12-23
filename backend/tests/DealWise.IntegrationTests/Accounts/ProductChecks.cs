@@ -26,9 +26,9 @@ internal static class ProductChecks
         var time = new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc);
         var text = ProductText.Parse(listing.Title);
 
-        var id = await catalog.RecordAsync(text, text.Attributes, [listing], "TEST", time, default);
+        var id = await catalog.RecordAsync(text, text.Attributes, new([listing], "TEST", time), default);
         var again = await catalog.RecordAsync(ProductText.Parse("N5 Aster 256gb mint"), text.Attributes,
-            [listing with { Price = 90, Rating = new FoundRating(4.3m, 15) }], "TEST", time.AddDays(1), default);
+            new([listing with { Price = 90, Rating = new FoundRating(4.3m, 15) }], "TEST", time.AddDays(1)), default);
         Assert.Equal(id, again);
         Assert.Equal(1, await db.Set<Product>().CountAsync());
         Assert.Equal("https://www.amazon.in/Aster-N5/dp/B0TEST0001",
@@ -41,7 +41,7 @@ internal static class ProductChecks
 
         // The same page later shows another variant. Its price must not enter the first variant's history.
         var other = ProductText.Parse("Aster N5 Mint 128 GB");
-        await catalog.RecordAsync(other, other.Attributes, [listing with { Price = 50 }], "TEST", time.AddDays(2), default);
+        await catalog.RecordAsync(other, other.Attributes, new([listing with { Price = 50 }], "TEST", time.AddDays(2)), default);
         Assert.Equal(2, await db.Set<PriceObservation>().CountAsync());
         await VerifySampleHistoryAsync(db, id);
         await KeepaChecks.VerifyStorageAsync(db, id);

@@ -51,11 +51,14 @@ export const { useMyCardsQuery, useSaveCardMutation, useRemoveCardMutation } = c
 export function productKey(item: Product | Saved) {
   return item.issuerCode + '/' + item.productCode;
 }
+const NETWORK_NAMES = new Map([
+  ['RUPAY', 'RuPay'],
+  ['VISA', 'Visa'],
+  ['MASTERCARD', 'Mastercard'],
+]);
+
 export function networkName(code: string) {
-  return (
-    ({ RUPAY: 'RuPay', VISA: 'Visa', MASTERCARD: 'Mastercard' } as Record<string, string>)[code] ??
-    code
-  );
+  return NETWORK_NAMES.get(code) ?? code;
 }
 export function failure(error: unknown) {
   if (error && typeof error === 'object' && 'status' in error) {

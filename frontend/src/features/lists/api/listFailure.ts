@@ -9,6 +9,7 @@ const byStatus: Record<string, string> = {
 };
 
 export function listFailure(error: object) {
-  const { code = '', status = '' } = error as { code?: string; status?: number | string };
+  const code = 'code' in error ? String(error.code) : '';
+  const status = 'status' in error ? String(error.status) : '';
   return byCode[code] ?? byStatus[status] ?? 'Couldn’t save this change. Please try again.';
 }

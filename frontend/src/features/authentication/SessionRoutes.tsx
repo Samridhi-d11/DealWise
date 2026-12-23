@@ -80,12 +80,17 @@ function memberPage(
   return pages[pathname] ?? <Navigate to="/home" replace />;
 }
 
+function returnPath(sent: unknown) {
+  if (typeof sent !== 'object' || sent === null || !('from' in sent)) return undefined;
+  return typeof sent.from === 'string' ? sent.from : undefined;
+}
+
 export default function SessionRoutes() {
   const user = useSelector((state: RootState) => state.session.profile);
   const changed = useSelector((state: RootState) => state.session.passwordChanged);
   const location = useLocation();
   const { pathname, search } = location;
-  const sent = location.state as { from?: string } | string | null;
+  const sent: unknown = location.state;
   const expired = useSelector((state: RootState) => state.session.expired);
   // The page a signed-out visitor asked for, so that logging in can return there.
   const [entry] = useState(() => ({ pathname, from: pathname + search }));
@@ -104,7 +109,7 @@ export default function SessionRoutes() {
         <Button onClick={() => window.location.reload()}>Retry</Button>
       </main>
     );
-  const from = typeof sent === 'object' ? sent?.from : undefined;
+  const from = returnPath(sent);
   if (user) return <AppShell>{memberPage(pathname, user, from)}</AppShell>;
   if (pathname === '/login') return <LoginPage />;
   // Remember the page when the session ended, or when a signed-out visitor asked for it.

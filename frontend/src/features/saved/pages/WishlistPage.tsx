@@ -5,7 +5,7 @@ import { formatMoment } from '@/shared/utils/dates';
 import { formatMoney } from '@/shared/utils/money';
 import { searchLink } from '@/shared/utils/searchLink';
 import { useSetWishlistMutation, useWishlistQuery, type WishlistEntry } from '../api/savedApi';
-import { LoadState } from '../components/LoadState';
+import { LoadState } from '@/shared/components/LoadState';
 
 export default function WishlistPage() {
   const { data, isLoading, isError, refetch } = useWishlistQuery(undefined, {

@@ -32,7 +32,7 @@ public sealed class SearchProducts(IProductCatalog catalog, IEnumerable<IProduct
         var priced = exact.Select(c => c.Listing).ToArray();
         var attributes = VariantMatcher.Resolve(wanted, exact.Select(c => c.Text));
         var id = priced.Any(p => p.Price is not null)
-            ? await catalog.RecordAsync(wanted, attributes, priced, source.Code, observed, token) : (Guid?)null;
+            ? await catalog.RecordAsync(wanted, attributes, new(priced, source.Code, observed), token) : (Guid?)null;
         return Compare(Empty(wanted, source, observed) with { Variant = attributes.Label, VariantId = id }, priced,
             matched.Except(exact).Select(c => c.Listing));
     }
