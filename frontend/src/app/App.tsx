@@ -35,21 +35,24 @@ export function App() {
         {memberPaths.map((path) => (
           <Route key={path} path={path} element={<SessionRoutes />} />
         ))}
+        <Route path="*" element={<NotFound />} />
         <Route element={<SystemLayout />}>
           {import.meta.env.DEV && <Route path="/system" element={<ConnectionPage />} />}
-          <Route
-            path="*"
-            element={
-              <>
-                <h1 className="mb-4 text-3xl font-bold">Page not found</h1>
-                <Link to={import.meta.env.DEV ? '/system' : '/login'} className="underline">
-                  {import.meta.env.DEV ? 'Return to connection overview' : 'Log in'}
-                </Link>
-              </>
-            }
-          />
         </Route>
       </Routes>
     </Suspense>
+  );
+}
+
+function NotFound() {
+  return (
+    <main className="grid min-h-dvh place-content-center gap-4 p-8 text-center">
+      <title>Page not found · DealWise</title>
+      <h1 className="text-3xl font-bold">Page not found</h1>
+      <p className="text-muted-foreground">There is nothing at this address.</p>
+      <Link to="/home" className="font-semibold text-primary underline">
+        Go to DealWise
+      </Link>
+    </main>
   );
 }

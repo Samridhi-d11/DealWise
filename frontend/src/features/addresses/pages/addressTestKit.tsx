@@ -18,7 +18,7 @@ export const home: Address = {
   addressLine3: null,
   addressLine4: null,
   city: 'Test City',
-  state: 'Test State',
+  state: 'Kerala',
   district: null,
   postalCode: '560001',
   isDefault: true,
@@ -82,11 +82,11 @@ export async function fillOffice() {
   for (const [label, value] of [
     ['Address line 1', 'Studio'],
     ['City', 'Test City'],
-    ['State', 'Test State'],
     ['PIN code', '560001'],
   ] as const) {
     await user.click(field(label));
     await user.paste(value);
   }
+  await user.selectOptions(field('State'), 'Kerala');
   return view;
 }

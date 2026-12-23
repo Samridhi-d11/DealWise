@@ -34,6 +34,7 @@ async function openSignup() {
   await screen.findByRole('heading', { name: 'Create your account' }, { timeout: 3000 });
   async function fill(label: string, value: string) {
     const input = field(label);
+    if (input instanceof HTMLSelectElement) return user.selectOptions(input, value);
     await user.clear(input);
     await user.paste(value);
   }
@@ -56,7 +57,7 @@ async function ready() {
   const ui = await delivery();
   await ui.fill('Address line 1', 'Fixture');
   await ui.fill('City', 'Test City');
-  await ui.fill('State', 'Test State');
+  await ui.fill('State', 'Kerala');
   await ui.fill('PIN code', '560001');
   return ui;
 }

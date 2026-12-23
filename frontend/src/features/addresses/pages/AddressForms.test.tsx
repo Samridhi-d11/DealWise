@@ -98,7 +98,7 @@ test('DW-021-AC13 | Cancel and discard – Original remains', async () => {
   await user.type(field('City'), ' B');
   await user.click(button('Cancel'));
   await user.click(button('Discard'));
-  expect(await find(/Test City, Test State/)).toBeVisible();
+  expect(await find(/Test City, Kerala/)).toBeVisible();
   expect(api).toHaveBeenCalledTimes(1);
 });
 
@@ -123,11 +123,11 @@ test('DW-021-AC22 | Type state manually and retry – Manual correction preserve
   const { user, postal } = await drawer();
   await user.type(pin(), '560001');
   await find(/Lookup unavailable/);
-  await user.type(field('State'), 'Manual');
+  await user.selectOptions(field('State'), 'Goa');
   postal.mockResolvedValueOnce(suggestion('560001', 'Karnataka'));
   await user.click(button('Retry'));
   await find(/nearby post offices/);
-  expect(field('State')).toHaveValue('Manual');
+  expect(field('State')).toHaveValue('Goa');
 });
 
 test('DW-021-AC23 | Resolve older result last – Latest PIN wins', async () => {
@@ -144,6 +144,14 @@ test('DW-021-AC23 | Resolve older result last – Latest PIN wins', async () => 
     await first.promise;
   });
   expect(field('State')).toHaveValue('Haryana');
+});
+
+test('Lookup spellings of a state still select it', async () => {
+  const { user, postal } = await drawer();
+  postal.mockResolvedValueOnce(suggestion('605001', 'Pondicherry'));
+  await user.type(pin(), '605001');
+  await find(/nearby post offices/);
+  expect(field('State')).toHaveValue('Puducherry');
 });
 
 test('DW-021-AC28 | Escape – Focus returns to opener', async () => {

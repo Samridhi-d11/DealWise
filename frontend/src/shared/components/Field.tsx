@@ -32,6 +32,17 @@ function Visibility({
   );
 }
 
+function Options({ values, prompt }: { values: readonly string[]; prompt: string | undefined }) {
+  return (
+    <>
+      {prompt && <option value="">{prompt}</option>}
+      {values.map((x) => (
+        <option key={x}>{x}</option>
+      ))}
+    </>
+  );
+}
+
 export function Field({ name, label, optional, wide, type, options, ...props }: Props) {
   const {
     register,
@@ -56,9 +67,7 @@ export function Field({ name, label, optional, wide, type, options, ...props }: 
         {name === 'mobile' && <span>+91</span>}
         {options ? (
           <select {...control}>
-            {options.map((x) => (
-              <option key={x}>{x}</option>
-            ))}
+            <Options values={options} prompt={props.placeholder} />
           </select>
         ) : (
           <input {...props} {...control} type={shown ? 'text' : type} />

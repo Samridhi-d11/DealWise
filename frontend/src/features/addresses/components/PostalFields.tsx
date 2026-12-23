@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
+import { matchState } from '@/shared/validation/address';
 import { Field } from '@/shared/components/Field';
 import { usePostalCodeLookup } from '@/features/postal-codes/hooks/usePostalCodeLookup';
 import type { Values } from '../validation/addressFormSchema';
@@ -13,7 +14,8 @@ export function PostalFields({ initial }: { initial: string }) {
     for (const name of ['state', 'district'] as const) {
       const value = getValues(name);
       if (!value || value === previous.current[name]) {
-        const suggestion = active ? (data?.[name] ?? '') : '';
+        const found = active ? (data?.[name] ?? '') : '';
+        const suggestion = name === 'state' ? matchState(found) : found;
         if (value !== suggestion)
           setValue(name, suggestion, { shouldValidate: Boolean(suggestion), shouldDirty: true });
         previous.current[name] = suggestion;

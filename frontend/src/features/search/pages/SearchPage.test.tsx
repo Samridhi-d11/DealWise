@@ -81,3 +81,8 @@ test('Failures explain the cause and can be retried', async () => {
   await user.click(button('Try again'));
   expect(await find(/No matching listing for Aster N5/)).toBeVisible();
 });
+
+test('A short query from the address bar is explained', async () => {
+  openPage('/search?q=ab', () => found);
+  expect(await screen.findByText('Enter at least 3 characters.')).toBeVisible();
+});

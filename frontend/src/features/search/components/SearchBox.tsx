@@ -6,7 +6,8 @@ type Props = { initial: string; search: (text: string) => void };
 
 export function SearchBox({ initial, search }: Props) {
   const [text, setText] = useState(initial);
-  const [problem, setProblem] = useState(false);
+  // A short query can arrive from the address bar, so it is explained on first show too.
+  const [problem, setProblem] = useState(initial !== '' && initial.length < 3);
   function submit() {
     const query = text.trim();
     setProblem(query.length < 3);

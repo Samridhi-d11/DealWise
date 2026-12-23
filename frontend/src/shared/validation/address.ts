@@ -1,6 +1,24 @@
 import { z } from 'zod';
 export const types = ['Home', 'Office', 'Other'] as const;
 export const typeIds = { Home: 1, Office: 2, Other: 3 } as const;
+export const states =
+  'Andaman and Nicobar Islands|Andhra Pradesh|Arunachal Pradesh|Assam|Bihar|Chandigarh|Chhattisgarh|Dadra and Nagar Haveli and Daman and Diu|Delhi|Goa|Gujarat|Haryana|Himachal Pradesh|Jammu and Kashmir|Jharkhand|Karnataka|Kerala|Ladakh|Lakshadweep|Madhya Pradesh|Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Puducherry|Punjab|Rajasthan|Sikkim|Tamil Nadu|Telangana|Tripura|Uttar Pradesh|Uttarakhand|West Bengal'.split(
+    '|',
+  );
+// Postal data can spell a state another way. An unrecognised name returns '' so the shopper chooses.
+const renamed: Record<string, string> = {
+  pondicherry: 'puducherry',
+  orissa: 'odisha',
+  uttaranchal: 'uttarakhand',
+  'nct of delhi': 'delhi',
+  'new delhi': 'delhi',
+  'dadra and nagar haveli': 'dadra and nagar haveli and daman and diu',
+  'daman and diu': 'dadra and nagar haveli and daman and diu',
+};
+export function matchState(name: string) {
+  const plain = name.trim().toLowerCase().replaceAll('&', 'and').replace(/^the /, '');
+  return states.find((state) => state.toLowerCase() === (renamed[plain] ?? plain)) ?? '';
+}
 export const validPin = /^[1-9][0-9]{5}$/;
 const required = (label: string, limit = 100) =>
   z.string().trim().min(1, `Enter your ${label}.`).max(limit, `Use up to ${limit} characters.`);

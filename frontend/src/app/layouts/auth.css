@@ -313,3 +313,78 @@
   width: 17px;
   height: 17px;
 }
+
+/* On a desktop window the page itself never scrolls; the picture takes whatever height is left. */
+@media (min-width: 821px) {
+  .dw-signup {
+    height: 100dvh;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .dw-signup aside {
+    min-height: 0;
+  }
+  .dw-signup aside img {
+    flex: 0 1 340px;
+    height: auto;
+    min-height: 0;
+  }
+  .dw-signup section {
+    min-height: 0;
+    overflow: auto;
+    place-items: safe center;
+    padding-block: 0;
+  }
+}
+@media (min-width: 821px) and (max-height: 860px) {
+  .dw-signup aside {
+    gap: 14px;
+    padding-block: 24px;
+  }
+  .dw-intro h2 {
+    font-size: clamp(30px, 3.2vw, 46px);
+  }
+  .dw-points {
+    gap: 8px;
+  }
+  .dw-points svg {
+    width: 34px;
+    height: 34px;
+    padding: 8px;
+  }
+  .dw-panel {
+    padding: 18px 32px;
+  }
+  .dw-tabs {
+    margin-bottom: 14px;
+  }
+  .dw-tabs a {
+    min-height: 36px;
+  }
+  .dw-signup ol {
+    margin-bottom: 12px;
+  }
+  .dw-signup h1 {
+    font-size: 26px;
+  }
+  .dw-signup h1 + p {
+    margin-top: 2px;
+  }
+  .dw-fields {
+    margin: 14px 0;
+    gap: 10px 14px;
+  }
+  .dw-fields label {
+    margin-bottom: 3px;
+  }
+  .dw-input input,
+  .dw-input select {
+    height: 42px;
+  }
+  .dw-eye {
+    padding-block: 8px;
+  }
+  .dw-actions button {
+    min-height: 42px;
+  }
+}

@@ -57,7 +57,8 @@ test('DW-004-AC03 | invalid response cannot signal success', async () => {
 
 test('DW-004-AC04 | unknown routes offer navigation home', async () => {
   renderRoute('/missing');
-  expect(
-    await screen.findByRole('link', { name: 'Return to connection overview' }),
-  ).toHaveAttribute('href', '/system');
+  expect(await screen.findByRole('link', { name: 'Go to DealWise' })).toHaveAttribute(
+    'href',
+    '/home',
+  );
 });
