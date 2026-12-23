@@ -51,7 +51,9 @@ export function ProductPicker({ products, selected, choose }: Props) {
           </button>
         ))}
       </div>
-      <p className="text-sm text-muted-foreground">{matches.length} cards</p>
+      <p className="text-sm text-muted-foreground">
+        {matches.length} {matches.length === 1 ? 'card' : 'cards'}
+      </p>
       <div className="dw-results">
         {matches.map((p) => (
           <label key={productKey(p)}>

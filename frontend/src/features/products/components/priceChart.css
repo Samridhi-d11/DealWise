@@ -9,12 +9,13 @@
 }
 .dw-chart-prices {
   position: relative;
-  min-width: 62px;
+  min-width: 84px;
 }
 .dw-chart-prices span {
   position: absolute;
   right: 0;
   transform: translateY(-50%);
+  white-space: nowrap;
 }
 .dw-chart-plot {
   position: relative;

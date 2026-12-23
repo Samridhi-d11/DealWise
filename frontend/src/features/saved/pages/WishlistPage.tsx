@@ -27,9 +27,12 @@ export default function WishlistPage() {
 function Entries({ entries }: { entries: WishlistEntry[] }) {
   if (!entries.length)
     return (
-      <p className="profile-body">
-        Nothing saved yet. <Link to="/search">Search for a product</Link> and save it here.
-      </p>
+      <section className="profile-body text-center">
+        <Heart className="mx-auto mb-3 text-emerald-700" size={36} aria-hidden="true" />
+        <p>
+          Nothing saved yet. <Link to="/search">Search for a product</Link> and save it here.
+        </p>
+      </section>
     );
   return (
     <ul className="dw-card-grid dw-shelf">

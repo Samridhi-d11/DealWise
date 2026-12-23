@@ -28,7 +28,7 @@ export function SearchBox({ initial, search }: Props) {
           type="search"
           maxLength={500}
           value={text}
-          placeholder="Product name with size or storage, or a product link"
+          placeholder="Product name or link"
           aria-invalid={problem}
           onChange={(event) => setText(event.target.value)}
         />

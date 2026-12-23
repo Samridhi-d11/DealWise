@@ -157,6 +157,8 @@
   outline: none;
 }
 .dw-input span {
+  flex: none;
+  white-space: nowrap;
   padding: 0 12px;
   border-right: 1px solid var(--border);
 }

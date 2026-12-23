@@ -82,11 +82,10 @@ export default function SessionRoutes() {
     );
   if (state === 'failed')
     return (
-      <main className="p-10">
+      <main className="grid min-h-dvh place-content-center justify-items-center gap-4 p-8 text-center">
+        <h1 className="text-3xl font-bold">DealWise</h1>
         <p role="alert">Could not connect to DealWise.</p>
-        <Button className="mt-5" onClick={() => window.location.reload()}>
-          Retry
-        </Button>
+        <Button onClick={() => window.location.reload()}>Retry</Button>
       </main>
     );
   if (user) return <AppShell>{memberPage(pathname, user)}</AppShell>;

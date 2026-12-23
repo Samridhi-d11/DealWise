@@ -37,7 +37,7 @@ export default function HistoryPage() {
 
 function Entries({ entries }: { entries: HistoryEntry[] }) {
   const [remove, { isLoading, isError }] = useRemoveHistoryMutation();
-  if (!entries.length) return <p className="profile-body">No searches yet.</p>;
+  if (!entries.length) return <p className="profile-body text-center">No searches yet.</p>;
   return (
     <>
       {isError && <p role="alert">Couldn’t remove that search. Please try again.</p>}

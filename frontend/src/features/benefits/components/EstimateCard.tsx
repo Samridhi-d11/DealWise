@@ -51,7 +51,7 @@ export function EstimateCard({ card, most }: Props) {
         <span>
           {card.issuer} {card.name}
         </span>
-        <small>{card.nickname ?? card.type}</small>
+        <small className="min-w-0 max-w-[50%] truncate">{card.nickname ?? card.type}</small>
       </div>
       {card.estimate ? (
         <>

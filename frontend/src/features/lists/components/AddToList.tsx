@@ -27,12 +27,12 @@ export function AddToList({ variant }: { variant: string }) {
     );
   const target = data.find((list) => list.id === originalArgs?.list);
   return (
-    <div>
+    <div className="min-w-0 max-w-full wrap-anywhere">
       <div className="flex flex-wrap items-center gap-2">
-        <label className="flex items-center gap-2">
+        <label className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
           Shopping list
           <select
-            className="dw-select"
+            className="dw-select w-72 max-w-full"
             value={selected.id}
             onChange={(event) => choose(event.target.value)}
           >

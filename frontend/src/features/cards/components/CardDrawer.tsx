@@ -83,9 +83,9 @@ export function CardDrawer({ products, initial, card, close, done }: Props) {
           </label>
           {errors.nickname && <p role="alert">{errors.nickname.message}</p>}
           {error && <p role="alert">{failure(error)}</p>}
-          {!choice && <p>Pick a card from the list to save it.</p>}
         </div>
         <div className="modal-actions">
+          {!choice && <p className="mr-auto text-sm">Pick a card to save it.</p>}
           <Button type="button" variant="outline" onClick={close} disabled={isLoading}>
             Cancel
           </Button>

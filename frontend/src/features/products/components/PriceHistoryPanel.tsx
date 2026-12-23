@@ -46,11 +46,7 @@ function History({ history }: { history: PriceHistory }) {
           store.
         </p>
       )}
-      <p className="text-sm text-muted-foreground">
-        Lowest listed price DealWise saw each day, before delivery and offers. Prices were seen on{' '}
-        {days.length} {days.length === 1 ? 'day' : 'days'} since {formatDay(first.date)}. Other days
-        are unknown.
-      </p>
+      <Coverage sample={history.isSample} days={days.length} since={first.date} />
       <div className="dw-card-item mt-4">
         {!history.isSample && <p className="font-semibold">{advice[history.advice]}</p>}
         <PriceRange history={history} />
@@ -71,6 +67,17 @@ function History({ history }: { history: PriceHistory }) {
         <PriceTable days={days} />
       </div>
     </>
+  );
+}
+
+function Coverage({ sample, days, since }: { sample: boolean; days: number; since: string }) {
+  return (
+    <p className="mt-3 text-sm text-muted-foreground">
+      Lowest listed price {sample ? 'for each sample day' : 'DealWise saw each day'}, before
+      delivery and offers.
+      {!sample &&
+        ` Prices were seen on ${days} ${days === 1 ? 'day' : 'days'} since ${formatDay(since)}. Other days are unknown.`}
+    </p>
   );
 }
 
