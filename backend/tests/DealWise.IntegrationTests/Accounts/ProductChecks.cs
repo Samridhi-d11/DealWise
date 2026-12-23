@@ -44,6 +44,7 @@ internal static class ProductChecks
         await catalog.RecordAsync(other, other.Attributes, [listing with { Price = 50 }], "TEST", time.AddDays(2), default);
         Assert.Equal(2, await db.Set<PriceObservation>().CountAsync());
         await VerifySampleHistoryAsync(db, id);
+        await KeepaChecks.VerifyStorageAsync(db, id);
         db.ChangeTracker.Clear();
     }
 

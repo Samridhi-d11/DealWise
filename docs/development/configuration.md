@@ -114,6 +114,7 @@ Use `-Provider Tavily` for the optional second one.
 | --- | --- |
 | `Providers:SerpApi:Enabled`, `Providers:SerpApi:ApiKey` | Finds store pages. One credit per new search, plus one Google Shopping lookup when a price or variant is unclear. No retries |
 | `Providers:Tavily:Enabled`, `Providers:Tavily:ApiKey` | Optional. Reads up to five store pages per search when a price or variant is unclear. Without it, most Google Shopping prices stay unconfirmed |
+| `Providers:Keepa` | `Enabled`, `ApiKey`, `TimeoutSeconds`. Paid Keepa API: earlier Amazon prices for the history chart, saved as provider KEEPA |
 | `PriceHistory:Sample` | Invented earlier prices, marked as sample on screen and stored as provider DEMO. Development only |
 | `Providers:Sample:Enabled` | Invented products for local review. Development only and ignored when SerpApi is enabled |
 

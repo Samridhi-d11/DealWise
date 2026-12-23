@@ -32,7 +32,7 @@ internal sealed class AlternativeReader(DealWiseDbContext db, IEnumerable<IProdu
                           where o.ObservedAt >= since && m.IsActive && o.DeliveryCharge != null
                               && o.Availability != Availability.OutOfStock
                               && !db.Set<PriceObservation>().Any(x => x.MerchantListingId == l.Id && x.Id > o.Id
-                              && x.Provider != SampleHistory.Provider)
+                              && x.Provider != SampleHistory.Provider && x.Provider != KeepaPrices.Name)
                           orderby o.Id descending
                           select new { o, v, p, l, m.Name, rating }).AsNoTracking().Take(MaximumRows).ToListAsync(token);
         return rows.Select(x => new AlternativeListing(x.v.PublicId, x.p.Id, x.p.Name, x.v.Label, x.v.VariantKey, x.l.Title,

@@ -16,6 +16,13 @@ internal static class SearchServices
         if (AddProvider(builder, "Tavily", TavilyPrices.Name))
             AddClient<IPriceDetails, TavilyPrices>(services, TavilyPrices.Name, "https://api.tavily.com/");
 
+        if (AddProvider(builder, "Keepa", KeepaPrices.Name))
+        {
+            AddClient<KeepaPrices, KeepaPrices>(services, KeepaPrices.Name, "https://api.keepa.com/");
+            services.AddSingleton<KeepaAsked>();
+            services.AddScoped<KeepaImport>();
+        }
+
         // Sample products never mix with live results and never leave development.
         var sample = builder.Configuration.GetValue<bool>("Providers:Sample:Enabled");
         if (sample && !builder.Environment.IsDevelopment())
@@ -53,6 +60,7 @@ internal static class SearchServices
             client.MaxResponseContentBufferSize = 4 * 1024 * 1024;
         }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
         {
-            AllowAutoRedirect = false, UseCookies = false
+            AllowAutoRedirect = false, UseCookies = false,
+            AutomaticDecompression = System.Net.DecompressionMethods.All
         }).RemoveAllLoggers();
 }
