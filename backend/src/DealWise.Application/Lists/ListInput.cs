@@ -1,9 +1,10 @@
 using System.ComponentModel.DataAnnotations;
+using DealWise.Domain.Lists;
 
 namespace DealWise.Application.Lists;
 
-public sealed record ListInput([Required, MaxLength(80)] string Name, [Range(1, 10_000_000)] decimal? Budget);
+public sealed record ListInput([Required, MaxLength(ShoppingList.MaximumNameLength)] string Name, [Range(1, ShoppingList.MaximumBudget)] decimal? Budget);
 
-public sealed record ItemInput(Guid VariantId, [Range(1, 10)] int Quantity);
+public sealed record ItemInput(Guid VariantId, [Range(1, ShoppingListItem.MaximumQuantity)] int Quantity);
 
-public sealed record QuantityInput([Range(1, 10)] int Quantity);
+public sealed record QuantityInput([Range(1, ShoppingListItem.MaximumQuantity)] int Quantity);

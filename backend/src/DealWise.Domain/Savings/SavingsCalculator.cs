@@ -13,7 +13,8 @@ public sealed class SavingsCalculator(OfferBook book, Shopper shopper, DateTime 
     {
         var offers = book.For(order, instant, shopper.ActivePlans).ToArray();
         Offer?[] coupons = [null, .. offers.Where(o => o.Kind == OfferKind.Coupon)];
-        VoucherOffer?[] vouchers = [null, .. book.VouchersFor(order, instant)];
+        var banks = shopper.Cards.Select(c => c.BankId).ToHashSet();
+        VoucherOffer?[] vouchers = [null, .. book.VouchersFor(order, instant).Where(v => v.IsOpenTo(banks))];
         PaymentCard?[] cards = [null, .. shopper.Cards];
         foreach (var coupon in coupons)
             foreach (var card in cards)

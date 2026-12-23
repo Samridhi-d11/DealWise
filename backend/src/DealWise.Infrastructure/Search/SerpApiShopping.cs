@@ -1,12 +1,14 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using DealWise.Application.Search;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace DealWise.Infrastructure.Search;
 
 // One Google Shopping lookup for prices the search result left out. Failure only leaves them unknown.
-public sealed partial class SerpApiShopping(HttpClient client, IOptionsMonitor<ProviderOptions> options) : IStoreQuotes
+public sealed partial class SerpApiShopping(
+    HttpClient client, IOptionsMonitor<ProviderOptions> options, ILogger<SerpApiShopping> logger) : IStoreQuotes
 {
     public async Task<StoreQuote[]> ReadAsync(string query, IReadOnlyList<Store> stores, CancellationToken token)
     {
@@ -28,8 +30,14 @@ public sealed partial class SerpApiShopping(HttpClient client, IOptionsMonitor<P
                 && items.ValueKind == JsonValueKind.Array
                 ? items.EnumerateArray().Select(item => Quote(item, stores)).OfType<StoreQuote>().ToArray() : [];
         }
-        catch (OperationCanceledException) when (!token.IsCancellationRequested) { return []; }
-        catch (Exception error) when (error is HttpRequestException or JsonException) { return []; }
+        catch (OperationCanceledException error) when (!token.IsCancellationRequested) { return Failed(error); }
+        catch (Exception error) when (error is HttpRequestException or JsonException) { return Failed(error); }
+    }
+
+    private StoreQuote[] Failed(Exception error)
+    {
+        logger.LogWarning("Price lookup failed: {Provider} {Reason}", SerpApiSource.Name, error.GetType().Name);
+        return [];
     }
 
     // Only new items sold by an approved store at an explicit one-time rupee price.

@@ -1,5 +1,6 @@
 using DealWise.Application.Savings;
 using DealWise.Application.Search;
+using DealWise.Domain.Cards;
 using DealWise.Domain.Memberships;
 using DealWise.Domain.Savings;
 using DealWise.Infrastructure.Persistence;
@@ -22,7 +23,9 @@ internal sealed class GiftCardQueries(
                 orderby m.Name, v.DiscountPercent descending, v.Seller
                 select new GiftCardOption(m.Name, v.Seller, v.DiscountPercent, v.Denomination, v.MaximumFaceValue,
                     v.VerifiedAt == null ? null : DateTime.SpecifyKind(v.VerifiedAt.Value, DateTimeKind.Utc),
-                    v.SourceUrl))
+                    v.SourceUrl,
+                    db.Set<Bank>().Where(b => b.Id == v.BankId).Select(b => b.Name).SingleOrDefault(),
+                    v.MonthlyLimit))
             .ToArrayAsync(token);
     }
 }

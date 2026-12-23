@@ -9,6 +9,8 @@ const option = z.object({
   maximumFaceValue: z.number().positive(),
   checkedOn: z.string().nullable(),
   sourceUrl: z.url({ protocol: /^https$/ }),
+  bank: z.string().nullable(),
+  monthlyLimit: z.number().positive().nullable(),
 });
 export type GiftCardOption = z.infer<typeof option>;
 

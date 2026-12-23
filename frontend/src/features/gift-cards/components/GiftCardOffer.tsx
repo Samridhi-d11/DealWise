@@ -18,6 +18,7 @@ export function GiftCardOffer({ option, amount }: Props) {
           Buy {formatMoney(face)}, save about {formatMoney(saving)}
         </p>
       )}
+      <Conditions option={option} />
       <p className="text-muted-foreground text-sm">
         {option.checkedOn
           ? `Checked ${formatDate(option.checkedOn)}`
@@ -34,5 +35,16 @@ export function GiftCardOffer({ option, amount }: Props) {
         <ExternalLink size={15} />
       </a>
     </li>
+  );
+}
+
+function Conditions({ option }: { option: GiftCardOption }) {
+  const { bank, monthlyLimit } = option;
+  if (!bank && !monthlyLimit) return null;
+  return (
+    <p className="text-sm">
+      {bank && `Needs a ${bank} card. `}
+      {monthlyLimit && `Up to ${formatMoney(monthlyLimit)} a month.`}
+    </p>
   );
 }

@@ -1580,6 +1580,10 @@ namespace DealWise.Infrastructure.Persistence.Migrations
                         .HasColumnType("tinyint(1)")
                         .HasColumnName("allows_coupons");
 
+                    b.Property<long?>("BankId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bank_id");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -1612,6 +1616,11 @@ namespace DealWise.Infrastructure.Persistence.Migrations
                     b.Property<long>("MerchantId")
                         .HasColumnType("bigint")
                         .HasColumnName("merchant_id");
+
+                    b.Property<decimal?>("MonthlyLimit")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("monthly_limit");
 
                     b.Property<string>("Seller")
                         .IsRequired()
@@ -1648,6 +1657,9 @@ namespace DealWise.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_voucher_offers");
 
+                    b.HasIndex("BankId")
+                        .HasDatabaseName("ix_voucher_offers_bank_id");
+
                     b.HasIndex("Code", "ValidFrom")
                         .IsUnique()
                         .HasDatabaseName("uq_voucher_offers_code_valid_from");
@@ -1657,6 +1669,8 @@ namespace DealWise.Infrastructure.Persistence.Migrations
 
                     b.ToTable("voucher_offers", null, t =>
                         {
+                            t.HasCheckConstraint("ck_voucher_offers_limit", "monthly_limit IS NULL OR monthly_limit >= denomination");
+
                             t.HasCheckConstraint("ck_voucher_offers_required", "TRIM(code) <> '' AND TRIM(seller) <> '' AND source_url LIKE 'https://%'");
 
                             t.HasCheckConstraint("ck_voucher_offers_value", "discount_percent > 0 AND discount_percent < 100 AND denomination > 0 AND maximum_face_value >= denomination");
@@ -2197,6 +2211,12 @@ namespace DealWise.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("DealWise.Domain.Savings.VoucherOffer", b =>
                 {
+                    b.HasOne("DealWise.Domain.Cards.Bank", null)
+                        .WithMany()
+                        .HasForeignKey("BankId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_voucher_offers_banks_bank_id");
+
                     b.HasOne("DealWise.Domain.Memberships.Merchant", null)
                         .WithMany()
                         .HasForeignKey("MerchantId")

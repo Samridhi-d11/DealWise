@@ -17,7 +17,8 @@ internal static class PlanSteps
                 null, bank.SourceUrl));
         if (plan.Voucher is { } voucher)
             steps.Add(new SavingStep("Gift voucher", string.Create(Rupees,
-                $"Buy ₹{plan.VoucherFaceValue:N0} of vouchers from {voucher.Seller}"), plan.VoucherSaving, false, null, voucher.SourceUrl));
+                $"Buy ₹{plan.VoucherFaceValue:N0} of vouchers from {voucher.Seller}")
+                + (voucher.BankId is null ? "" : " with your eligible bank card"), plan.VoucherSaving, false, null, voucher.SourceUrl));
         if (plan is { Reward: { } reward, RewardValue.Value: > 0 })
             steps.Add(new SavingStep("Card reward", string.Create(CultureInfo.InvariantCulture,
                 $"{reward.BenefitValue:0.##}% back"), plan.RewardValue.Value.Value, true, null, reward.SourceUrl));

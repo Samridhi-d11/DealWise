@@ -5,6 +5,7 @@ none have been verified. [sample-offers.sql](../reference/sample-offers.sql) hol
 
 ```mermaid
 erDiagram
+    BANKS |o--o{ VOUCHER_OFFERS : "card needed"
     MERCHANTS ||--o{ OFFERS : runs
     BANKS |o--o{ OFFERS : funds
     CARD_PRODUCTS |o--o{ OFFERS : "limited to"
@@ -35,6 +36,8 @@ erDiagram
         decimal denomination
         decimal maximum_face_value
         boolean allows_coupons
+        bigint bank_id FK
+        decimal monthly_limit
     }
 ```
 
@@ -44,7 +47,8 @@ erDiagram
 2. One bank offer. Its base is the eligible amount less the coupon, so the discount is never overstated.
 3. Delivery. It is never discounted and never earns rewards.
 4. Gift vouchers in whole denominations, up to the seller's limit. The buyer pays the discounted voucher
-   price today and any remainder at checkout.
+   price today and any remainder at checkout. A voucher with `bank_id` counts only when a card from that bank
+   is saved, and its `monthly_limit` is assumed to be unused (migration `AddVoucherConditions`).
 5. The card reward on goods paid by card at the store. Voucher purchases earn nothing in this estimate.
 
 Pay today includes delivery, coupons, instant bank discounts and the voucher price. Bank cashback and card

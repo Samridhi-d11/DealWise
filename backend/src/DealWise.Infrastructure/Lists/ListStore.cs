@@ -9,8 +9,6 @@ namespace DealWise.Infrastructure.Lists;
 
 internal sealed class ListStore(DealWiseDbContext db) : IListStore
 {
-    private const int MaximumLists = 20;
-
     private IQueryable<ShoppingList> Owned(long owner) => db.Set<ShoppingList>().Where(l => l.UserId == owner);
 
     private IQueryable<ShoppingListItem> Items(long owner, Guid list, Guid variant) =>
@@ -39,10 +37,14 @@ internal sealed class ListStore(DealWiseDbContext db) : IListStore
 
     public async Task<Guid?> CreateAsync(long owner, ListInput input, CancellationToken token)
     {
-        if (await Owned(owner).CountAsync(token) >= MaximumLists) return null;
+        await using var transaction = await db.Database.BeginTransactionAsync(token);
+        // Lock the account so two requests cannot both take the last place.
+        await db.Users.FromSql($"SELECT * FROM users WHERE id = {owner} FOR UPDATE").AsNoTracking().ToListAsync(token);
+        if (await Owned(owner).CountAsync(token) >= ShoppingList.MaximumPerUser) return null;
         var list = new ShoppingList(owner, input.Name.Trim(), input.Budget);
         db.Add(list);
         await db.SaveChangesAsync(token);
+        await transaction.CommitAsync(token);
         return list.PublicId;
     }
 

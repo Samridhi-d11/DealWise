@@ -144,5 +144,6 @@ The optional public lookup is limited to 30 requests per minute per IP. Per-acco
 
 ## Gift card offers
 
-Import `database/reference/gift-cards.sql` after `initial-cards.sql`. It adds Hubble and GyFTR discounts read on
+Apply migration `AddVoucherConditions` (after approval), then import `database/reference/gift-cards.sql` after
+`initial-cards.sql`. It adds Hubble and GyFTR discounts read on
 23 December 2026, valid for one month. Only rates read on the seller's brand page are counted in savings estimates.

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using System.Net;
 using DealWise.Application.Search;
 using DealWise.Domain.Products;
@@ -90,7 +91,7 @@ public sealed class ProviderTests
     [InlineData(HttpStatusCode.OK, """{"results":[{"url":"https://unrequested.example","raw_content":"₹1\nMRP 2"}]}""")]
     public async Task Price_details_fail_quietly(HttpStatusCode status, string body)
     {
-        var details = new TavilyPrices(new HttpClient(new Stub(status, body)) { BaseAddress = new("https://api.invalid/") }, Options());
+        var details = new TavilyPrices(new HttpClient(new Stub(status, body)) { BaseAddress = new("https://api.invalid/") }, Options(), NullLogger<TavilyPrices>.Instance);
         Assert.Empty(await details.ReadAsync(["https://www.amazon.in/dp/B0TEST0001"], default));
     }
 

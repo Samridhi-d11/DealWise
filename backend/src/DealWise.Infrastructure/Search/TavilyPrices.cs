@@ -4,12 +4,14 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using DealWise.Application.Search;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace DealWise.Infrastructure.Search;
 
 // Reads store pages that the search result left incomplete. Failure only leaves the price unknown.
-public sealed partial class TavilyPrices(HttpClient client, IOptionsMonitor<ProviderOptions> options) : IPriceDetails
+public sealed partial class TavilyPrices(
+    HttpClient client, IOptionsMonitor<ProviderOptions> options, ILogger<TavilyPrices> logger) : IPriceDetails
 {
     public const string Name = "TAVILY";
     private sealed record Page(string? Url, string? Raw_content);
@@ -31,11 +33,17 @@ public sealed partial class TavilyPrices(HttpClient client, IOptionsMonitor<Prov
                 .DistinctBy(p => p.Url).Select(p => (Url: p.Url!, Page: Read(p.Raw_content ?? string.Empty)))
                 .ToDictionary(p => p.Url, p => p.Page);
         }
-        catch (OperationCanceledException) when (!token.IsCancellationRequested) { return Nothing; }
+        catch (OperationCanceledException error) when (!token.IsCancellationRequested) { return Failed(error); }
         catch (Exception error) when (error is HttpRequestException or JsonException or NotSupportedException)
         {
-            return Nothing;
+            return Failed(error);
         }
+    }
+
+    private Dictionary<string, StorePage> Failed(Exception error)
+    {
+        logger.LogWarning("Price lookup failed: {Provider} {Reason}", Name, error.GetType().Name);
+        return Nothing;
     }
 
     private static readonly Dictionary<string, StorePage> Nothing = [];

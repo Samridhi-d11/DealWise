@@ -8,6 +8,8 @@ const offer = {
   discountPercent: 5,
   denomination: 100,
   maximumFaceValue: 10000,
+  bank: null,
+  monthlyLimit: null,
   checkedOn: '2026-12-23T00:00:00Z',
   sourceUrl: 'https://example.invalid/nykaa',
 };
@@ -68,4 +70,13 @@ test('Compare suggests gift cards only for the stores it compares', async () => 
   expect(tips.getByText('Buy ₹10,000, save about ₹500')).toBeVisible();
   expect(tips.getByRole('link', { name: 'Open Hubble for Flipkart' })).toBeVisible();
   expect(tips.queryByText('Nykaa')).not.toBeInTheDocument();
+});
+
+test('A bank card condition and monthly limit are shown and cap the saving', async () => {
+  const { user } = openPage('/gift-cards', () => [
+    { ...offer, bank: 'HDFC Bank', monthlyLimit: 1000 },
+  ]);
+  expect(await find(/Needs a HDFC Bank card. Up to ₹1,000 a month./)).toBeVisible();
+  await user.type(screen.getByLabelText(/How much are you spending/), '5000');
+  expect(screen.getByText('Buy ₹1,000, save about ₹50')).toBeVisible();
 });
