@@ -1,0 +1,94 @@
+# Runs on every pull request. Uses invented products and throwaway databases, so it needs no secrets.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm run build
+
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - run: dotnet restore backend/DealWise.slnx --locked-mode
+      - run: dotnet build backend/DealWise.slnx --no-restore -warnaserror
+      - run: dotnet test backend/DealWise.slnx --no-build
+      # Ubuntu's MySQL profile only allows the system data folder. The scripts use a private one and never touch the service.
+      - name: Prepare MySQL
+        run: |
+          command -v mysqld || { sudo apt-get update && sudo apt-get install -y mysql-server-8.0; }
+          sudo systemctl stop mysql || true
+          sudo apparmor_parser -R /etc/apparmor.d/usr.sbin.mysqld || true
+      - run: ./scripts/test-mysql.sh
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: dotnet build backend/DealWise.slnx
+      - run: npm ci --ignore-scripts
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Prepare MySQL
+        run: |
+          command -v mysqld || { sudo apt-get update && sudo apt-get install -y mysql-server-8.0; }
+          sudo systemctl stop mysql || true
+          sudo apparmor_parser -R /etc/apparmor.d/usr.sbin.mysqld || true
+      - run: ./scripts/test-e2e.sh
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-results
+          path: |
+            .local/e2e-results
+            .local/e2e-api.log
+          retention-days: 7

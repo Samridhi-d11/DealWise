@@ -1,0 +1,56 @@
+import { z } from 'zod';
+import { baseApi } from '@/shared/api/baseApi';
+
+const topic = z.object({
+  name: z.string(),
+  sentiment: z.enum(['Positive', 'Mixed', 'Negative']),
+  mentions: z.number().nullable(),
+  quote: z.string().nullable(),
+});
+const offer = z.object({
+  kind: z.enum(['Coupon', 'Bank', 'Promotion']),
+  title: z.string(),
+  code: z.string().nullable(),
+  saving: z.number().nullable(),
+  minimumOrder: z.number().nullable(),
+  evidence: z.string(),
+});
+const store = z.object({
+  merchant: z.string(),
+  url: z.url({ protocol: /^https$/ }),
+  wasRead: z.boolean(),
+  reviews: z
+    .object({ summary: z.string().nullable(), writtenByAi: z.boolean(), topics: topic.array() })
+    .nullable(),
+  offers: offer.array(),
+});
+const insights = z.object({ isSample: z.boolean(), checkedAt: z.string(), stores: store.array() });
+export type FoundOffer = z.infer<typeof offer>;
+export type ReviewTopic = z.infer<typeof topic>;
+export type StoreInsight = z.infer<typeof store>;
+export type Insights = z.infer<typeof insights>;
+
+const api = baseApi.injectEndpoints({
+  endpoints: (build) => ({
+    insights: build.query<Insights, string>({
+      query: (variant) => ({
+        url: `products/${variant}/insights`,
+        authenticated: true,
+        timeout: 45000,
+      }),
+      transformResponse: (value: unknown) => insights.parse(value),
+      keepUnusedDataFor: 300,
+    }),
+  }),
+});
+export const { useLazyInsightsQuery } = api;
+
+export function insightsFailure(error: unknown) {
+  if (error && typeof error === 'object') {
+    if ('code' in error && error.code === 'insights_disabled')
+      return 'Reading reviews and offers isn’t set up yet.';
+    if ('status' in error && error.status === 429)
+      return 'Too many checks. Wait a minute and try again.';
+  }
+  return 'Couldn’t read the store pages. Please try again.';
+}
