@@ -14,6 +14,7 @@ export function EditDetails({ user, cancel, saved }: Props) {
   const dispatch = useDispatch();
   const endSession = useEndSession();
   const form = useForm<Details>({
+    mode: 'onTouched',
     resolver: zodResolver(detailsSchema),
     defaultValues: { fullName: user.fullName, mobile: user.mobile },
   });

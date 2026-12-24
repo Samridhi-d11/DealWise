@@ -24,12 +24,19 @@ const required = (label: string, limit = 100) =>
   z.string().trim().min(1, `Enter your ${label}.`).max(limit, `Use up to ${limit} characters.`);
 const optionalLine = z.string().trim().max(200, 'Use up to 200 characters.');
 export const addressFields = z.object({
-  addressLine1: required('street address', 200),
+  addressLine1: required('street address', 200).regex(
+    /[\p{L}\p{N}]/u,
+    'Enter a house, flat or building.',
+  ),
   addressLine2: optionalLine,
   addressLine3: optionalLine,
   addressLine4: optionalLine,
-  city: required('city'),
-  state: required('state'),
-  postalCode: z.string().trim().regex(validPin, 'Enter a valid six-digit PIN code.'),
+  city: required('city').regex(/\p{L}/u, 'Enter a city name, with letters.'),
+  state: z.string().trim().min(1, 'Choose your state or UT.').max(100, 'Use up to 100 characters.'),
+  postalCode: z
+    .string()
+    .trim()
+    .min(1, 'Enter your PIN code.')
+    .regex(validPin, 'Enter a valid six-digit PIN code.'),
   addressType: z.enum(types),
 });

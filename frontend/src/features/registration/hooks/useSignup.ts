@@ -63,6 +63,7 @@ function useEnter() {
 
 export function useSignup() {
   const form = useForm<Registration>({
+    mode: 'onTouched',
     resolver: zodResolver(schema),
     defaultValues: { addressType: 'Home' },
   });

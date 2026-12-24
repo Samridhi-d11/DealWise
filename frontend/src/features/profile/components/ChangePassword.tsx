@@ -9,7 +9,10 @@ import { FormActions } from './FormActions';
 
 export function ChangePassword({ cancel }: { cancel: () => void }) {
   const endSession = useEndSession();
-  const form = useForm<PasswordFields>({ resolver: zodResolver(passwordSchema) });
+  const form = useForm<PasswordFields>({
+    mode: 'onTouched',
+    resolver: zodResolver(passwordSchema),
+  });
   const { errors, isSubmitting } = form.formState;
   async function submit(data: PasswordFields) {
     if (isSubmitting) return;

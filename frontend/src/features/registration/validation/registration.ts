@@ -1,5 +1,5 @@
 import { addressFields } from '@/shared/validation/address';
-import { fullName, mobile, password } from '@/shared/validation/account';
+import { email, fullName, mobile, password } from '@/shared/validation/account';
 import { z } from 'zod';
 
 export const personalFields = [
@@ -12,11 +12,7 @@ export const personalFields = [
 const personal = z
   .object({
     fullName,
-    email: z
-      .string()
-      .trim()
-      .max(256)
-      .regex(/^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+$/, 'Enter a valid email address.'),
+    email,
     mobile,
     password,
     confirmPassword: z.string().min(1, 'Confirm your password.'),
@@ -24,6 +20,8 @@ const personal = z
   .refine((v) => v.password === v.confirmPassword, {
     path: ['confirmPassword'],
     message: 'Passwords do not match.',
+    // Shown as soon as both are typed, even while other fields still need work.
+    when: ({ value }) => Boolean((value as { confirmPassword?: string }).confirmPassword),
   });
 export const schema = personal.and(addressFields);
 export type Registration = z.infer<typeof schema>;

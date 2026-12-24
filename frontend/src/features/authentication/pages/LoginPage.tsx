@@ -18,6 +18,7 @@ export function LoginPage() {
   const expired = useSelector((state: RootState) => state.session.expired);
   const dispatch = useDispatch();
   const form = useForm<Credentials>({
+    mode: 'onTouched',
     resolver: zodResolver(loginSchema),
     defaultValues: { rememberMe: false },
   });
@@ -36,7 +37,7 @@ export function LoginPage() {
     }
   }
   return (
-    <AuthLayout>
+    <AuthLayout narrow>
       <title>Log in · DealWise</title>
       <FormProvider {...form}>
         <form

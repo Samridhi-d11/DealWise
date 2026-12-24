@@ -18,7 +18,11 @@ function submitLabel(busy: boolean, editing: boolean) {
 export function AddressDrawer({ address, close, done }: Props) {
   const [discard, setDiscard] = useState(false);
   const [save] = useSaveAddressMutation();
-  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: defaults(address) });
+  const form = useForm<Values>({
+    mode: 'onTouched',
+    resolver: zodResolver(schema),
+    defaultValues: defaults(address),
+  });
   const { isDirty, isSubmitting, errors } = form.formState;
   function cancel() {
     if (isDirty) setDiscard(true);
