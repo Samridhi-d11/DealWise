@@ -108,6 +108,16 @@ duplicate protection, network validation and repeatable catalog import.
 On Linux or macOS run `./scripts/test-mysql.sh` after `dotnet restore`. It needs MySQL 8.0
 binaries on PATH, starts a throwaway loopback server on a random port and removes it afterwards.
 
+### Browser tests
+
+On Linux or macOS build the backend, run `npm ci` and `npx playwright install chromium` in frontend, then
+`./scripts/test-e2e.sh`. It covers signup, login, exact-variant search, membership savings, store reviews and a list
+plan with invented products. Ports 3306, 5091 and 5173 must be free, so stop an installed MySQL server first. Every
+paid provider is switched off for the run. Set `E2E_BROWSER` to use an installed Chrome or Chromium.
+
+The [Checks workflow](../../.github/workflows/checks.yml) runs the frontend, backend, MySQL and browser tests on each
+pull request without secrets.
+
 ### My Memberships
 
 | Case ID | Page and preconditions | Action | Expected result | Approval reference | Test file |
