@@ -1,0 +1,73 @@
+import { formatMoney } from '@/shared/utils/money';
+import type { FoundOffer, ReviewTopic, StoreInsight } from '../api/insightsApi';
+
+const feeling = { Positive: 'Liked', Mixed: 'Mixed views', Negative: 'Disliked' } as const;
+
+export function StoreInsightCard({ store }: { store: StoreInsight }) {
+  const { reviews, offers } = store;
+  return (
+    <li className="dw-card-item">
+      <h4 className="text-lg font-semibold">{store.merchant}</h4>
+      {reviews ? (
+        <Reviews reviews={reviews} />
+      ) : (
+        <p className="mt-3 text-sm">No reviews on this page.</p>
+      )}
+      <h5 className="mt-4 text-sm font-semibold">Offers on the page</h5>
+      {offers.length ? (
+        <ul className="mt-2 grid gap-2 text-sm">
+          {offers.map((offer) => (
+            <Offer key={`${offer.title}${offer.code}`} offer={offer} />
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-2 text-sm">None seen.</p>
+      )}
+    </li>
+  );
+}
+
+function Reviews({ reviews }: { reviews: NonNullable<StoreInsight['reviews']> }) {
+  return (
+    <>
+      {reviews.summary && (
+        <p className="mt-3 text-sm">
+          {reviews.summary}{' '}
+          <span className="text-muted-foreground">
+            {reviews.writtenByAi ? 'Written by AI from the reviews below.' : 'The store’s summary.'}
+          </span>
+        </p>
+      )}
+      <ul className="mt-3 grid gap-2 text-sm">
+        {reviews.topics.map((topic) => (
+          <Topic key={topic.name} topic={topic} />
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function Topic({ topic }: { topic: ReviewTopic }) {
+  return (
+    <li>
+      <strong>{topic.name}</strong>: {feeling[topic.sentiment]}
+      {topic.mentions !== null && ` in ${topic.mentions.toLocaleString('en-IN')} reviews`}
+      {topic.quote && <q className="block text-muted-foreground">{topic.quote}</q>}
+    </li>
+  );
+}
+
+function Offer({ offer }: { offer: FoundOffer }) {
+  return (
+    <li>
+      {offer.title.replace(/\.$/, '')}.
+      {offer.code && (
+        <>
+          {' '}
+          Code <strong>{offer.code}</strong>.
+        </>
+      )}
+      {offer.minimumOrder !== null && ` On orders from ${formatMoney(offer.minimumOrder)}.`}
+    </li>
+  );
+}

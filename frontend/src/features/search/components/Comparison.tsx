@@ -1,5 +1,6 @@
 import { GiftCardTips } from '@/features/gift-cards/components/GiftCardTips';
 import { AddToList } from '@/features/lists/components/AddToList';
+import { InsightsPanel } from '@/features/products/components/InsightsPanel';
 import { PriceHistoryPanel } from '@/features/products/components/PriceHistoryPanel';
 import { WishlistButton } from '@/features/saved/components/WishlistButton';
 import { SavingsPanel } from '@/features/savings/components/SavingsPanel';
@@ -14,9 +15,13 @@ export function Comparison({ result, search }: Props) {
   if (result.choices.length) return <Choices result={result} search={search} />;
   if (!result.offers.length)
     return (
-      <p role="status" className="profile-body">
-        No matching listing for {result.product}. Check the name, or add the size, storage or pack.
-      </p>
+      <div role="status" className="profile-body">
+        <p>
+          No matching listing for {result.product}. Check the name, or add the size, storage or
+          pack.
+        </p>
+        <Suggestion text={result.suggestion} search={search} />
+      </div>
     );
   const compared = result.offers.filter((offer) => offer.rank !== null);
   const others = result.offers.filter((offer) => offer.rank === null);
@@ -39,6 +44,18 @@ export function Comparison({ result, search }: Props) {
         before you pay.
       </p>
     </>
+  );
+}
+
+function Suggestion({ text, search }: { text: string | null; search: Props['search'] }) {
+  if (!text) return null;
+  return (
+    <p className="mt-4">
+      Did you mean{' '}
+      <Button variant="outline" onClick={() => search(text)}>
+        {text}
+      </Button>
+    </p>
   );
 }
 
@@ -87,6 +104,7 @@ function VariantActions({ variant, offers }: { variant: string; offers: StoreOff
       </div>
       <SavingsPanel variant={variant} />
       <GiftCardTips bills={bills} />
+      <InsightsPanel variant={variant} />
       <PriceHistoryPanel variant={variant} />
     </>
   );

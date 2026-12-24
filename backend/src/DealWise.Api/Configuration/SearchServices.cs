@@ -1,5 +1,8 @@
+using DealWise.Application.Insights;
 using DealWise.Application.Search;
+using DealWise.Infrastructure.Insights;
 using DealWise.Infrastructure.Search;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace DealWise.Api.Configuration;
 
@@ -12,9 +15,11 @@ internal static class SearchServices
         {
             AddClient<IProductSource, SerpApiSource>(services, SerpApiSource.Name, "https://serpapi.com/");
             AddClient<IStoreQuotes, SerpApiShopping>(services, SerpApiSource.Name, "https://serpapi.com/");
+            AddClient<IInsightSource, AmazonInsights>(services, SerpApiSource.Name, "https://serpapi.com/");
         }
-        if (AddProvider(builder, "Tavily", TavilyPrices.Name))
-            AddClient<IPriceDetails, TavilyPrices>(services, TavilyPrices.Name, "https://api.tavily.com/");
+        var pages = AddProvider(builder, "Tavily", TavilyPrices.Name);
+        if (pages) AddClient<IPriceDetails, TavilyPrices>(services, TavilyPrices.Name, "https://api.tavily.com/");
+        if (AddProvider(builder, "Gemini", GeminiClient.Name)) AddGemini(services, pages);
 
         if (AddProvider(builder, "Keepa", KeepaPrices.Name))
         {
@@ -28,8 +33,23 @@ internal static class SearchServices
         if (sample && !builder.Environment.IsDevelopment())
             throw new InvalidOperationException("Providers:Sample is only allowed in Development.");
         if (sample && services.All(s => s.ServiceType != typeof(IProductSource)))
+        {
             services.AddSingleton<IProductSource, SampleSource>();
+            services.RemoveAll<IInsightSource>();
+            services.AddSingleton<IInsightSource, SampleInsights>();
+        }
         AddSampleHistory(builder);
+    }
+
+    // The AI suggests spellings on its own. Reading store pages also needs their text from Tavily.
+    private static void AddGemini(IServiceCollection services, bool pages)
+    {
+        AddClient<GeminiClient, GeminiClient>(services, GeminiClient.Name, "https://generativelanguage.googleapis.com/");
+        services.AddScoped<ISpellingHelper, GeminiSpelling>();
+        if (!pages) return;
+        AddClient<IPageText, TavilyPrices>(services, TavilyPrices.Name, "https://api.tavily.com/");
+        services.AddScoped<IPageAnalyst, GeminiAnalyst>();
+        services.AddScoped<IInsightSource, PageInsights>();
     }
 
     // Invented earlier prices for local review. Never outside development.

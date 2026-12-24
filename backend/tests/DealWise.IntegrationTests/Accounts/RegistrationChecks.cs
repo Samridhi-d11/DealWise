@@ -2,10 +2,12 @@ using System.Net;
 using System.Net.Http.Json;
 using DealWise.Application.Accounts;
 using DealWise.Application.Saved;
+using DealWise.Application.Insights;
 using DealWise.Application.Search;
 using DealWise.Domain.Accounts;
 using DealWise.Infrastructure;
 using DealWise.Infrastructure.Persistence;
+using DealWise.Infrastructure.Insights;
 using DealWise.Infrastructure.Search;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +26,7 @@ internal static class RegistrationChecks
         {
             services.AddPersistence(options => options.UseMySQL(connection));
             services.AddSingleton<IProductSource, SampleSource>();
+            services.AddSingleton<IInsightSource, SampleInsights>();
         }));
         using var client = app.CreateClient();
         var request = Sample("signup@example.invalid", "560001");

@@ -23,12 +23,18 @@ erDiagram
   names follow the [SerpApi organic results reference](https://serpapi.com/organic-results).
 - A store page can combine ratings from several colours or sizes.
 
-## Not included
+## Review topics and offers on store pages
 
-Review sentiment is not built. It needs review text from a source that permits reuse, and none has been
-approved. Showing sentiment without that evidence would be invented. The review_sources, product_reviews,
-sentiment_analyses and sentiment_sources tables stay deferred. Similar products were removed at the product owner's request, so
-product_recommendations is no longer planned.
+`GET /api/v1/products/{variantId}/insights` reads the matched store pages when the shopper asks.
+
+- Amazon topics, counts and offers come from SerpApi. Other pages are read by Tavily and then by Gemini.
+- Gemini only points at text. C# drops every topic or offer whose quote is not on the page, and every amount or
+  coupon code that is not inside its quote. An AI summary is labelled and needs at least one proven topic.
+- Offers found this way are unchecked, so they never change a price, a saving or a plan. Only imported offers with
+  verified terms do.
+- Nothing is saved to the database. The review_sources, product_reviews, sentiment_analyses and sentiment_sources
+  tables stay deferred. Check each provider's and store's terms before storing or publishing review text.
+- Similar products were removed at the product owner's request, so product_recommendations is not planned.
 
 This change also stops invented sample prices from being used once a live provider is configured.
 

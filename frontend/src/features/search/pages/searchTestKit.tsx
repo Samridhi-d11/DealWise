@@ -49,6 +49,7 @@ export const found: SearchResult = {
   hasWinner: true,
   offers: [cheaper, offer],
   choices: [],
+  suggestion: null,
 };
 
 const noHistory: PriceHistory = {

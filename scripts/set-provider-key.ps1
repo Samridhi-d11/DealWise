@@ -1,6 +1,6 @@
 # Save a search provider key in DealWise.Api User Secrets and turn that provider on.
-# The key travels over standard input, never through command arguments. No search is made.
-param([Parameter(Mandatory)][ValidateSet('SerpApi', 'Tavily')][string]$Provider)
+# The key travels over standard input, never through command arguments. No request is made.
+param([Parameter(Mandatory)][ValidateSet('SerpApi', 'Tavily', 'Gemini')][string]$Provider)
 $ErrorActionPreference = 'Stop'
 $project = Join-Path $PSScriptRoot '../backend/src/DealWise.Api'
 $secret = Read-Host "Paste your $Provider key, then press Enter" -AsSecureString

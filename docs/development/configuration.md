@@ -108,18 +108,25 @@ Without Database:Password, persistence stays disabled. The health-only host stil
 
 Search stays off until a source is enabled. Run `./scripts/set-provider-key.ps1 -Provider SerpApi`
 in a private terminal. It saves the key in DealWise.Api User Secrets, turns the provider on and makes no search.
-Use `-Provider Tavily` for the optional second one.
+Use `-Provider Tavily` or `-Provider Gemini` for the optional ones.
 
 | Setting | Use |
 | --- | --- |
 | `Providers:SerpApi:Enabled`, `Providers:SerpApi:ApiKey` | Finds store pages. One credit per new search, plus one Google Shopping lookup when a price or variant is unclear |
 | `Providers:Tavily:Enabled`, `Providers:Tavily:ApiKey` | Optional. Reads up to five store pages per search when a price or variant is unclear. Without it, most Google Shopping prices stay unconfirmed |
+| `Providers:Gemini:Enabled`, `Providers:Gemini:ApiKey`, `Providers:Gemini:Model` | Optional. Reads reviews and offers from store pages, which also needs Tavily, and suggests a spelling when a search finds nothing |
 | `Providers:Keepa` | `Enabled`, `ApiKey`, `TimeoutSeconds`. Paid Keepa API: earlier Amazon prices for the history chart, saved as provider KEEPA |
 | `PriceHistory:Sample` | Invented earlier prices, marked as sample on screen and stored as provider DEMO. Development only |
 | `Providers:Sample:Enabled` | Invented products for local review. Development only and ignored when SerpApi is enabled |
 
 Identical searches are served from memory for 15 minutes. Each account can search 15 times a minute.
 Only the typed product text is sent to a provider. Accounts, addresses and PIN codes never are.
+**Check reviews and offers** runs only when the shopper presses it. It uses one SerpApi credit for the Amazon page,
+one Tavily extraction for up to four other stores and one Gemini request for each of those pages. The answer stays in
+memory for 24 hours, or 15 minutes when a store could not be read. Each account can check five times a minute.
+Gemini receives public page text and the typed product name, never links, email addresses or long numbers. Google may
+use free-tier requests to improve its products.
+
 The API stops at startup when an enabled provider has no key.
 
 A lost connection or a server fault is tried once more. A refused key, a used-up quota and a timeout are not,

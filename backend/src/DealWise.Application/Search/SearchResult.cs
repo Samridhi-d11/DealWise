@@ -8,4 +8,4 @@ public sealed record StoreOffer(string MerchantCode, string Merchant, string Tit
 public sealed record VariantChoice(string Label, string Query);
 
 public sealed record SearchResult(string Product, string Variant, Guid? VariantId, bool IsSample,
-    DateTime ObservedAt, bool HasWinner, StoreOffer[] Offers, VariantChoice[] Choices);
+    DateTime ObservedAt, bool HasWinner, StoreOffer[] Offers, VariantChoice[] Choices, string? Suggestion = null);

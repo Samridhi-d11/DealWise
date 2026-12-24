@@ -15,6 +15,7 @@ internal static class RequestLimits
         ("search", 15),
         ("savings-read", 60),
         ("products-read", 60),
+        ("insights", 5),
         ("saved-read", 60),
         ("saved-write", 60),
         ("lists-read", 60),

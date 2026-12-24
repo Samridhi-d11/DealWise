@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using DealWise.Application.Insights;
 using DealWise.Application.Search;
 using DealWise.Domain.Products;
 using DealWise.Infrastructure.Persistence;
@@ -89,9 +90,22 @@ internal static class ProductChecks
 
         Assert.Equal((4.4m, 5210), (ranked[0].Rating, ranked[0].RatingCount));
 
+        await VerifyInsightsAsync(client, result.VariantId.Value);
         var nothing = await FindAsync(client, "unlisted gadget");
         Assert.Empty(nothing.Offers);
         Assert.Null(nothing.VariantId);
+    }
+
+    private static async Task VerifyInsightsAsync(HttpClient client, Guid phone)
+    {
+        var insights = (await client.GetFromJsonAsync<ProductInsights>($"/api/v1/products/{phone}/insights"))!;
+        Assert.True(insights.IsSample);
+        var amazon = insights.Stores.Single(s => s.Merchant == "Amazon");
+        Assert.Equal([Sentiment.Positive, Sentiment.Negative], amazon.Reviews!.Topics.Select(t => t.Sentiment));
+        Assert.Equal(("SAMPLE250", 250m), (amazon.Offers[0].Code, amazon.Offers[0].Saving));
+        Assert.False(insights.Stores.Single(s => s.Merchant == "Croma").WasRead);
+        var unknown = await client.GetFromJsonAsync<ProductInsights>($"/api/v1/products/{Guid.NewGuid()}/insights");
+        Assert.Empty(unknown!.Stores);
     }
 
     // Later checks reuse the searched phone, so the whole run stays inside the real search limit.

@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using DealWise.Application.Addresses;
 using DealWise.Application.Benefits;
 using DealWise.Application.Cards;
+using DealWise.Application.Insights;
 using DealWise.Application.Lists;
 using DealWise.Application.Memberships;
 using DealWise.Application.Merchants;
@@ -9,6 +10,7 @@ using DealWise.Application.Prices;
 using DealWise.Application.Saved;
 using DealWise.Application.Savings;
 using DealWise.Application.Search;
+using DealWise.Infrastructure.Insights;
 using DealWise.Infrastructure.Lists;
 using DealWise.Infrastructure.Saved;
 using DealWise.Infrastructure.Savings;
@@ -54,6 +56,7 @@ public static class DependencyInjection
         services.AddScoped<IGiftCardQueries, GiftCardQueries>();
         services.AddMemoryCache();
         services.AddScoped<IProductCatalog, ProductCatalog>();
+        services.AddScoped<IListingPages, ListingPages>();
         services.AddScoped<ISavingsReader, SavingsReader>();
         services.TryAddSingleton(new SampleHistorySettings(false));
         services.AddScoped<IPriceReader, PriceReader>();
@@ -70,7 +73,10 @@ public static class DependencyInjection
     private static void AddUseCases(this IServiceCollection services)
     {
         services.AddScoped<SearchProducts>();
+        services.AddScoped<SuggestSearch>();
         services.AddScoped<CachedSearch>();
+        services.AddScoped<ReadInsights>();
+        services.AddScoped<CachedInsights>();
         services.AddScoped<CompareSavings>();
         services.AddScoped<ReadPriceHistory>();
         services.AddScoped<ReadWishlist>();
