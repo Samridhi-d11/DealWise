@@ -51,6 +51,24 @@ public sealed class SearchProductsTests
         Assert.Single((await search.ExecuteAsync(Query, default))!.Offers);
     }
 
+    // "Lipstick" once compared one brand's price as if it were every lipstick.
+    [Theory]
+    [InlineData("lipstick")]
+    [InlineData("red lipstick")]
+    [InlineData("matte lipsticks")]
+    public async Task A_kind_of_product_asks_which_one_and_costs_no_page_read(string query)
+    {
+        var pages = new Pages(null);
+        var result = await new SearchProducts(new Catalog(), [new Source(499,
+            "Buy Aster Velvet Matte Lipstick Online - Red | Amazon.in", "Aster Velvet Matte Lipstick, Pink",
+            "Borealis Satin Lip Colour: Long Lasting Lipstick", "Lipstick Online", "Orbit Kajal Black", "Case for Lipstick Aster Velvet")],
+            [pages], [], TimeProvider.System).ExecuteAsync(query, default);
+        Assert.Equal(["Aster Velvet Matte Lipstick", "Borealis Satin Lip Colour"], result!.Choices.Select(c => c.Query));
+        Assert.Empty(result.Offers);
+        Assert.Null(result.VariantId);
+        Assert.Equal(0, pages.Calls);
+    }
+
     private static Task<SearchResult?> SearchAsync(Pages pages, string title, decimal? price = null) =>
         new SearchProducts(new Catalog(), [new Source(price, title)], [pages], [], TimeProvider.System).ExecuteAsync(Query, default);
 

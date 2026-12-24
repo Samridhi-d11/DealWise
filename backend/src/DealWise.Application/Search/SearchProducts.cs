@@ -20,6 +20,8 @@ public sealed class SearchProducts(IProductCatalog catalog, IEnumerable<IProduct
 
         var found = await source.SearchAsync(words!.Trim(), stores, token);
         var observed = clock.GetUtcNow().UtcDateTime;
+        if (BroadSearch.Choices(wanted, found.Select(listing => listing.Title), stores) is { Length: > 0 } products)
+            return Empty(wanted, source, observed) with { Choices = products };
         var matched = Matching(found.Select(listing => new Candidate(listing, Read(listing), wanted)))
             .GroupBy(c => c.Listing.Link.Url).Select(Merge).ToArray();
         // A choice is asked for before the extra lookups, because those cost credits.

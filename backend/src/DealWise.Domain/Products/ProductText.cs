@@ -14,6 +14,14 @@ public sealed partial class ProductText
         "case cover protector charger cable strap skin adapter holder stand tempered compatible replacement bundle combo");
     private static readonly FrozenSet<string> Colours = Words(
         "black white blue navy icyblue mint silver grey green red pink gold purple yellow orange beige brown violet lavender cream teal maroon olive coral graphite");
+    // Kinds of product, not names. More can be added as shoppers need them.
+    private static readonly FrozenSet<string> Kinds = Words(
+        "lipstick lipsticks lipbalm lip lips balm gloss liner kajal eyeliner mascara foundation concealer compact makeup " +
+        "matte liquid serum moisturiser moisturizer cream lotion shampoo conditioner sunscreen cleanser face wash hair body oil soap " +
+        "perfume deodorant shoe shoes sneaker sneakers running casual sports sandals slippers shirt shirts tshirt jeans dress kurta " +
+        "saree jacket bag bags backpack watch watches smartwatch headphone headphones earphone earphones earbuds headset wireless " +
+        "bluetooth speaker speakers laptop laptops notebook tablet tablets tv television monitor camera printer fridge refrigerator " +
+        "washing machine microwave cooker kettle fan heater trimmer dryer iron bottle toy toys book books");
     private static readonly FrozenSet<string> Noise = Words(
         "a an and the with for of in by on at to from buy online india best price new latest smartphone mobile phone " +
         "storage ram rom memory internal colour color size uk pack set men women mens womens unisex lte dual sim");
@@ -27,6 +35,21 @@ public sealed partial class ProductText
     public bool IsAccessory => Markers.Overlaps(Accessories);
     public bool IsUsed => Markers.Overlaps(Used);
     public bool IsUsable => Model.Count > 0 && Model.Any(word => word.Length > 1);
+
+    // Only a kind of product, or a single name with or without its kind. Many products fit such words.
+    public bool IsBroad => Markers.Count == 0 && !Model.Any(word => word.Any(char.IsDigit))
+        && Model.Count(word => !Kinds.Contains(word)) <= 1;
+
+    // A broad search fits a title with the same name and, when it gives any, one of the same kinds.
+    public bool Suggests(ProductText title)
+    {
+        var words = title.Model.Select(Singular).ToHashSet(StringComparer.Ordinal);
+        var kinds = Model.Where(Kinds.Contains).ToArray();
+        return Model.Except(kinds).All(word => words.Contains(Singular(word)))
+            && (kinds.Length == 0 || kinds.Any(word => words.Contains(Singular(word))));
+    }
+
+    private static string Singular(string word) => word.TrimEnd('s');
 
     // Word order in titles is not meaningful, so the key is sorted.
     public string ProductKey => string.Join(' ', Model.Concat(Markers).Distinct().Order(StringComparer.Ordinal));
