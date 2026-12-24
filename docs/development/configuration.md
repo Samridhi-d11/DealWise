@@ -112,7 +112,7 @@ Use `-Provider Tavily` for the optional second one.
 
 | Setting | Use |
 | --- | --- |
-| `Providers:SerpApi:Enabled`, `Providers:SerpApi:ApiKey` | Finds store pages. One credit per new search, plus one Google Shopping lookup when a price or variant is unclear. No retries |
+| `Providers:SerpApi:Enabled`, `Providers:SerpApi:ApiKey` | Finds store pages. One credit per new search, plus one Google Shopping lookup when a price or variant is unclear |
 | `Providers:Tavily:Enabled`, `Providers:Tavily:ApiKey` | Optional. Reads up to five store pages per search when a price or variant is unclear. Without it, most Google Shopping prices stay unconfirmed |
 | `Providers:Keepa` | `Enabled`, `ApiKey`, `TimeoutSeconds`. Paid Keepa API: earlier Amazon prices for the history chart, saved as provider KEEPA |
 | `PriceHistory:Sample` | Invented earlier prices, marked as sample on screen and stored as provider DEMO. Development only |
@@ -121,6 +121,9 @@ Use `-Provider Tavily` for the optional second one.
 Identical searches are served from memory for 15 minutes. Each account can search 15 times a minute.
 Only the typed product text is sent to a provider. Accounts, addresses and PIN codes never are.
 The API stops at startup when an enabled provider has no key.
+
+A lost connection or a server fault is tried once more. A refused key, a used-up quota and a timeout are not,
+because they would fail or cost again. After repeated faults within a minute the provider is paused for 30 seconds.
 
 Use separate provider sections for SerpApi, Tavily, Gemini, YouTube, Keepa and any approved coupon service. Default each to disabled. Register outbound clients only for enabled integrations and validate their required credentials and positive bounded timeouts before use. Disabled providers must make no calls. Keep provider-specific settings alongside their modules.
 

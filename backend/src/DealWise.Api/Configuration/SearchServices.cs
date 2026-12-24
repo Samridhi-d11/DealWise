@@ -62,5 +62,5 @@ internal static class SearchServices
         {
             AllowAutoRedirect = false, UseCookies = false,
             AutomaticDecompression = System.Net.DecompressionMethods.All
-        }).RemoveAllLoggers();
+        }).RemoveAllLoggers().AddProviderResilience();
 }
