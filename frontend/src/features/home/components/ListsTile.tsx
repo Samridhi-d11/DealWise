@@ -14,10 +14,12 @@ export function ListsTile() {
       )}
       <ul>
         {query.data?.slice(0, SHOWN).map((list) => (
-          <li key={list.id}>
+          <li key={list.id} className="dw-tap">
             <b className="dw-count">{list.items}</b>
             <div>
-              <Link to={`/lists?list=${list.id}`}>{list.name}</Link>
+              <Link className="dw-cover" to={`/lists?list=${list.id}`}>
+                {list.name}
+              </Link>
               <p>{list.items === 1 ? 'product' : 'products'}</p>
             </div>
             <span>{list.budget === null ? 'No budget' : formatMoney(list.budget)}</span>

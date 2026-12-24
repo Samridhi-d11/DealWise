@@ -43,9 +43,11 @@ function Entries({ entries }: { entries: HistoryEntry[] }) {
       {isError && <p role="alert">Couldn’t remove that search. Please try again.</p>}
       <ul className="dw-rows">
         {entries.map((entry) => (
-          <li key={entry.id} className="dw-row">
+          <li key={entry.id} className="dw-row dw-tap">
             <div className="min-w-0 flex-1 wrap-anywhere">
-              <Link to={`/search?q=${encodeURIComponent(entry.query)}`}>{entry.query}</Link>
+              <Link className="dw-cover" to={`/search?q=${encodeURIComponent(entry.query)}`}>
+                {entry.query}
+              </Link>
               <p className="text-sm">{formatMoment(entry.searchedAt)}</p>
             </div>
             <Button

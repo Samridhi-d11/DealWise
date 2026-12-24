@@ -15,7 +15,7 @@ export function BenefitForm({ merchants, busy, check }: Props) {
   );
   return (
     <form
-      className="dw-card-fields profile-body sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+      className="dw-card-fields profile-body sm:grid-cols-[minmax(0,300px)_minmax(0,300px)_auto] sm:justify-start sm:items-end"
       noValidate
       onSubmit={(event) => void submit(event)}
     >

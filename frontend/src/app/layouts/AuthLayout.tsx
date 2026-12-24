@@ -9,7 +9,7 @@ const points = [
   { icon: ListChecks, text: 'Plan a whole list within your budget' },
 ];
 
-export function AuthLayout({ children }: { children: ReactNode }) {
+export function AuthLayout({ children, narrow }: { children: ReactNode; narrow?: boolean }) {
   return (
     <main className="dw-signup">
       <aside>
@@ -35,7 +35,9 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         <img src={art} alt="" />
       </aside>
       <section>
-        <div className="dw-panel">{children}</div>
+        <div className="dw-panel" data-narrow={narrow}>
+          {children}
+        </div>
       </section>
     </main>
   );

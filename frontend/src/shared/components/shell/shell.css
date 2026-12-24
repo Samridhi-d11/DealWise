@@ -42,14 +42,41 @@
   color: #28473d;
   font-weight: 550;
 }
+.dw-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-inline: -3px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  /* Centres the capital itself, not its line. */
+  text-box: trim-both cap alphabetic;
+}
 .dw-shell nav a:hover {
-  background: #ffffffb3;
+  background: var(--hover);
+  color: var(--deep);
 }
 .dw-shell nav a[aria-current='page'] {
   background: white;
   box-shadow: 0 1px 4px #0a4a3c1f;
   color: var(--primary);
   font-weight: 750;
+}
+.dw-shell-end {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.dw-shell-end button {
+  justify-content: flex-start;
+  width: 100%;
+  padding: 10px 12px;
 }
 .dw-shell > header :focus-visible {
   outline-offset: 2px;
@@ -103,9 +130,17 @@
   }
   .dw-shell > header {
     position: static;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
     height: auto;
     padding: 14px 18px;
     overflow: visible;
+  }
+  .dw-shell-end {
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
   .dw-content {
     padding-bottom: calc(76px + env(safe-area-inset-bottom));

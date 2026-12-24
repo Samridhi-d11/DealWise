@@ -50,14 +50,14 @@ export function ProfileLinks() {
   return (
     <div className="dw-shortcuts">
       {LINKS.map(({ heading, icon: Icon, label, to, action }) => (
-        <section className="profile-body" key={to}>
+        <section className="profile-body dw-tap" key={to}>
           <h2>{heading}</h2>
           <div className="profile-row profile-security">
             <span>
               <Icon size={18} />
               {label}
             </span>
-            <Link className="profile-home" to={to}>
+            <Link className="profile-home dw-cover" to={to}>
               {action}
               <ChevronRight size={17} />
             </Link>

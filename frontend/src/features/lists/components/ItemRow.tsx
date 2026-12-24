@@ -11,9 +11,11 @@ export function ItemRow({ list, item }: { list: string; item: ListItem }) {
   const busy = changing.isLoading || removing.isLoading;
   const error = changing.error ?? removing.error;
   return (
-    <li className="dw-row">
+    <li className="dw-row dw-tap">
       <div className="min-w-0 flex-1">
-        <Link to={searchLink(item.product, item.variant)}>{item.product}</Link>
+        <Link className="dw-cover" to={searchLink(item.product, item.variant)}>
+          {item.product}
+        </Link>
         {item.variant && <p>{item.variant}</p>}
         {error && <p role="alert">{listFailure(error)}</p>}
       </div>

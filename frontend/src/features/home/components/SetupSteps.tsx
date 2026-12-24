@@ -38,10 +38,16 @@ export function SetupSteps() {
       </h2>
       <ol>
         {steps.map(({ done: ready, to, label, why }, index) => (
-          <li key={to} data-done={ready}>
+          <li key={to} data-done={ready} className={ready ? undefined : 'dw-tap'}>
             <b aria-hidden="true">{ready ? <Check size={17} /> : index + 1}</b>
             <div>
-              {ready ? <strong>{label}</strong> : <Link to={to}>{label}</Link>}
+              {ready ? (
+                <strong>{label}</strong>
+              ) : (
+                <Link className="dw-cover" to={to}>
+                  {label}
+                </Link>
+              )}
               <p>{ready ? 'Done' : why}</p>
             </div>
             {!ready && <ChevronRight size={18} aria-hidden="true" />}

@@ -5,7 +5,7 @@ import { failed, find, openPage } from '@/features/search/pages/searchTestKit';
 const card = { issuerCode: 'ICICI', productCode: 'AMAZON_PAY' };
 const data: Record<string, unknown> = {
   cards: {
-    products: [{ ...card, issuer: 'ICICI Bank', name: 'Amazon Pay', type: 'Credit', networks: [] }],
+    products: [{ ...card, issuer: 'ICICI Bank', name: 'Amazon Pay', type: 'Credit' }],
     saved: [{ ...card, publicId: 'c1', networkCode: null, nickname: null }],
   },
   memberships: [],

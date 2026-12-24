@@ -4,7 +4,7 @@ import { Button } from '@/shared/components/ui/button';
 import { logout } from '../api/session';
 import { useEndSession } from '../useEndSession';
 
-export function LogoutButton({ disabled = false }: { disabled?: boolean }) {
+export function LogoutButton() {
   const [status, setStatus] = useState<'ready' | 'pending' | 'failed'>('ready');
   const endSession = useEndSession();
   async function leave() {
@@ -23,11 +23,7 @@ export function LogoutButton({ disabled = false }: { disabled?: boolean }) {
           Couldn’t log out. Please try again.
         </p>
       )}
-      <Button
-        variant="outline"
-        disabled={disabled || status === 'pending'}
-        onClick={() => void leave()}
-      >
+      <Button variant="outline" disabled={status === 'pending'} onClick={() => void leave()}>
         <LogOut size={17} />
         Log out
       </Button>

@@ -15,8 +15,9 @@ export function SavedItem({ card, product, edit, remove, busy }: Props) {
       <BankCard issuer={product?.issuer ?? card.issuerCode}>
         <h2>{product?.name ?? 'Unavailable card'}</h2>
         <p>
-          {product?.type} ·{' '}
-          {card.networkCode ? networkName(card.networkCode) : 'Network unconfirmed'}
+          {[product?.type, card.networkCode && networkName(card.networkCode)]
+            .filter(Boolean)
+            .join(' · ')}
         </p>
         {card.nickname && <p>{card.nickname}</p>}
       </BankCard>

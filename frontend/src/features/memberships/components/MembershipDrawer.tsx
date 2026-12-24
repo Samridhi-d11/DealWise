@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { DatePicker } from '@/shared/components/DatePicker';
 import { Drawer } from '@/shared/components/ui/Drawer';
 import { Button } from '@/shared/components/ui/button';
 import { type Membership, feedback, useSaveMembershipMutation } from '../api/membershipsApi';
@@ -19,16 +19,21 @@ export function MembershipDrawer({ options, item, close, done }: Props) {
   const [choice, choose] = useState(item);
   const [save, { isLoading, error }] = useSaveMembershipMutation();
   // Renewing starts blank, so the old date cannot be saved again by mistake.
-  const initial = { expiry: item?.active ? (item.expiresOn ?? '') : '' };
-  const { register, handleSubmit } = useForm({ defaultValues: initial });
-  const submit = handleSubmit(async ({ expiry }) => {
+  const [expiry, setExpiry] = useState(item?.active ? (item.expiresOn ?? '') : '');
+  async function submit() {
     if (!choice) return;
     const result = await save({ item: choice, expiresOn: expiry || null });
     if (!result.error) done(item ? 'Membership updated.' : 'Membership added.');
-  });
+  }
   return (
     <Drawer title={title(item)} close={close} busy={isLoading}>
-      <form className="dw-card-form" onSubmit={(e) => void submit(e)}>
+      <form
+        className="dw-card-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit();
+        }}
+      >
         <div className="dw-card-fields">
           <p>Only add plans you already have. Saving here won’t start or renew a subscription.</p>
           {item ? (
@@ -38,10 +43,7 @@ export function MembershipDrawer({ options, item, close, done }: Props) {
           ) : (
             <PlanPicker options={options} selected={choice} choose={choose} />
           )}
-          <label>
-            Expiry date (optional)
-            <input type="date" min="1000-01-01" max="9999-12-31" {...register('expiry')} />
-          </label>
+          <DatePicker label="Expiry date (optional)" value={expiry} change={setExpiry} />
           <p>
             Active through the selected date in India. Leave blank to keep it active until you
             update or remove it.

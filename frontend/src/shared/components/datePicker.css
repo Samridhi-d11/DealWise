@@ -1,0 +1,97 @@
+.dw-date > span {
+  font-weight: 600;
+}
+.dw-date-field {
+  display: flex;
+  margin-top: 7px;
+  border: 1px solid var(--field);
+  border-radius: 10px;
+  background: white;
+}
+.dw-date button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.dw-date button:hover {
+  background: var(--hover);
+}
+.dw-date-field button {
+  min-width: 46px;
+  min-height: 46px;
+}
+.dw-date-field button:first-child {
+  flex: 1;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 14px;
+}
+.dw-date-field svg {
+  color: var(--primary);
+}
+.dw-calendar {
+  max-width: 360px;
+  margin-top: 8px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 8px 28px #0a4a3c1f;
+}
+.dw-month {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.dw-month button {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  color: var(--primary);
+}
+.dw-date .dw-calendar .dw-month select:not([multiple]) {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  margin: 0;
+  padding: 6px 30px 6px 10px;
+  background-position: right 7px center;
+  font-size: 15px;
+  border-color: var(--border);
+  font-weight: 600;
+}
+.dw-date .dw-calendar .dw-month select:not([multiple]):first-of-type {
+  flex: 1.7;
+}
+.dw-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+}
+.dw-days span {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.dw-days button {
+  height: 40px;
+  font-variant-numeric: tabular-nums;
+}
+.dw-days button:focus-visible {
+  outline-offset: -2px;
+}
+.dw-days [data-outside] {
+  color: #7a8a83;
+}
+.dw-days [aria-current='date'] {
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.dw-days [aria-pressed='true'] {
+  background: var(--primary);
+  color: white;
+  font-weight: 700;
+}

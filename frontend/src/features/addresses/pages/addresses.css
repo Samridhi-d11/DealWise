@@ -68,7 +68,7 @@
   margin-left: auto;
 }
 .saved-actions button:hover:enabled {
-  text-decoration: underline;
+  background: var(--hover);
 }
 .saved-actions button:disabled,
 .dw-modal button:disabled,

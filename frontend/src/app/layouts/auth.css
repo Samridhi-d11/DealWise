@@ -155,6 +155,7 @@
   width: 100%;
   min-width: 0;
   outline: none;
+  border-radius: inherit;
 }
 .dw-input span {
   flex: none;
@@ -186,6 +187,10 @@
   border: 1px solid var(--border);
   border-radius: 28px;
   background: white;
+}
+/* Log in has one short field per row, so its panel stays narrower than signup. */
+.dw-panel[data-narrow] {
+  max-width: 460px;
 }
 .dw-signup .dw-panel :is(form, .dw-success) {
   width: 100%;

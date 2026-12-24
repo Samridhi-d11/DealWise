@@ -26,6 +26,8 @@
   --leaf: #c9ecd8;
   --lime: #dcf3b0;
   --tint: #e4f5ec;
+  /* Anything you can click turns this colour under the pointer. */
+  --hover: #d5f0c9;
   --field: #8a9d95;
   /* What you pay, what comes off now, what comes back later. */
   --pay: #00866a;
@@ -55,4 +57,85 @@ body {
   color: #a1362a;
   background-color: #fff1ed;
   background-image: radial-gradient(#e9bfb8 0.65px, transparent 1px);
+}
+
+/* One arrow for every dropdown, kept inside the box. */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  padding-right: 42px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%230b7158' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+select:not([multiple]):not([size]):hover:enabled,
+input:not([type='radio'], [type='checkbox']):hover:enabled {
+  border-color: var(--primary);
+}
+
+/* Saved passwords keep the field's own colour instead of a blue block. */
+input:-webkit-autofill {
+  box-shadow: inset 0 0 0 100px white;
+  -webkit-text-fill-color: var(--foreground);
+}
+
+/* Edge and Chrome open this styled list. Other browsers keep their own, with the arrow above. */
+@supports (appearance: base-select) {
+  select:not([multiple]):not([size]),
+  ::picker(select) {
+    appearance: base-select;
+  }
+  select:not([multiple]):not([size]) {
+    display: flex;
+    align-items: center;
+    padding-right: 14px;
+    background-image: none;
+    transition: border-color 0.15s;
+  }
+  select:open {
+    border-color: var(--primary);
+  }
+  select::picker-icon {
+    width: 18px;
+    height: 18px;
+    background: var(--primary);
+    content: '';
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    transition: rotate 0.15s;
+  }
+  select:open::picker-icon {
+    rotate: 180deg;
+  }
+  ::picker(select) {
+    max-height: 300px;
+    margin-block: 6px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 12px 32px #0a4a3c2e;
+    color: var(--foreground);
+  }
+  option {
+    justify-content: space-between;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+  option:is(:hover, :focus-visible) {
+    outline: none;
+    background: var(--hover);
+  }
+  option:checked {
+    background: var(--mint);
+    color: var(--primary);
+    font-weight: 700;
+  }
+  option::checkmark {
+    order: 1;
+  }
 }

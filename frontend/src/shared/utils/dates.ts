@@ -14,3 +14,8 @@ const day = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'A
 export function formatDate(value: string) {
   return day.format(new Date(value.endsWith('Z') ? value : `${value}Z`));
 }
+
+// For a plain "YYYY-MM-DD" day.
+export function formatDay(iso: string) {
+  return formatDate(`${iso}T00:00:00Z`);
+}

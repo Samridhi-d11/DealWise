@@ -1,11 +1,14 @@
 import { Suspense, type ReactNode } from 'react';
 import { ShoppingBag } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import { firstInitial } from '@/shared/utils/firstInitial';
 import { groups } from './links';
 import { PageFocus, SkipLink } from './SkipLink';
 import './shell.css';
 
-export function AppShell({ children }: { children: ReactNode }) {
+type Props = { name: string; children: ReactNode; end: ReactNode };
+
+export function AppShell({ name, children, end }: Props) {
   const { pathname } = useLocation();
   return (
     <div className="dw-shell">
@@ -22,7 +25,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {group.links.map(({ to, label, icon: Icon, tab }) => (
                   <li key={to} data-tab={tab}>
                     <NavLink to={to}>
-                      <Icon size={20} aria-hidden="true" />
+                      {to === '/profile' ? (
+                        <b className="dw-avatar" aria-hidden="true">
+                          {firstInitial(name)}
+                        </b>
+                      ) : (
+                        <Icon size={20} aria-hidden="true" />
+                      )}
                       {label}
                     </NavLink>
                   </li>
@@ -31,6 +40,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           ))}
         </nav>
+        <div className="dw-shell-end">{end}</div>
       </header>
       <Suspense
         fallback={

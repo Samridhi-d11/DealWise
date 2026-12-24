@@ -3,19 +3,11 @@ import { CheckCircle2, ChevronRight, KeyRound, Mail, Phone, Pencil, UserRound } 
 import { BackLink } from '@/shared/components/shell/BackLink';
 import { Button } from '@/shared/components/ui/button';
 import { ProfileLinks } from '../components/ProfileLinks';
-import { LogoutButton } from '@/features/authentication/components/LogoutButton';
 import type { Profile } from '@/features/authentication/sessionSlice';
 import { EditDetails } from '../components/EditDetails';
 import { ChangePassword } from '../components/ChangePassword';
+import { firstInitial } from '@/shared/utils/firstInitial';
 import './profile.css';
-
-function initials(name: string) {
-  const words = name.trim().split(/\s+/);
-  return [words[0], words.length > 1 ? words.at(-1) : undefined]
-    .map((word) => Array.from(word ?? '')[0])
-    .join('')
-    .toUpperCase();
-}
 
 function Details({ user }: { user: Profile }) {
   return (
@@ -65,7 +57,7 @@ export function ProfilePage({ user }: { user: Profile }) {
         )}
         <section>
           <div className="profile-summary">
-            <span aria-hidden="true">{initials(user.fullName)}</span>
+            <span aria-hidden="true">{firstInitial(user.fullName)}</span>
             <div className="min-w-0">
               <strong>{user.fullName}</strong>
               <p>{user.email}</p>
@@ -111,7 +103,6 @@ export function ProfilePage({ user }: { user: Profile }) {
             </div>
           )}
         </section>
-        <LogoutButton disabled={editing || changing} />
       </main>
     </div>
   );

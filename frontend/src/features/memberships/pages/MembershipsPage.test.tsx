@@ -30,7 +30,7 @@ const expired = { ...active, active: false, expiresOn: '2020-01-01' };
 const path = 'memberships/AMAZON/PRIME';
 const ok = { data: '', status: 204 };
 const failed = (status: number) => ({ isAxiosError: true, response: { status } });
-const button = (name: string) => screen.getByRole('button', { name });
+const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const find = (text: string) => screen.findByText(text, {}, { timeout: 4000 });
 const response = (...data: Membership[]) => ({ status: 200, data });
 function open(rows: Membership[], mode = 'member') {
@@ -112,17 +112,22 @@ test('DW-024-AC06 | Edit date then renew without an expiry', async () => {
   const { user, api } = open([active]);
   await find('Active');
   await user.click(button('Edit'));
-  await user.type(screen.getByLabelText(/Expiry date/), '2020-01-01');
+  await user.click(button(/^Expiry date/));
+  await user.click(button('Next month'));
+  const day = screen.getAllByRole('button', { name: /^15 / })[0] ?? expect.fail('Missing day');
+  const chosen = day.getAttribute('aria-label');
+  await user.click(day);
+  expect(button(/^Expiry date/)).toHaveTextContent(chosen ?? '');
   api.mockResolvedValueOnce(ok).mockResolvedValue(response(expired));
   await user.click(button('Save membership'));
   expect(await find('Expired')).toBeVisible();
   expect(api.mock.calls[1]?.[0]).toMatchObject({
     method: 'PUT',
     url: path,
-    data: { expiresOn: '2020-01-01' },
+    data: { expiresOn: expect.stringMatching(/^\d{4}-\d{2}-15$/) as string },
   });
   await user.click(button('Renew'));
-  await user.clear(screen.getByLabelText(/Expiry date/));
+  expect(button(/^Expiry date/)).toHaveTextContent('Pick a date');
   api.mockResolvedValueOnce(ok).mockResolvedValue(response(active));
   await user.click(button('Save membership'));
   expect(await find('Active')).toBeVisible();

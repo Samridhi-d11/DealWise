@@ -33,9 +33,9 @@ export function Alternatives({ variant }: { variant: string }) {
 
 function Item({ item }: { item: Alternative }) {
   return (
-    <li className="dw-card-item">
+    <li className="dw-card-item dw-tap">
       <h4 className="text-lg font-semibold">
-        <Link className="underline" to={searchLink(item.product, item.variant)}>
+        <Link className="underline dw-cover" to={searchLink(item.product, item.variant)}>
           {item.product}
         </Link>
       </h4>

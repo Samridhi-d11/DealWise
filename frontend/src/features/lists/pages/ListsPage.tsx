@@ -85,10 +85,12 @@ function Lists({ lists }: { lists: ListSummary[] }) {
   return (
     <ul className="dw-card-grid dw-shelf">
       {lists.map((list) => (
-        <li key={list.id} className="dw-card-item dw-list-card">
+        <li key={list.id} className="dw-card-item dw-list-card dw-tap">
           <ListChecks size={26} aria-hidden="true" />
           <h2 className="wrap-anywhere">
-            <Link to={`/lists?list=${list.id}`}>{list.name}</Link>
+            <Link className="dw-cover" to={`/lists?list=${list.id}`}>
+              {list.name}
+            </Link>
           </h2>
           <p>
             {list.items} {list.items === 1 ? 'product' : 'products'}

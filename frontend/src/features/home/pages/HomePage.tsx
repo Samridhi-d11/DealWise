@@ -1,5 +1,4 @@
 import { useNavigate } from 'react-router-dom';
-import { LogoutButton } from '@/features/authentication/components/LogoutButton';
 import type { Profile } from '@/features/authentication/sessionSlice';
 import { SearchBox } from '@/features/search/components/SearchBox';
 import { RecentSearches } from '@/features/saved/components/RecentSearches';
@@ -36,7 +35,6 @@ export function HomePage({ user }: { user: Profile }) {
         </div>
         <footer className="dw-home-end">
           <p>You’re logged in as {user.email}.</p>
-          <LogoutButton />
         </footer>
       </main>
     </div>

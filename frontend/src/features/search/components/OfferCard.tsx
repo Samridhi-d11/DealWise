@@ -27,7 +27,7 @@ function Gap({ total, lowest }: { total: number | null; lowest: number | null })
 export function OfferCard({ offer, best, lowest, sample }: Props) {
   const amount = offer.total ?? offer.price;
   return (
-    <li className={best ? 'dw-card-item dw-best' : 'dw-card-item'}>
+    <li className={`dw-card-item${best ? ' dw-best' : ''}${sample ? '' : ' dw-tap'}`}>
       <div className="profile-row">
         <span>{offer.merchant}</span>
         {best && <small className="dw-badge">Lowest total</small>}
@@ -54,7 +54,7 @@ export function OfferCard({ offer, best, lowest, sample }: Props) {
           <small>Sample listing, no store page</small>
         ) : (
           <Button asChild variant="outline">
-            <a href={offer.url} target="_blank" rel="noreferrer">
+            <a className="dw-cover" href={offer.url} target="_blank" rel="noreferrer">
               View at {offer.merchant}
               <ExternalLink size={15} aria-hidden="true" />
             </a>

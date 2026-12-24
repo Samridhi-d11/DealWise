@@ -9,6 +9,7 @@ import { profile, forget } from './api/session';
 import { signedIn, signedOut } from './sessionSlice';
 import { ProfilePage } from '@/features/profile/pages/ProfilePage';
 import { HomePage } from '@/features/home/pages/HomePage';
+import { LogoutButton } from './components/LogoutButton';
 import { LoginPage } from './pages/LoginPage';
 
 const AddressesPage = lazy(() => import('@/features/addresses/pages/AddressesPage'));
@@ -112,7 +113,12 @@ export default function SessionRoutes() {
       </main>
     );
   const from = returnPath(sent);
-  if (user) return <AppShell>{memberPage(pathname, user, from)}</AppShell>;
+  if (user)
+    return (
+      <AppShell name={user.fullName} end={<LogoutButton />}>
+        {memberPage(pathname, user, from)}
+      </AppShell>
+    );
   if (pathname === '/login') return <LoginPage />;
   // Remember the page when the session ended, or when a signed-out visitor asked for it.
   const back = expired ? pathname + search : state === 'guest' && pathname === entry.pathname;

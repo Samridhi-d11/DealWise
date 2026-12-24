@@ -95,11 +95,6 @@
 .dw-setup li a {
   font-weight: 650;
 }
-.dw-setup li a::after {
-  position: absolute;
-  inset: 0;
-  content: '';
-}
 .dw-setup li p {
   color: var(--muted-foreground);
   font-size: 14px;
@@ -160,9 +155,6 @@
 }
 .dw-tile li a {
   font-weight: 650;
-}
-.dw-tile li a:hover {
-  text-decoration: underline;
 }
 .dw-tile li p {
   font-size: 14px;

@@ -15,9 +15,11 @@ export function WishlistTile() {
       )}
       <ul>
         {query.data?.slice(0, SHOWN).map((entry) => (
-          <li key={entry.variantId}>
+          <li key={entry.variantId} className="dw-tap">
             <div>
-              <Link to={searchLink(entry.product, entry.variant)}>{entry.product}</Link>
+              <Link className="dw-cover" to={searchLink(entry.product, entry.variant)}>
+                {entry.product}
+              </Link>
               <p>{entry.merchant ? `Lowest at ${entry.merchant}` : 'No recent price'}</p>
             </div>
             {entry.total !== null && <span>{formatMoney(entry.total)}</span>}

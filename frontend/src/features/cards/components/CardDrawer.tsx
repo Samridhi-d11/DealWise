@@ -4,7 +4,7 @@ import { Button } from '@/shared/components/ui/button';
 import { Drawer } from '@/shared/components/ui/Drawer';
 import {
   failure,
-  networkName,
+  productKey,
   type Product,
   type Saved,
   useSaveCardMutation,
@@ -24,24 +24,24 @@ export function CardDrawer({ products, initial, card, close, done }: Props) {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors },
   } = useForm({
-    defaultValues: defaults(card),
+    defaultValues: { nickname: card?.nickname ?? '' },
   });
   function choose(product: Product | undefined) {
     select(product);
-    setValue('network', '');
     reset();
   }
   const submit = handleSubmit(async (values) => {
     if (!choice) return;
+    const same = card && productKey(card) === productKey(choice);
     const result = await save({
       id: card?.publicId,
       data: {
         issuerCode: choice.issuerCode,
         productCode: choice.productCode,
-        networkCode: choice.networks.includes(values.network) ? values.network : null,
+        // The form no longer asks for a network. An edit keeps one saved earlier for the same card.
+        networkCode: same ? card.networkCode : null,
         nickname: values.nickname.trim() || null,
       },
     });
@@ -53,21 +53,6 @@ export function CardDrawer({ products, initial, card, close, done }: Props) {
         <div className="dw-card-fields">
           <p>Choose a card name only. Never enter card numbers, PINs or security codes.</p>
           <ProductPicker products={products} selected={choice} choose={choose} />
-          {choice && (
-            <label>
-              Network (optional)
-              <select {...register('network')} disabled={!choice.networks.length}>
-                <option value="">
-                  {choice.networks.length ? 'Not sure' : 'Network unconfirmed'}
-                </option>
-                {choice.networks.map((n) => (
-                  <option key={n} value={n}>
-                    {networkName(n)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
           <label>
             Nickname (optional)
             <input
@@ -96,8 +81,4 @@ export function CardDrawer({ products, initial, card, close, done }: Props) {
       </form>
     </Drawer>
   );
-}
-
-function defaults(card: Saved | undefined) {
-  return { network: card?.networkCode ?? '', nickname: card?.nickname ?? '' };
 }

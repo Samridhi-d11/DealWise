@@ -46,10 +46,12 @@ function Entries({ entries }: { entries: WishlistEntry[] }) {
 function Entry({ entry }: { entry: WishlistEntry }) {
   const [change, { isLoading, isError }] = useSetWishlistMutation();
   return (
-    <li className="dw-card-item dw-wish">
+    <li className="dw-card-item dw-wish dw-tap">
       <div>
         <Heart size={20} fill="currentColor" aria-hidden="true" />
-        <Link to={searchLink(entry.product, entry.variant)}>{entry.product}</Link>
+        <Link className="dw-cover" to={searchLink(entry.product, entry.variant)}>
+          {entry.product}
+        </Link>
         {entry.variant && <p>{entry.variant}</p>}
         {entry.total !== null && entry.observedAt ? (
           <p className="dw-wish-price">

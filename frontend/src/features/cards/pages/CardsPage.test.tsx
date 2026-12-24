@@ -11,8 +11,8 @@ import type { Saved, Product } from '../api/cardsApi';
 const debit = { issuerCode: 'SBI', productCode: 'GLOBAL' };
 const credit = { issuerCode: 'ICICI', productCode: 'AMAZON' };
 const products: Product[] = [
-  { ...debit, issuer: 'State Bank', type: 'Debit', name: 'Global', networks: ['VISA', 'RUPAY'] },
-  { ...credit, issuer: 'ICICI Bank', type: 'Credit', name: 'Amazon Pay', networks: [] },
+  { ...debit, issuer: 'State Bank', type: 'Debit', name: 'Global' },
+  { ...credit, issuer: 'ICICI Bank', type: 'Credit', name: 'Amazon Pay' },
 ];
 const selection = { ...debit, networkCode: 'VISA', nickname: 'Travel' };
 const card = { ...selection, publicId: crypto.randomUUID() };
@@ -21,7 +21,6 @@ const empty = { data: '', status: 204 };
 const failure = (status: number) => ({ isAxiosError: true, response: { status } });
 const button = (name: string) => screen.getByRole('button', { name });
 const find = (text: string) => screen.findByText(text, {}, { timeout: 4000 });
-const network = () => screen.getByRole('combobox', { name: /Network/ });
 const nickname = () => screen.getByPlaceholderText('e.g. Everyday');
 
 function open(rows: Saved[] = [], mode = 'cards') {
@@ -64,7 +63,7 @@ test('DW-023-AC02 | Profile opens multiple saved cards and returns to profile', 
   );
   await user.click(await find('Manage cards'));
   expect(await find('Debit · Visa')).toBeVisible();
-  expect(screen.getByText('Credit · Network unconfirmed')).toBeVisible();
+  expect(screen.getByText('Credit')).toBeVisible();
   await user.click(await find('Back to profile'));
   expect(await find('Manage cards')).toBeVisible();
 });
@@ -84,7 +83,7 @@ test('DW-023-AC04 | Search and filter only matching products', async () => {
   expect(screen.getByText(/No matching cards/)).toBeVisible();
   await user.click(button('Debit'));
   await user.click(screen.getByRole('radio', { name: /Global/ }));
-  expect(screen.getByRole('option', { name: 'RuPay' })).toBeVisible();
+  expect(screen.queryByText(/Network/)).not.toBeInTheDocument();
   await user.clear(screen.getByRole('searchbox'));
   await user.type(screen.getByRole('searchbox'), 'state glob');
   expect(screen.getByRole('radio', { name: /Global/ })).toBeVisible();
@@ -96,33 +95,40 @@ test('DW-023-AC04 | Search and filter only matching products', async () => {
 test('DW-023-AC05 | Save by catalog reference and reload the list', async () => {
   const { user, api } = await drawer();
   await user.click(screen.getByRole('radio', { name: /Global/ }));
-  await user.selectOptions(network(), 'VISA');
   await user.type(nickname(), ' Travel ');
   api.mockResolvedValueOnce(empty).mockResolvedValue(response([card]));
   await user.click(button('Save card'));
   expect(await find('Travel')).toBeVisible();
-  expect(api.mock.calls[1]?.[0]).toMatchObject({ url: 'cards', method: 'POST', data: selection });
-  expect(api.mock.calls[1]?.[0].data).toEqual(selection);
+  expect(api.mock.calls[1]?.[0]).toMatchObject({ url: 'cards', method: 'POST' });
+  expect(api.mock.calls[1]?.[0].data).toEqual({ ...selection, networkCode: null });
   expect(api).toHaveBeenCalledTimes(3);
 });
 test('DW-023-AC06 | Editing to a different product clears the old network', async () => {
   const { user, api } = await drawer(true);
-  expect(network()).toHaveValue('VISA');
   await user.type(screen.getByRole('searchbox'), 'amazon');
   await user.click(screen.getByRole('radio'));
-  expect(network()).toBeDisabled();
   await user.clear(nickname());
   const data = { ...credit, networkCode: null, nickname: null };
   api
     .mockResolvedValueOnce(empty)
     .mockResolvedValue(response([{ ...data, publicId: card.publicId }]));
   await user.click(button('Save card'));
-  expect(await find('Credit · Network unconfirmed')).toBeVisible();
+  expect(await find('Amazon Pay')).toBeVisible();
   expect(api.mock.calls[1]?.[0]).toMatchObject({
     url: 'cards/' + card.publicId,
     method: 'PUT',
     data,
   });
+});
+test('Editing the nickname keeps a network saved earlier', async () => {
+  const { user, api } = await drawer(true);
+  await user.clear(nickname());
+  await user.type(nickname(), 'Daily');
+  api.mockResolvedValueOnce(empty);
+  await user.click(button('Save card'));
+  await waitFor(() =>
+    expect(api.mock.calls[1]?.[0].data).toEqual({ ...selection, nickname: 'Daily' }),
+  );
 });
 test('DW-023-AC07 | Numeric nicknames are blocked and duplicates preserve the form', async () => {
   const { user, api } = await drawer();
@@ -135,7 +141,7 @@ test('DW-023-AC07 | Numeric nicknames are blocked and duplicates preserve the fo
   await user.type(nickname(), 'Daily');
   api.mockRejectedValueOnce(failure(409));
   await user.click(button('Save card'));
-  expect(await find('You already saved this card and network.')).toBeVisible();
+  expect(await find('You already saved this card.')).toBeVisible();
   expect(nickname()).toHaveValue('Daily');
 });
 test('DW-023-AC08 | Cancel preserves the card and confirmation removes only the selected ID', async () => {

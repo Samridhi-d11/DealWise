@@ -29,6 +29,11 @@ export function Dialog({
         <Modal.Content
           aria-describedby={undefined}
           className={drawer ? 'dw-modal dw-drawer' : 'dw-modal'}
+          onEscapeKeyDown={(event) => {
+            // An open calendar closes itself first, so Escape does not discard the form.
+            if (event.target instanceof Element && event.target.closest('[data-own-escape]'))
+              event.preventDefault();
+          }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             if (origin instanceof HTMLElement && origin.isConnected && !origin.matches(':disabled'))
