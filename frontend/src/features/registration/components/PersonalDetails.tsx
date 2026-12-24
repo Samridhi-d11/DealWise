@@ -1,5 +1,8 @@
 import { Field } from '@/shared/components/Field';
+import { useRecheck } from '@/shared/hooks/useRecheck';
+
 export function PersonalDetails() {
+  useRecheck('password', 'confirmPassword');
   return (
     <div className="dw-fields">
       <Field
@@ -35,7 +38,7 @@ export function PersonalDetails() {
       <Field
         name="confirmPassword"
         label="Confirm password"
-        placeholder="Repeat password"
+        placeholder="Confirm your password"
         type="password"
         autoComplete="new-password"
       />

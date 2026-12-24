@@ -50,8 +50,26 @@ public sealed class AccountMigrationTests
         await migrator.MigrateAsync("AddMemberships");
         await VerifySchemaAsync(db, 5, 13);
         Assert.Equal(8, await db.Set<DealWise.Domain.Memberships.MembershipPlan>().CountAsync());
+        await migrator.MigrateAsync("AddProductListings");
+        await VerifySchemaAsync(db, 7, 20);
+        await migrator.MigrateAsync("AddOffers");
+        await VerifySchemaAsync(db, 8, 24);
+        // The model includes later columns, so constraints are checked on the latest schema.
+        await migrator.MigrateAsync();
+        await SavingsChecks.VerifyConstraintsAsync(db);
+        await migrator.MigrateAsync("AddOffers");
+        await migrator.MigrateAsync("AddShoppingLists");
+        await VerifySchemaAsync(db, 9, 26);
+        await migrator.MigrateAsync("AddWishlistAndHistory");
+        await VerifySchemaAsync(db, 10, 28);
+        await migrator.MigrateAsync("AddListingRatings");
+        await VerifySchemaAsync(db, 11, 29);
+        await ProductChecks.VerifyStorageAsync(scope.ServiceProvider);
+        await migrator.MigrateAsync("AddProductListings");
+        await VerifySchemaAsync(db, 7, 20);
         await migrator.MigrateAsync("AddCardBenefits");
         await VerifySchemaAsync(db, 6, 15);
+        Assert.Equal(7, await db.Set<DealWise.Domain.Memberships.Merchant>().CountAsync());
         await BenefitChecks.VerifyConstraintsAsync(db);
         await migrator.MigrateAsync("AddMemberships");
         await VerifySchemaAsync(db, 5, 13);
@@ -74,11 +92,13 @@ public sealed class AccountMigrationTests
         await migrator.MigrateAsync("0");
         await VerifySchemaAsync(db, 0, 0);
         await migrator.MigrateAsync();
-        await VerifySchemaAsync(db, 6, 15);
+        await VerifySchemaAsync(db, 13, 29);
         Assert.Empty(await db.Users.AsNoTracking().ToListAsync());
         await CardMigrationChecks.ImportAsync(db);
         await BenefitChecks.ImportAsync(db);
+        await SavingsChecks.ImportAsync(db);
         await RegistrationChecks.VerifyAsync(connection);
+        await SavingsChecks.ImportCurrentAsync(db);
     }
 
     private static async Task VerifyStoreAsync(IServiceProvider services, ApplicationUser original)

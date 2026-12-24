@@ -13,12 +13,16 @@ import type { Address } from '../types/address';
 type Props = { address: Address | undefined; close: () => void; done: (message: string) => void };
 function submitLabel(busy: boolean, editing: boolean) {
   if (busy) return 'Saving…';
-  return editing ? 'Update address' : 'Save address';
+  return editing ? 'Save address' : 'Save address';
 }
 export function AddressDrawer({ address, close, done }: Props) {
   const [discard, setDiscard] = useState(false);
   const [save] = useSaveAddressMutation();
-  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: defaults(address) });
+  const form = useForm<Values>({
+    mode: 'onTouched',
+    resolver: zodResolver(schema),
+    defaultValues: defaults(address),
+  });
   const { isDirty, isSubmitting, errors } = form.formState;
   function cancel() {
     if (isDirty) setDiscard(true);
@@ -39,7 +43,7 @@ export function AddressDrawer({ address, close, done }: Props) {
     done(address ? 'Address updated.' : 'Address added.');
   }
   return (
-    <Drawer title={address ? 'Edit address' : 'Add new address'} close={cancel} busy={isSubmitting}>
+    <Drawer title={address ? 'Edit address' : 'Add address'} close={cancel} busy={isSubmitting}>
       <FormProvider {...form}>
         <form
           className="address-form"

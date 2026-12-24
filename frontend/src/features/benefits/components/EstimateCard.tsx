@@ -41,18 +41,26 @@ function RateDetails({ rate }: { rate: Rate }) {
   );
 }
 
-export function EstimateCard({ card }: { card: CardEstimate }) {
+type Props = { card: CardEstimate; most: number };
+
+export function EstimateCard({ card, most }: Props) {
+  const value = card.estimate?.value ?? 0;
   return (
     <article className="dw-card-item">
       <div className="profile-row">
         <span>
           {card.issuer} {card.name}
         </span>
-        <small>{card.nickname ?? card.type}</small>
+        <small className="min-w-0 max-w-[50%] truncate">{card.nickname ?? card.type}</small>
       </div>
       {card.estimate ? (
         <>
           <h2>{worth(card.estimate)}</h2>
+          {value > 0 && (
+            <div className="dw-meter" aria-hidden="true">
+              <i style={{ width: `${(value / most) * 100}%` }} />
+            </div>
+          )}
           <RateDetails rate={card.estimate} />
         </>
       ) : (
@@ -66,9 +74,9 @@ export function EstimateCard({ card }: { card: CardEstimate }) {
         </>
       )}
       {card.withMembership && (
-        <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm">
+        <p className="dw-notice text-sm">
           {worth(card.withMembership)} with {card.withMembership.membership}. Add it under My
-          Memberships if you already have it.
+          memberships if you already have it.
         </p>
       )}
     </article>

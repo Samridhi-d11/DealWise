@@ -19,7 +19,7 @@ async function rejectedEdit() {
   const view = await drawer(true);
   await view.user.type(field('Address line 1'), ' B');
   view.api.mockRejectedValueOnce(conflict);
-  await view.user.click(button('Update address'));
+  await view.user.click(button('Save address'));
   await find(/already saved/);
   return view;
 }
@@ -90,7 +90,7 @@ test('DW-021-AC11 | Edit – Prefilled fields without PIN lookup', async () => {
 
 test('DW-021-AC12 | Check Update – Button disabled', async () => {
   await drawer(true);
-  expect(button('Update address')).toBeDisabled();
+  expect(button('Save address')).toBeDisabled();
 });
 
 test('DW-021-AC13 | Cancel and discard – Original remains', async () => {
@@ -98,7 +98,7 @@ test('DW-021-AC13 | Cancel and discard – Original remains', async () => {
   await user.type(field('City'), ' B');
   await user.click(button('Cancel'));
   await user.click(button('Discard'));
-  expect(await find(/Test City, Test State/)).toBeVisible();
+  expect(await find(/Test City, Kerala/)).toBeVisible();
   expect(api).toHaveBeenCalledTimes(1);
 });
 
@@ -123,11 +123,11 @@ test('DW-021-AC22 | Type state manually and retry – Manual correction preserve
   const { user, postal } = await drawer();
   await user.type(pin(), '560001');
   await find(/Lookup unavailable/);
-  await user.type(field('State'), 'Manual');
+  await user.selectOptions(field('State'), 'Goa');
   postal.mockResolvedValueOnce(suggestion('560001', 'Karnataka'));
   await user.click(button('Retry'));
   await find(/nearby post offices/);
-  expect(field('State')).toHaveValue('Manual');
+  expect(field('State')).toHaveValue('Goa');
 });
 
 test('DW-021-AC23 | Resolve older result last – Latest PIN wins', async () => {
@@ -146,6 +146,14 @@ test('DW-021-AC23 | Resolve older result last – Latest PIN wins', async () => 
   expect(field('State')).toHaveValue('Haryana');
 });
 
+test('Lookup spellings of a state still select it', async () => {
+  const { user, postal } = await drawer();
+  postal.mockResolvedValueOnce(suggestion('605001', 'Pondicherry'));
+  await user.type(pin(), '605001');
+  await find(/nearby post offices/);
+  expect(field('State')).toHaveValue('Puducherry');
+});
+
 test('DW-021-AC28 | Escape – Focus returns to opener', async () => {
   const { user } = await drawer();
   await user.keyboard('{Escape}');
@@ -158,7 +166,7 @@ test('DW-021-AC29 | Correct and save – Error clears and update succeeds', asyn
   expect(screen.queryByText(/already saved/)).not.toBeInTheDocument();
   const saved = { ...home, addressLine1: 'Fixture B2' };
   api.mockResolvedValueOnce({ data: saved }).mockResolvedValue({ data: [saved] });
-  await user.click(button('Update address'));
+  await user.click(button('Save address'));
   expect(await find(/^Fixture B2/)).toBeVisible();
   expect(api).toHaveBeenCalledWith(
     expect.objectContaining({ method: 'PUT', url: 'addresses/' + home.publicId }),

@@ -1,5 +1,5 @@
 import { AddressLines } from '@/shared/components/address/AddressLines';
-import { types } from '@/shared/validation/address';
+import { states, types } from '@/shared/validation/address';
 import { Field } from '@/shared/components/Field';
 export function AddressDetails() {
   return (
@@ -9,7 +9,8 @@ export function AddressDetails() {
       <Field
         name="state"
         label="State"
-        placeholder="Enter state or UT"
+        options={states}
+        placeholder="Select state or UT"
         autoComplete="address-level1"
       />
       <Field

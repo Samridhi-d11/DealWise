@@ -1,12 +1,9 @@
 import { z } from 'zod';
+import { email } from '@/shared/validation/account';
+
 export const loginSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .min(1, 'Enter your email address.')
-    .max(256)
-    .email('Enter a valid email address.'),
-  password: z.string().min(1, 'Enter your password.').max(128),
+  email,
+  password: z.string().min(1, 'Enter your password.').max(128, 'Use up to 128 characters.'),
   rememberMe: z.boolean(),
 });
 export type Credentials = z.infer<typeof loginSchema>;

@@ -1,34 +1,13 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import {
-  ArrowLeft,
-  CheckCircle2,
-  ChevronRight,
-  CreditCard,
-  BadgeCheck,
-  KeyRound,
-  MapPin,
-  Mail,
-  Phone,
-  Pencil,
-  Percent,
-  ShoppingBag,
-  UserRound,
-} from 'lucide-react';
+import { CheckCircle2, ChevronRight, KeyRound, Mail, Phone, Pencil, UserRound } from 'lucide-react';
+import { BackLink } from '@/shared/components/shell/BackLink';
 import { Button } from '@/shared/components/ui/button';
-import { LogoutButton } from '@/features/authentication/components/LogoutButton';
+import { ProfileLinks } from '../components/ProfileLinks';
 import type { Profile } from '@/features/authentication/sessionSlice';
 import { EditDetails } from '../components/EditDetails';
 import { ChangePassword } from '../components/ChangePassword';
+import { firstInitial } from '@/shared/utils/firstInitial';
 import './profile.css';
-
-function initials(name: string) {
-  const words = name.trim().split(/\s+/);
-  return [words[0], words.length > 1 ? words.at(-1) : undefined]
-    .map((word) => Array.from(word ?? '')[0])
-    .join('')
-    .toUpperCase();
-}
 
 function Details({ user }: { user: Profile }) {
   return (
@@ -65,21 +44,10 @@ export function ProfilePage({ user }: { user: Profile }) {
   const cancel = () => setMode('view');
   return (
     <div className="dw-profile">
-      <title>My profile · DealWise</title>
-      <header>
-        <nav>
-          <Link className="dw-brand" to="/home">
-            <ShoppingBag size={29} />
-            DealWise
-          </Link>
-          <Link className="profile-home" to="/home">
-            <ArrowLeft size={17} />
-            Back to home
-          </Link>
-        </nav>
-      </header>
+      <title>Profile · DealWise</title>
       <main>
-        <h1>My profile</h1>
+        <BackLink to="/home">Back to home</BackLink>
+        <h1 tabIndex={-1}>Profile</h1>
         <p className="text-muted-foreground">Manage your personal information and password.</p>
         {mode === 'saved' && (
           <p role="status" className="profile-saved">
@@ -89,7 +57,7 @@ export function ProfilePage({ user }: { user: Profile }) {
         )}
         <section>
           <div className="profile-summary">
-            <span aria-hidden="true">{initials(user.fullName)}</span>
+            <span aria-hidden="true">{firstInitial(user.fullName)}</span>
             <div className="min-w-0">
               <strong>{user.fullName}</strong>
               <p>{user.email}</p>
@@ -135,59 +103,7 @@ export function ProfilePage({ user }: { user: Profile }) {
             </div>
           )}
         </section>
-        <LogoutButton disabled={editing || changing} />
       </main>
     </div>
-  );
-}
-
-function ProfileLinks() {
-  return (
-    <>
-      {[
-        {
-          heading: 'My Cards',
-          icon: CreditCard,
-          label: 'Credit and debit cards',
-          to: '/cards',
-          action: 'Manage cards',
-        },
-        {
-          heading: 'My Memberships',
-          icon: BadgeCheck,
-          label: 'Shopping memberships',
-          to: '/memberships',
-          action: 'Manage memberships',
-        },
-        {
-          heading: 'Card benefits',
-          icon: Percent,
-          label: 'What each card can earn',
-          to: '/benefits',
-          action: 'Check benefits',
-        },
-        {
-          heading: 'Delivery addresses',
-          icon: MapPin,
-          label: 'Saved addresses',
-          to: '/addresses',
-          action: 'Manage addresses',
-        },
-      ].map(({ heading, icon: Icon, label, to, action }) => (
-        <section className="profile-body" key={to}>
-          <h2>{heading}</h2>
-          <div className="profile-row profile-security">
-            <span>
-              <Icon size={18} />
-              {label}
-            </span>
-            <Link className="profile-home" to={to}>
-              {action}
-              <ChevronRight size={17} />
-            </Link>
-          </div>
-        </section>
-      ))}
-    </>
   );
 }

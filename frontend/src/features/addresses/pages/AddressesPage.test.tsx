@@ -27,7 +27,7 @@ test('DW-021-AC01 | Open addresses – Login shown without loading private data'
 test('DW-021-AC02 | Follow Manage addresses – Address list opens', async () => {
   const { user } = openPage([home], '/profile');
   await user.click(await find('Manage addresses'));
-  expect(await find('My addresses')).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'Addresses' })).toBeVisible();
 });
 
 test('DW-021-AC03 | Load the list – Default appears first with badge', async () => {
@@ -102,7 +102,7 @@ test('DW-021-AC20 | Check Delete – Disabled with explanation', async () => {
 
 test('DW-021-AC24 | Retry – Addresses loaded', async () => {
   const { user } = openPage([home], '/addresses', { isAxiosError: true });
-  await find(/Could not refresh/);
+  await find(/Couldn’t refresh/);
   await user.click(button('Retry'));
   expect(await find(/^Fixture/)).toBeVisible();
 });
@@ -157,5 +157,5 @@ test('DW-021-AC30 | Follow Back to profile – Profile opens', async () => {
   const { user } = openPage();
   await find(/^Fixture/);
   await user.click(screen.getByRole('link', { name: 'Back to profile' }));
-  expect(await find('My profile')).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'Profile' })).toBeVisible();
 });

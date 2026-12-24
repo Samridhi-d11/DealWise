@@ -2,7 +2,7 @@
 
 DealWise is a shopping assistant in development for shoppers in India. It will compare the same product variant across retailers and show two figures side by side — **what you pay at checkout** and **what the purchase may cost after cashback and rewards**.
 
-**Project status · Phase 0 complete** — The React connection screen calls the local ASP.NET Core health endpoint. See [foundation checks](docs/development/foundation.md) and [configuration and secrets](docs/development/configuration.md). The [database blueprint](database/README.md) has been approved. Persistence and shopping features are pending.
+**Project status** — Accounts, addresses, cards, memberships and card benefits are accepted. Search, savings, lists, wishlist, history, ratings and price history are built and await review. Nothing is deployed. See the [roadmap](docs/ROADMAP.md), [configuration and secrets](docs/development/configuration.md) and [release readiness](docs/development/release-readiness.md).
 
 ## The problem
 
@@ -14,7 +14,7 @@ A lower listing price can become a more expensive purchase once delivery fees, c
 - **Personalized savings** — Evaluate eligible coupons, card benefits, memberships and gift cards. Show which offers can be combined and how each affects the total.
 - **Shopping lists** — Compare a single-store basket with split orders while respecting the amount the shopper can pay today.
 - **Purchase timing** — Show the lowest and highest observed prices over the past 12 months, the percentage above the low and any gaps in historical coverage.
-- **Product research** — Compare retailer ratings, review summaries and similar products. Save products to a wishlist or revisit earlier searches.
+- **Product research** — Compare retailer ratings and review summaries. Save products to a wishlist or revisit earlier searches.
 
 ## Architecture
 

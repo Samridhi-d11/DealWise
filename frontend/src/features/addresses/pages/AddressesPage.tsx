@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Plus, ShoppingBag } from 'lucide-react';
+import { CheckCircle2, Plus } from 'lucide-react';
+import { BackLink } from '@/shared/components/shell/BackLink';
 import { Button } from '@/shared/components/ui/button';
 import { useGetAddressesQuery, useSelectDefaultMutation } from '../api/addressesApi';
 import { AddressList } from '../components/AddressList';
@@ -35,22 +35,11 @@ export default function AddressesPage() {
   const busy = isFetching || selecting;
   return (
     <div className="dw-profile address-page">
-      <title>My addresses · DealWise</title>
-      <header>
-        <nav>
-          <Link className="dw-brand" to="/home">
-            <ShoppingBag size={29} />
-            DealWise
-          </Link>
-          <Link className="profile-home" to="/profile">
-            <ArrowLeft size={17} />
-            Back to profile
-          </Link>
-        </nav>
-      </header>
+      <title>Addresses · DealWise</title>
       <main>
+        <BackLink to="/profile">Back to profile</BackLink>
         <div className="profile-row">
-          <h1 tabIndex={-1}>My addresses</h1>
+          <h1 tabIndex={-1}>Addresses</h1>
           <Button onClick={() => open({ mode: 'add' })} disabled={busy || isError}>
             <Plus size={17} />
             Add address

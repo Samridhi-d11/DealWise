@@ -6,7 +6,10 @@ export type Details = z.infer<typeof detailsSchema>;
 
 export const passwordSchema = z
   .object({
-    currentPassword: z.string().min(1, 'Enter your current password.').max(128),
+    currentPassword: z
+      .string()
+      .min(1, 'Enter your current password.')
+      .max(128, 'Use up to 128 characters.'),
     newPassword: password,
     confirmPassword: z.string().min(1, 'Confirm your new password.'),
   })
@@ -17,5 +20,7 @@ export const passwordSchema = z
   .refine((v) => v.newPassword === v.confirmPassword, {
     path: ['confirmPassword'],
     message: 'Passwords do not match.',
+    // Shown as soon as both are typed, even while other fields still need work.
+    when: ({ value }) => Boolean((value as { confirmPassword?: string }).confirmPassword),
   });
 export type PasswordFields = z.infer<typeof passwordSchema>;

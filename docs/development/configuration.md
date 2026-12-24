@@ -63,7 +63,7 @@ issuers, ten products, three networks and five product-network pairs. Re-running
 the import adds no duplicates. Refreshing the collector fixture alone does not
 change the reviewed SQL. Review later source changes before updating reference data.
 
-Sign in and open My profile → Manage cards or `/cards`. Search for Global,
+Sign in and open Profile → Manage cards or `/cards`. Search for Global,
 choose Debit and select Visa. Save, reload, edit the nickname and confirm removal.
 The eight products without confirmed network pairs accept an unknown network only.
 No payment credentials or benefit calculations are required.
@@ -82,7 +82,7 @@ local app account, grant SELECT on merchants and membership_plans and SELECT,
 INSERT, UPDATE and DELETE on user_memberships. Use the development database
 check above to confirm migration history and read access. No API keys are needed.
 
-Open My profile → Manage memberships at `/memberships`. Choose a plan,
+Open Profile → Manage memberships at `/memberships`. Choose a plan,
 save a past expiry and check for Expired. Renew by changing the date to today
 or clearing it. Reload to see Active. Cancel removal before confirming it.
 Expiry is inclusive through the selected date in India, evaluated on each list
@@ -104,6 +104,34 @@ Without Database:Password, persistence stays disabled. The health-only host stil
 | MailKit | Mailpit on localhost port 1025, inbox on 8025 | No local password. Use Email:Password only for authenticated mail |
 | External providers | Providers:{name}:Enabled, timeout, model or limits | Providers:{name}:ApiKey |
 
+### DW-027 · Product search providers
+
+Search stays off until a source is enabled. Run `./scripts/set-provider-key.ps1 -Provider SerpApi`
+in a private terminal. It saves the key in DealWise.Api User Secrets, turns the provider on and makes no search.
+Use `-Provider Tavily` or `-Provider Gemini` for the optional ones.
+
+| Setting | Use |
+| --- | --- |
+| `Providers:SerpApi:Enabled`, `Providers:SerpApi:ApiKey` | Finds store pages. One credit per new search, plus one Google Shopping lookup when a price or variant is unclear |
+| `Providers:Tavily:Enabled`, `Providers:Tavily:ApiKey` | Optional. Reads up to five store pages per search when a price or variant is unclear. Without it, most Google Shopping prices stay unconfirmed |
+| `Providers:Gemini:Enabled`, `Providers:Gemini:ApiKey`, `Providers:Gemini:Model` | Optional. Reads reviews and offers from store pages, which also needs Tavily, and suggests a spelling when a search finds nothing |
+| `Providers:Keepa` | `Enabled`, `ApiKey`, `TimeoutSeconds`. Paid Keepa API: earlier Amazon prices for the history chart, saved as provider KEEPA |
+| `PriceHistory:Sample` | Invented earlier prices, marked as sample on screen and stored as provider DEMO. Development only |
+| `Providers:Sample:Enabled` | Invented products for local review. Development only and ignored when SerpApi is enabled |
+
+Identical searches are served from memory for 15 minutes. Each account can search 15 times a minute.
+Only the typed product text is sent to a provider. Accounts, addresses and PIN codes never are.
+**Check reviews and offers** runs only when the shopper presses it. It uses one SerpApi credit for the Amazon page,
+one Tavily extraction for up to four other stores and one Gemini request for each of those pages. The answer stays in
+memory for 24 hours, or 15 minutes when a store could not be read. Each account can check five times a minute.
+Gemini receives public page text and the typed product name, never links, email addresses or long numbers. Google may
+use free-tier requests to improve its products.
+
+The API stops at startup when an enabled provider has no key.
+
+A lost connection or a server fault is tried once more. A refused key, a used-up quota and a timeout are not,
+because they would fail or cost again. After repeated faults within a minute the provider is paused for 30 seconds.
+
 Use separate provider sections for SerpApi, Tavily, Gemini, YouTube, Keepa and any approved coupon service. Default each to disabled. Register outbound clients only for enabled integrations and validate their required credentials and positive bounded timeouts before use. Disabled providers must make no calls. Keep provider-specific settings alongside their modules.
 
 Keep administrator credentials outside application configuration. Use separate identities for runtime CRUD, approved EF migrations and disposable integration tests. The API must never acquire schema administration privileges. Require a positive check of server, disposable database name and test identity before any future database tests. Fail closed if the test target cannot be verified.
@@ -118,8 +146,16 @@ Review staged paths and diffs before each commit. If a real credential is expose
 
 ## Address management (DW-021)
 
-The authenticated address list is available at /addresses via My profile. The API serves /api/v1/addresses and uses the existing account database. No new migration is needed. Run scripts/test-mysql.ps1 -Accounts to check ownership, duplicate writes and rollback on isolated MySQL.
+The authenticated address list is available at /addresses via Profile. The API serves /api/v1/addresses and uses the existing account database. No new migration is needed. Run scripts/test-mysql.ps1 -Accounts to check ownership, duplicate writes and rollback on isolated MySQL.
 
 PIN suggestions are disabled by default. For a development API process only, set the environment variable PostalCodes__Enabled to true before starting the API. Unset it afterwards. Only the six-digit PIN goes to api.postalpincode.in. Never include a saved address in a provider request. Successful suggestions are cached in memory for 24 hours. The provider times out after three seconds. State and district suggestions remain editable. City is entered manually. Disabled or unavailable lookup never blocks a valid manual entry.
 
 The optional public lookup is limited to 30 requests per minute per IP. Per-account limits per minute are 60 reads, 10 adds, 20 edits, 10 deletes and 20 default selections. Concurrent ordinary edits use the last successful save. Address data stays in memory until leaving the page or ending the session.
+
+## Gift card offers
+
+Apply migration `AddVoucherConditions` (after approval), then import `database/reference/gift-cards.sql` after
+`initial-cards.sql`. It adds Hubble and GyFTR discounts read on
+23 December 2026, valid for one month. Only rates read on the seller's brand page are counted in savings estimates.
+Then run `hubble-gift-cards.sql` and `gyftr-gift-cards.sql`, in that order, for both sellers' rates read on
+24 December 2026.

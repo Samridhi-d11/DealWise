@@ -30,9 +30,9 @@ The Phase 0.4 local review approved the connection overview. The tooling smoke t
 | DW-016-AC02 | Signup, Personal details | Toggle password visibility by keyboard | Confirmation remains masked | Phase 2.2 | [Test][signup] |
 | DW-016-AC03 | Signup, Completed address | Go back and continue | Both steps retain values | Phase 2.2 | [Test][signup] |
 | DW-016-AC04 | Signup, Delivery address | Submit missing fields and invalid PIN | No request is sent | Phase 2.2 | [Test][signup] |
-| DW-016-AC05 | Signup, Valid Office address | Submit twice | One request without confirmation, then success | Phase 2.2 | [Test][signup] |
-| DW-016-AC06 | Signup, Duplicate email | Correct email and resubmit | Address retained and account created | Phase 2.2 | [Test][signup] |
-| DW-016-AC07 | Signup, Network failure | Retry | Error clears on success | Phase 2.2 | [Test][signup] |
+| DW-016-AC05 | Signup, Valid Office address | Submit twice | One signup request without confirmation, then logged in to home | Phase 2.2 | [Test][signup] |
+| DW-016-AC06 | Signup, Duplicate email | Correct email and resubmit | Address retained, account created and logged in | Phase 2.2 | [Test][signup] |
+| DW-016-AC07 | Signup, Network failure | Retry | Error clears, then logged in to home | Phase 2.2 | [Test][signup] |
 | DW-019-AC01 | Signed out | Open /home | One refresh check and redirect to login | Phase 2.3 | [Test][sessions] |
 | DW-019-AC02 | Login form | Submit invalid details and toggle visibility | Inline errors and reversible masking | Phase 2.3 | [Test][sessions] |
 | DW-019-AC03 | Invalid credentials | Retry with Remember me | Correct request and signed-in welcome | Phase 2.3 | [Test][sessions] |
@@ -107,6 +107,22 @@ Run `./scripts/test-mysql.ps1 -Accounts` for the authenticated API, ownership is
 duplicate protection, network validation and repeatable catalog import.
 On Linux or macOS run `./scripts/test-mysql.sh` after `dotnet restore`. It needs MySQL 8.0
 binaries on PATH, starts a throwaway loopback server on a random port and removes it afterwards.
+
+### Browser tests
+
+On Linux or macOS build the backend, run `npm ci` and `npx playwright install chromium` in frontend, then
+`./scripts/test-e2e.sh`. It covers signup, login, exact-variant search, membership savings, store reviews and a list
+plan with invented products. Ports 3306, 5091 and 5173 must be free, so stop an installed MySQL server first. Every
+paid provider is switched off for the run. Set `E2E_BROWSER` to use an installed Chrome or Chromium.
+
+The [Checks workflow](../../.github/workflows/checks.yml) runs the frontend, backend, MySQL and browser tests on each
+pull request without secrets.
+
+### Ten-product trial
+
+With live providers on and the API running, `./scripts/run-product-trial.ps1 -Report <folder>` searches ten real
+products and saves two CSV files with matches, prices, ratings, links and times. It asks before spending up to 20
+SerpApi credits and 10 Tavily requests. Compare each price with the store page by hand.
 
 ### My Memberships
 

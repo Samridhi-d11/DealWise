@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axios, { type AxiosAdapter } from 'axios';
 import { Provider } from 'react-redux';
@@ -6,9 +6,17 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { App } from '@/app/App';
 import { createAppStore } from '@/app/store/store';
+import { sessionExpired } from './sessionSlice';
 import { httpClient } from '@/shared/api/httpClient';
 
 const userInfo = { fullName: 'Sample Shopper', email: 'shopper@example.invalid' };
+const homeData: Record<string, unknown> = {
+  cards: { products: [], saved: [] },
+  memberships: [],
+  lists: [],
+  wishlist: [],
+  history: [],
+};
 const denied = { isAxiosError: true, response: { status: 401 } };
 const adapter = vi.fn<AxiosAdapter>();
 const header = { headers: { 'X-DealWise': '1' } };
@@ -31,7 +39,7 @@ beforeEach(async () => {
   adapter.mockReset().mockImplementation((config) =>
     Promise.resolve({
       config,
-      data: userInfo,
+      data: homeData[config.url ?? ''] ?? userInfo,
       status: 200,
       statusText: 'OK',
       headers: {},
@@ -138,7 +146,7 @@ test('DW-019-AC06 | failed logout displays retry feedback and preserves the sess
   await home();
   post.mockRejectedValueOnce(new Error('offline'));
   await user.click(button('Log out'));
-  expect(await screen.findByRole('alert')).toHaveTextContent('Could not log out.');
+  expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t log out.');
   expect(store.getState().session.profile).toEqual(userInfo);
   post.mockResolvedValueOnce({ status: 204 });
   await user.click(button('Log out'));
@@ -152,7 +160,8 @@ test('DW-019-AC07 | an expired access token triggers one refresh and one retry',
   const { post } = open('/home', true);
   post.mockResolvedValueOnce(issue());
   await home();
-  expect(adapter).toHaveBeenCalledTimes(2);
+  // Home also loads its own tiles, so count only the profile request that was refused.
+  expect(adapter.mock.calls.filter(([config]) => config.url === 'auth/me')).toHaveLength(2);
   expect(post).toHaveBeenCalledTimes(2);
   const first = adapter.mock.calls[0]?.[0].headers.get('Authorization');
   const second = adapter.mock.calls[1]?.[0].headers.get('Authorization');
@@ -191,4 +200,26 @@ test('DW-019-AC10 | another tab logging out clears the welcome page', async () =
   } finally {
     channel.close();
   }
+});
+
+test('Logging in returns to the page a signed-out visitor asked for', async () => {
+  const { user, post } = open('/cards');
+  await welcome();
+  post.mockResolvedValueOnce(issue());
+  await user.type(input('Email address'), userInfo.email);
+  await user.type(input('Password'), crypto.randomUUID());
+  await user.click(button('Log in'));
+  await waitFor(() => expect(screen.getByTestId('current-path')).toHaveTextContent('/cards'));
+});
+
+test('A session that ends by itself is explained and returns to the same page', async () => {
+  const { user, post, store } = open('/login', true);
+  await home();
+  act(() => void store.dispatch(sessionExpired()));
+  expect(await screen.findByText(/Your session ended/)).toBeVisible();
+  post.mockResolvedValueOnce(issue());
+  await user.type(input('Email address'), userInfo.email);
+  await user.type(input('Password'), crypto.randomUUID());
+  await user.click(button('Log in'));
+  await waitFor(() => expect(screen.getByTestId('current-path')).toHaveTextContent('/home'));
 });

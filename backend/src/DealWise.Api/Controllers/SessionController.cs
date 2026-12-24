@@ -5,6 +5,7 @@ using DealWise.Application.Accounts;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace DealWise.Api.Controllers;
 
@@ -16,7 +17,7 @@ public sealed class SessionController(
 {
     private const string CookieName = "dw.refresh";
 
-    [HttpPost("login")]
+    [HttpPost("login"), EnableRateLimiting("sign-in")]
     public async Task<IActionResult> Login(LoginRequest request, CancellationToken token)
     {
         if (!TrustedRequest()) return StatusCode(403);
@@ -26,7 +27,7 @@ public sealed class SessionController(
         return session is null ? Unauthorized() : SignedIn(session);
     }
 
-    [HttpPost("refresh")]
+    [HttpPost("refresh"), EnableRateLimiting("session")]
     public async Task<IActionResult> Refresh(CancellationToken token)
     {
         if (!TrustedRequest()) return StatusCode(403);
@@ -50,7 +51,7 @@ public sealed class SessionController(
     }
 
     [Authorize]
-    [HttpPost("change-password")]
+    [HttpPost("change-password"), EnableRateLimiting("sign-in")]
     public async Task<IActionResult> ChangePassword(ChangePasswordRequest request,
         [FromServices] IValidator<ChangePasswordRequest> passwordValidator, CancellationToken token)
     {

@@ -11,8 +11,13 @@ DW-015 · [Phase 2.1 account persistence](diagrams/account-persistence-erd.md) i
 | 5 | AddMemberships | merchants, membership_plans, user_memberships |
 | 5a | AddMerchantLinks | merchant_domains, card_partners (deferred) |
 | 6 | AddCardBenefits | reward_programs, card_benefits (card_benefit_rules deferred to categories) |
+| 6a | AddProductListings | merchant_domains, products, product_variants, merchant_listings, listing_price_observations. Replaces the parts of 7 and 8 that search needs |
 | 7 | AddProductCatalog | categories, brands, products, product_variants, product_images, attribute_definitions, variant_attributes, product_identifiers |
 | 8 | AddListingsAndObservations | data_providers, merchant_listings, listing_price_observations, listing_availability |
+| 8a | AddOffers | offers, offer_products, offer_stacking_rules, voucher_offers. Replaces the parts of 9 and 10 in use |
+| 8b | AddShoppingLists | shopping_lists, shopping_list_items. Replaces the list part of 12 |
+| 8c | AddWishlistAndHistory | wishlist_items, search_history. Replaces those parts of 11 and 12 |
+| 8d | AddListingRatings | listing_ratings. Replaces that part of 14 |
 | 9 | AddPromotions | offers, coupons, offer_merchants, offer_banks, offer_cards, offer_categories, offer_product_variants, offer_memberships, offer_rules, offer_tiers, offer_stacking_rules |
 | 10 | AddVouchers | gift_card_providers, gift_card_offers, gift_card_denominations |
 | 11 | AddComparisons | search_history, comparisons, comparison_results, comparison_discounts |

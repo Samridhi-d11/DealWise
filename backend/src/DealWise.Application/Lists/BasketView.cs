@@ -1,0 +1,14 @@
+using DealWise.Application.Savings;
+
+namespace DealWise.Application.Lists;
+
+public sealed record PlannedItem(string Product, string Variant, int Quantity, decimal UnitPrice, string Url);
+
+public sealed record PlannedOrder(string Merchant, PlannedItem[] Items, decimal Goods, decimal Delivery,
+    decimal Payable, decimal Effective, string? Card, SavingStep[] Steps, StoreMembership[] Memberships);
+
+public sealed record PlanTotal(string[] Merchants, decimal Payable, decimal Later, decimal Effective, bool WithinBudget);
+
+// Unpriced items have no complete price from the last 24 hours and are left out of every total.
+public sealed record BasketView(PlanTotal? Best, PlanTotal? OneStore, bool IsExact, bool SharedLimit,
+    PlannedOrder[] Orders, ListItem[] Unpriced);

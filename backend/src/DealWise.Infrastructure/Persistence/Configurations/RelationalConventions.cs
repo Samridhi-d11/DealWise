@@ -36,7 +36,9 @@ internal static class RelationalConventions
             {
                 var parent = fk.PrincipalEntityType.GetTableName();
                 var role = fk.Properties[0].GetColumnName();
-                fk.SetConstraintName($"fk_{table}_{parent}_{role}");
+                var name = $"fk_{table}_{parent}_{role}";
+                // MySQL limits identifiers to 64 characters. The column already names the parent.
+                fk.SetConstraintName(name.Length <= 64 ? name : $"fk_{table}_{role}");
             }
         }
     }

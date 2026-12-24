@@ -14,10 +14,17 @@ builder.Host.UseDefaultServiceProvider(options =>
     options.ValidateOnBuild = true;
 });
 
+builder.WebHost.ConfigureKestrel(server =>
+{
+    server.AddServerHeader = false;
+    server.Limits.MaxRequestBodySize = SecurityHeaders.MaximumBody;
+});
+
 builder.Services.AddApplication().AddInfrastructure();
 AccessTokens.Configure(builder);
 builder.Services.AddControllers();
 builder.Services.AddPostalLookup();
+builder.AddProductSearch();
 builder.Services.AddRateLimiter(RequestLimits.Configure);
 builder.Services.AddProblemDetails(options =>
     options.CustomizeProblemDetails = details =>
@@ -49,6 +56,7 @@ if (app.Environment.IsDevelopment() && args.Contains("--check-database"))
 }
 
 app.UseMiddleware<RequestDiagnosticsMiddleware>();
+app.UseSecurityHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 if (app.Environment.IsDevelopment() &&

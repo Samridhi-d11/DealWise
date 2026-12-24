@@ -10,10 +10,10 @@ export function feedback(error: unknown) {
   const result = z
     .object({ status: z.union([z.number(), z.string()]), code: z.string().optional() })
     .safeParse(error);
-  if (!result.success) return 'Could not confirm this change. Refresh your list before retrying.';
+  if (!result.success) return 'Couldn’t confirm this change. Refresh your list before retrying.';
   const { status, code } = result.data;
   if (code && Object.hasOwn(messages, code)) return messages[code] ?? 'Refresh and retry.';
   if (status === 400) return 'Check the address fields and try again.';
   if (status === 429) return 'Too many requests. Please wait a minute and try again.';
-  return 'Could not confirm this change. Refresh your list before retrying.';
+  return 'Couldn’t confirm this change. Refresh your list before retrying.';
 }

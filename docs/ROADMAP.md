@@ -16,13 +16,14 @@ Deliver one small, verified change per branch. Each row represents a milestone. 
 | 1 | Provider feasibility before paid commitments | Test one exact phone, shoe size and skincare pack against merchant pages. Record PIN, latency, cost, missing fields and variant errors. Never rank unknown totals. |
 | 2 | Identity and addresses | Register, sign in, reset, edit profile, switch default PIN. Prove owner isolation. |
 | 3 | Card catalog and My Cards | [3.1 Catalog evidence and schema review](../database/diagrams/my-cards.md). 3.4 [Dated benefits](../database/diagrams/card-benefits.md) cover Prime and fallback rates for two cards and passed local review. |
-| 4 | Search and compare | Name and URL input, validated variants, delivery status, up to three direct merchants and handoff links |
-| 5 | Offers and payments | Coupons, bank promotions, vouchers and rewards. Test exclusions, caps, order of application and payable vs effective totals. |
-| 6 | Lists and budget | Quantities, thresholds and split orders. Verify against exhaustive results for small baskets. |
-| 7 | Wishlist and search history | Save, reopen and delete user-owned records |
-| 8 | Reviews and alternatives | Merchant-specific counts, evidence-backed sentiment and comparable alternatives |
-| 9 | Price history | Trailing 12 months, partial coverage, low, high, percent above low and rule-based suggestion only |
-| 10 | Release readiness | Accessibility, security, performance, deployment and tested recovery |
+| 4 | Search and compare | Name and URL input, validated variants, delivery status, up to three direct merchants and handoff links. [DW-027](../database/diagrams/product-search.md) awaits review |
+| 5 | Offers and payments | Coupons, bank promotions, vouchers and rewards. Test exclusions, caps, order of application and payable vs effective totals. [DW-028](../database/diagrams/offers.md) awaits review |
+| 6 | Lists and budget | Quantities, thresholds and split orders. Verify against exhaustive results for small baskets. [DW-029](../database/diagrams/shopping-lists.md) awaits review |
+| 7 | Wishlist and search history | Save, reopen and delete user-owned records. [DW-030](../database/diagrams/wishlist-history.md) awaits review |
+| 8 | Reviews | Merchant-specific counts and evidence-backed sentiment. [DW-031](../database/diagrams/ratings.md) awaits review. Review topics and offers are read from store pages on request |
+| 9 | Price history | Trailing 12 months, partial coverage, low, high, percent above low and rule-based suggestion only. [DW-032](../database/diagrams/price-history.md) awaits review |
+| 10 | Release readiness | Accessibility, security, performance, deployment and tested recovery. [DW-033](development/release-readiness.md) awaits review without deployment |
+| UI | Interface redesign | One menu on every signed-in page, a home dashboard and visual price breakdowns. DW-034 and login with signup in the same style, DW-035, await review |
 
 ## Phase 1.1 · Product discovery
 

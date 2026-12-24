@@ -14,6 +14,7 @@ export function EditDetails({ user, cancel, saved }: Props) {
   const dispatch = useDispatch();
   const endSession = useEndSession();
   const form = useForm<Details>({
+    mode: 'onTouched',
     resolver: zodResolver(detailsSchema),
     defaultValues: { fullName: user.fullName, mobile: user.mobile },
   });
@@ -31,7 +32,7 @@ export function EditDetails({ user, cancel, saved }: Props) {
         endSession();
         return;
       }
-      form.setError('root', { message: 'Could not save changes. Please try again.' });
+      form.setError('root', { message: 'Couldn’t save changes. Please try again.' });
     }
   }
   return (

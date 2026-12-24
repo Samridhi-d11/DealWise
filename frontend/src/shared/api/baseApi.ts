@@ -1,4 +1,4 @@
-import { signedOut } from '@/features/authentication/sessionSlice';
+import { sessionExpired } from '@/features/authentication/sessionSlice';
 import axios, { type AxiosError, type AxiosRequestConfig } from 'axios';
 import { createApi, type BaseQueryFn } from '@reduxjs/toolkit/query/react';
 import { httpClient } from './httpClient';
@@ -8,7 +8,7 @@ interface ApiFailure {
   status: number | 'NETWORK' | 'TIMEOUT' | 'INVALID_RESPONSE';
 }
 
-type Request = Pick<AxiosRequestConfig, 'method' | 'params' | 'data'> & {
+type Request = Pick<AxiosRequestConfig, 'method' | 'params' | 'data' | 'timeout'> & {
   url: string;
   authenticated?: boolean;
 };
@@ -37,7 +37,7 @@ const axiosQuery: BaseQueryFn<Request, unknown, ApiFailure> = async (
   } catch (error) {
     if (!axios.isAxiosError(error)) throw error;
     const status = errorStatus(error);
-    if (authenticated && status === 401) dispatch(signedOut());
+    if (authenticated && status === 401) dispatch(sessionExpired());
     return { error: failure(status, error.response?.data) };
   }
 };

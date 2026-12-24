@@ -3,7 +3,7 @@ import { addressFields, typeIds, types } from '@/shared/validation/address';
 import type { Address, AddressInput } from '../types/address';
 export const schema = addressFields
   .extend({
-    district: z.string().trim().max(100),
+    district: z.string().trim().max(100, 'Use up to 100 characters.'),
     customLabel: z.string().trim(),
     makeDefault: z.boolean(),
   })

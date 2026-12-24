@@ -1,11 +1,12 @@
+import { LoadState } from '@/shared/components/LoadState';
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
-import { CatalogHeader } from '@/shared/components/account/CatalogHeader';
+import { BackLink } from '@/shared/components/shell/BackLink';
 import { Button } from '@/shared/components/ui/button';
 import { useMembershipsQuery, type Membership } from '../api/membershipsApi';
 import { MembershipList, type Panel } from '../components/MembershipList';
 import { MembershipDrawer } from '../components/MembershipDrawer';
-import { RemoveMembership } from '../components/RemoveMembership';
+import { RemoveMembershipDialog } from '../components/RemoveMembershipDialog';
 
 export default function MembershipsPage() {
   const {
@@ -30,11 +31,11 @@ export default function MembershipsPage() {
   const options = data.filter((item) => item.available && !item.saved);
   return (
     <div className="dw-profile dw-cards">
-      <title>My Memberships · DealWise</title>
-      <CatalogHeader />
+      <title>Memberships · DealWise</title>
       <main>
+        <BackLink to="/profile">Back to profile</BackLink>
         <div className="profile-row">
-          <h1 tabIndex={-1}>My Memberships</h1>
+          <h1 tabIndex={-1}>Memberships</h1>
           <Button
             disabled={!options.length || isFetching || isError}
             onClick={() => open({ mode: 'add' })}
@@ -51,17 +52,8 @@ export default function MembershipsPage() {
             {message}
           </p>
         )}
-        {isFetching && <p role="status">Loading memberships…</p>}
-        {isError ? (
-          <div role="alert" className="profile-body">
-            Couldn’t load memberships.{' '}
-            <Button variant="outline" onClick={() => void refetch()}>
-              Retry
-            </Button>
-          </div>
-        ) : (
-          <MembershipList items={data} busy={isFetching} open={open} />
-        )}
+        <LoadState name="memberships" loading={isFetching} failed={isError} retry={refetch} />
+        {!isError && <MembershipList items={data} busy={isFetching} open={open} />}
         {panel && <PanelContent panel={panel} options={options} close={close} done={done} />}
       </main>
     </div>
@@ -79,7 +71,7 @@ function PanelContent({
   done: (message: string) => void;
 }) {
   if (panel.mode === 'remove')
-    return <RemoveMembership item={panel.item} close={close} done={done} />;
+    return <RemoveMembershipDialog item={panel.item} close={close} done={done} />;
   return (
     <MembershipDrawer
       options={options}

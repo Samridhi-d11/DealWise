@@ -68,7 +68,7 @@ test('DW-020-AC04 | failed edits can be retried and home shows the saved name', 
   await click('Edit');
   await fill('Full name', 'New Name');
   await click('Save changes');
-  expect(await screen.findByText(/Could not save changes/)).toBeVisible();
+  expect(await screen.findByText(/Couldn’t save changes/)).toBeVisible();
   patch.mockResolvedValueOnce({ data: { ...account, fullName: 'New Name' } });
   await click('Save changes');
   expect(await screen.findByText('Profile updated.')).toBeVisible();

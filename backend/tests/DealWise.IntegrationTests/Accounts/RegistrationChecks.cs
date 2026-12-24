@@ -1,9 +1,14 @@
 using System.Net;
 using System.Net.Http.Json;
 using DealWise.Application.Accounts;
+using DealWise.Application.Saved;
+using DealWise.Application.Insights;
+using DealWise.Application.Search;
 using DealWise.Domain.Accounts;
 using DealWise.Infrastructure;
 using DealWise.Infrastructure.Persistence;
+using DealWise.Infrastructure.Insights;
+using DealWise.Infrastructure.Search;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,7 +23,11 @@ internal static class RegistrationChecks
     {
         await using var factory = new TestApiFactory();
         await using var app = factory.WithWebHostBuilder(host => host.ConfigureServices(services =>
-            services.AddPersistence(options => options.UseMySQL(connection))));
+        {
+            services.AddPersistence(options => options.UseMySQL(connection));
+            services.AddSingleton<IProductSource, SampleSource>();
+            services.AddSingleton<IInsightSource, SampleInsights>();
+        }));
         using var client = app.CreateClient();
         var request = Sample("signup@example.invalid", "560001");
         using var created = await client.PostAsJsonAsync(Route, request);
@@ -48,6 +57,7 @@ internal static class RegistrationChecks
         Assert.Equal(request.AddressType, address.AddressType);
         Assert.Equal(request.PostalCode, address.PostalCode);
         Assert.Null(address.AddressLine2);
+        await SavedChecks.VerifyLimitAsync(scope.ServiceProvider.GetRequiredService<IHistoryStore>(), user.Id);
         await SessionChecks.VerifyAsync(app, request);
         await ProfileChecks.VerifyAsync(app);
     }

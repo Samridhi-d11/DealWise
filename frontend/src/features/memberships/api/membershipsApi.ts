@@ -58,5 +58,5 @@ export function feedback(error: unknown) {
     if (error.status === 400) return 'Check the membership and expiry date.';
     if (error.status === 404) return 'Membership no longer saved. Refresh this page.';
   }
-  return 'Could not save this change. Please try again.';
+  return 'Couldn’t save this change. Please try again.';
 }

@@ -7,6 +7,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.0.0" />
     <ProjectReference Include="../DealWise.Application/DealWise.Application.csproj" />
     <ProjectReference Include="../DealWise.Infrastructure/DealWise.Infrastructure.csproj" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.6" />

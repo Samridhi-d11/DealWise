@@ -10,6 +10,7 @@ public sealed class ErrorContractTests
 {
     [Theory]
     [InlineData("invalid", HttpStatusCode.BadRequest)]
+    [InlineData("oversized", HttpStatusCode.RequestEntityTooLarge)]
     [InlineData("failure", HttpStatusCode.InternalServerError)]
     [InlineData("timeout", HttpStatusCode.GatewayTimeout)]
     [InlineData("upstream", HttpStatusCode.BadGateway)]

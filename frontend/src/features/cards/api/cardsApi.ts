@@ -7,7 +7,6 @@ const product = z.object({
   issuer: z.string(),
   name: z.string(),
   type: z.enum(['Credit', 'Debit']),
-  networks: z.array(z.string()),
 });
 const saved = z.object({
   ...keys,
@@ -51,15 +50,18 @@ export const { useMyCardsQuery, useSaveCardMutation, useRemoveCardMutation } = c
 export function productKey(item: Product | Saved) {
   return item.issuerCode + '/' + item.productCode;
 }
+const NETWORK_NAMES = new Map([
+  ['RUPAY', 'RuPay'],
+  ['VISA', 'Visa'],
+  ['MASTERCARD', 'Mastercard'],
+]);
+
 export function networkName(code: string) {
-  return (
-    ({ RUPAY: 'RuPay', VISA: 'Visa', MASTERCARD: 'Mastercard' } as Record<string, string>)[code] ??
-    code
-  );
+  return NETWORK_NAMES.get(code) ?? code;
 }
 export function failure(error: unknown) {
   if (error && typeof error === 'object' && 'status' in error) {
-    if (error.status === 409) return 'You already saved this card and network.';
+    if (error.status === 409) return 'You already saved this card.';
     if (error.status === 404) return 'This card has been removed. Close and refresh.';
     if (error.status === 400) return 'Check your card selection and nickname.';
   }
