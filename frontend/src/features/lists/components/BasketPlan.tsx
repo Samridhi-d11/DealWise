@@ -59,7 +59,7 @@ function Summary({ best, oneStore }: { best: PlanTotal; oneStore: PlanTotal | nu
       </p>
       {best.later > 0 && (
         <p>
-          {formatMoney(best.effective)} effective cost after {formatMoney(best.later)} in later
+          {formatMoney(best.effective)} effective price after {formatMoney(best.later)} in later
           rewards
         </p>
       )}

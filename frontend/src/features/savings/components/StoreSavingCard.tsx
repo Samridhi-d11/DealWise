@@ -1,3 +1,4 @@
+import { MembershipNote } from '@/shared/components/MembershipNote';
 import { PriceSplit } from '@/shared/components/PriceSplit';
 import { formatMoney } from '@/shared/utils/money';
 import type { StoreSaving } from '../api/savingsApi';
@@ -35,9 +36,10 @@ export function StoreSavingCard({ store, best }: { store: StoreSaving; best: boo
     <li className={best ? 'dw-card-item dw-lead' : 'dw-card-item'}>
       <div className="profile-row">
         <span>{store.merchant}</span>
-        {best && <small className="dw-badge">Lowest effective cost</small>}
+        {best && <small className="dw-badge">Lowest effective price</small>}
       </div>
       <PriceSplit pay={store.effective} off={sum(now)} later={sum(later)} />
+      <MembershipNote memberships={store.memberships} />
       <dl className="dw-offer-lines text-sm">
         <Line label="Listed price" value={formatMoney(store.listed)} />
         <Line
@@ -45,23 +47,9 @@ export function StoreSavingCard({ store, best }: { store: StoreSaving; best: boo
           value={store.delivery === 0 ? 'Free' : formatMoney(store.delivery)}
         />
         <StepLines steps={now} />
-        <Line
-          strong
-          {...(!later.length && { part: 'pay' })}
-          label="Pay today"
-          value={formatMoney(store.payable)}
-        />
-        {later.length > 0 && (
-          <>
-            <StepLines steps={later} />
-            <Line
-              strong
-              part="pay"
-              label="Effective cost after rewards"
-              value={formatMoney(store.effective)}
-            />
-          </>
-        )}
+        <Line strong label="Pay today" value={formatMoney(store.payable)} />
+        <StepLines steps={later} />
+        <Line strong part="pay" label="Effective price" value={formatMoney(store.effective)} />
       </dl>
       {store.card && <p className="mt-3 text-sm">Pay with {store.card}.</p>}
       <GiftCardLink steps={store.steps} />

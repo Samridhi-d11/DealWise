@@ -26,5 +26,6 @@ public sealed class CompareSavings(ISavingsReader reader, IWalletReader wallets,
     private static StoreSaving Describe(CurrentPrice price, SavingsPlan plan, ShopperView view) => new(
         price.Merchant, price.Url, price.Price, price.Delivery, plan.Payable, plan.Later, plan.Effective,
         view.CardFor(plan),
-        PlanSteps.Describe(plan), PlanSteps.UnvaluedPoints(plan), price.ObservedAt);
+        PlanSteps.Describe(plan), PlanSteps.UnvaluedPoints(plan), price.ObservedAt,
+        view.MembershipsFor(price.MerchantId, plan));
 }

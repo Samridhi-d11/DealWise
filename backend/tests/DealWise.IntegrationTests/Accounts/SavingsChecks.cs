@@ -116,6 +116,9 @@ internal static class SavingsChecks
             (amazon.Merchant, amazon.Payable, amazon.Later, amazon.Effective, amazon.Card));
         Assert.Equal(["Coupon", "Bank offer", "Card reward"], amazon.Steps.Select(s => s.Kind));
 
+        Assert.Equal(new StoreMembership("Amazon Prime", true), Assert.Single(amazon.Memberships));
+        Assert.Empty(guest.SelectMany(s => s.Memberships));
+
         await VerifyLiveModeAsync(app, found.VariantId!.Value);
         await client.DeleteAsync("/api/v1/memberships/AMAZON/PRIME");
         var cards = await client.GetFromJsonAsync<CardCatalog>("/api/v1/cards");

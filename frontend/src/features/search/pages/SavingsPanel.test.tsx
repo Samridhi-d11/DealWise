@@ -13,6 +13,7 @@ const amazon: StoreSaving = {
   later: 2049.95,
   effective: 38949.05,
   card: 'Daily',
+  memberships: [{ name: 'Amazon Prime', applied: true }],
   unvaluedPoints: null,
   steps: [
     { ...step, kind: 'Coupon', title: '₹500 off', amount: 500, couponCode: 'SAVE500' },
@@ -28,6 +29,7 @@ const croma: StoreSaving = {
   later: 0,
   effective: 42999,
   card: null,
+  memberships: [{ name: 'Croma Plus', applied: false }],
   unvaluedPoints: 120,
   steps: [],
 };
@@ -41,22 +43,26 @@ const store = async (name: string) =>
 
 test('Separates what is paid today from later rewards', async () => {
   const { calls } = start([amazon, croma]);
-  await find('Lowest effective cost');
+  await find('Lowest effective price');
   const panel = within(screen.getByRole('region', { name: 'Your best way to pay' }));
   expect(panel.getAllByText('Pay today')[0]?.nextSibling).toHaveTextContent('₹40,999');
-  expect(panel.getByText('Effective cost after rewards').nextSibling).toHaveTextContent(
-    '₹38,949.05',
+  const effective = panel.getAllByText('Effective price').map((label) => label.nextSibling);
+  expect(effective[0]).toHaveTextContent('₹38,949.05');
+  expect(effective[1]).toHaveTextContent('₹42,999');
+  expect(panel.getByText('Amazon Prime').parentElement).toHaveTextContent(
+    'With your Amazon Prime membership',
   );
+  expect(panel.getByText('Your Croma Plus membership doesn’t change this price')).toBeVisible();
   expect(panel.getByText('Pay with Daily.')).toBeVisible();
   expect(panel.getByText('SAVE500')).toBeVisible();
-  expect(within(await store('Lowest effective cost')).getByText('Amazon')).toBeVisible();
+  expect(within(await store('Lowest effective price')).getByText('Amazon')).toBeVisible();
   expect(panel.getByText(/120 points\. Their value isn’t confirmed/)).toBeVisible();
   expect(calls.map((call) => call.url)).toContain(`savings/${found.variantId}`);
 });
 test('A single store is not called the lowest', async () => {
   start([croma]);
   await find('Pay today');
-  expect(screen.queryByText('Lowest effective cost')).not.toBeInTheDocument();
+  expect(screen.queryByText('Lowest effective price')).not.toBeInTheDocument();
 });
 test('A savings failure keeps the comparison and can be retried', async () => {
   let attempt = 0;

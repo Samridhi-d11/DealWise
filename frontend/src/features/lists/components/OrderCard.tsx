@@ -1,3 +1,4 @@
+import { MembershipNote } from '@/shared/components/MembershipNote';
 import { formatMoney } from '@/shared/utils/money';
 import type { PlannedOrder } from '../api/planApi';
 
@@ -25,6 +26,7 @@ export function OrderCard({ order }: { order: PlannedOrder }) {
           </li>
         ))}
       </ul>
+      <MembershipNote memberships={order.memberships} />
       <dl className="dw-offer-lines text-sm">
         <Line label="Products" value={formatMoney(order.goods)} />
         <Line label="Delivery" value={order.delivery ? formatMoney(order.delivery) : 'Free'} />
@@ -42,6 +44,10 @@ export function OrderCard({ order }: { order: PlannedOrder }) {
           .map((step) => (
             <Line key={step.kind} label={`${step.title}, later`} value={formatMoney(step.amount)} />
           ))}
+        <div className="dw-sum">
+          <dt>Effective price</dt>
+          <dd>{formatMoney(order.effective)}</dd>
+        </div>
       </dl>
       {order.card && <p className="mt-3 text-sm">Pay with {order.card}.</p>}
       {code && (

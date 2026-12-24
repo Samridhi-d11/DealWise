@@ -13,6 +13,8 @@ const order = z.object({
   goods: z.number(),
   delivery: z.number(),
   payable: z.number(),
+  effective: z.number(),
+  memberships: z.object({ name: z.string(), applied: z.boolean() }).array(),
   card: z.string().nullable(),
   items: z
     .object({

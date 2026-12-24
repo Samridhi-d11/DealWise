@@ -11,6 +11,7 @@ const store = z.object({
   effective: z.number(),
   card: z.string().nullable(),
   unvaluedPoints: z.number().nullable(),
+  memberships: z.object({ name: z.string(), applied: z.boolean() }).array(),
   steps: z
     .object({
       kind: z.string(),

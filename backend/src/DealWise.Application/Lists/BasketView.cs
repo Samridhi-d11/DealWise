@@ -5,7 +5,7 @@ namespace DealWise.Application.Lists;
 public sealed record PlannedItem(string Product, string Variant, int Quantity, decimal UnitPrice, string Url);
 
 public sealed record PlannedOrder(string Merchant, PlannedItem[] Items, decimal Goods, decimal Delivery,
-    decimal Payable, string? Card, SavingStep[] Steps);
+    decimal Payable, decimal Effective, string? Card, SavingStep[] Steps, StoreMembership[] Memberships);
 
 public sealed record PlanTotal(string[] Merchants, decimal Payable, decimal Later, decimal Effective, bool WithinBudget);
 

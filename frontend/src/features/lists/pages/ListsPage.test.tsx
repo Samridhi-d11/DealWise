@@ -16,6 +16,8 @@ const order = {
   goods: 42999,
   delivery: 0,
   payable: 42499,
+  effective: 40499,
+  memberships: [{ name: 'Amazon Prime', applied: true }],
   card: 'Daily',
   items: [{ ...phone, unitPrice: 42999, url: 'https://www.amazon.in/dp/B0TEST0001' }],
   steps: [
@@ -37,7 +39,16 @@ const plan: Plan = {
   sharedLimit: false,
   orders: [
     order,
-    { ...order, merchant: 'Croma', goods: 1000, payable: 1000, steps: [], card: null },
+    {
+      ...order,
+      merchant: 'Croma',
+      goods: 1000,
+      payable: 1000,
+      effective: 1000,
+      memberships: [],
+      steps: [],
+      card: null,
+    },
   ],
   unpriced: [],
 };
@@ -72,12 +83,14 @@ test('Creates a list and keeps the form open when saving fails', async () => {
 test('Shows a split plan with today’s payment apart from later rewards', async () => {
   open();
   expect(await find('₹43,499')).toBeVisible();
-  expect(screen.getByText('₹41,499 effective cost after ₹2,000 in later rewards')).toBeVisible();
+  expect(screen.getByText('₹41,499 effective price after ₹2,000 in later rewards')).toBeVisible();
   expect(screen.getByText(/Splitting the order saves ₹500.*Amazon/)).toBeVisible();
   expect(screen.getByText('₹6,501 left in your ₹50,000 budget.')).toBeVisible();
   const amazon = within(screen.getByRole('heading', { name: 'Amazon' }).closest('li')!);
   expect(amazon.getByText('Pay today').nextSibling).toHaveTextContent('₹42,499');
   expect(amazon.getByText('SAVE500')).toBeVisible();
+  expect(amazon.getByText('Amazon Prime')).toBeVisible();
+  expect(amazon.getByText('Effective price').nextSibling).toHaveTextContent('₹40,499');
   expect(screen.queryByText(/a cheaper one may exist/)).not.toBeInTheDocument();
 });
 test('States missing prices, a blown budget and an approximate plan', async () => {

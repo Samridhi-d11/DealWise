@@ -42,6 +42,7 @@ public sealed class PlanBasket(IListStore lists, ISavingsReader reader, IWalletR
             price: prices[line.Id].Single(p => p.MerchantId == order.MerchantId))).ToArray();
         return new PlannedOrder(lines[0].price.Merchant,
             lines.Select(l => new PlannedItem(l.item.Product, l.item.Variant, l.Quantity, l.price.Price, l.price.Url)).ToArray(),
-            order.Order.Goods, order.Order.Delivery, order.Plan.Payable, view.CardFor(order.Plan), PlanSteps.Describe(order.Plan));
+            order.Order.Goods, order.Order.Delivery, order.Plan.Payable, order.Plan.Effective,
+            view.CardFor(order.Plan), PlanSteps.Describe(order.Plan), view.MembershipsFor(order.MerchantId, order.Plan));
     }
 }
