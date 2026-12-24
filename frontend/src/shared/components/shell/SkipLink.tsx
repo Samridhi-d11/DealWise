@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { NavigationType, useNavigationType } from 'react-router-dom';
+import { useLayoutEffect } from 'react';
+import { NavigationType, useLocation, useNavigationType } from 'react-router-dom';
 
 const focusHeading = () => document.querySelector<HTMLElement>('main h1')?.focus();
 
@@ -22,8 +22,9 @@ export function SkipLink() {
 // Moves focus to the new page after a link is followed. It mounts together with each page.
 export function PageFocus() {
   const opened = useNavigationType();
-  useEffect(() => {
+  const { pathname } = useLocation();
+  useLayoutEffect(() => {
     if (opened !== NavigationType.Pop) focusHeading();
-  }, [opened]);
+  }, [opened, pathname]);
   return null;
 }
