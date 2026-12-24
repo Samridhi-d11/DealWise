@@ -5,6 +5,8 @@ const option = z.object({
   store: z.string(),
   seller: z.string(),
   discountPercent: z.number().positive(),
+  denomination: z.number().positive(),
+  maximumFaceValue: z.number().positive(),
   checkedOn: z.string().nullable(),
   sourceUrl: z.url({ protocol: /^https$/ }),
 });

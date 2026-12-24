@@ -64,6 +64,13 @@ const noHistory: PriceHistory = {
 };
 
 // Answers each request by its address, so pages can load several resources in any order.
+const answer = (call: Call, respond: Route) => {
+  const data = respond(call);
+  // Tests that do not mention gift cards answer that address with something else.
+  const known = Array.isArray(data) && data.every((row) => 'seller' in (row as object));
+  return call.url === 'gift-cards' && !known ? [] : data;
+};
+
 export function openPage(path: string, respond: Route, respondHistory?: PriceHistory | Error) {
   vi.spyOn(session, 'profile').mockResolvedValue({
     fullName: 'Test Shopper',
@@ -74,7 +81,9 @@ export function openPage(path: string, respond: Route, respondHistory?: PriceHis
   vi.spyOn(session.protectedApi, 'request').mockImplementation((config) => {
     const call = config as Call;
     calls.push(call);
-    const data = call.url.endsWith('/history') ? (respondHistory ?? noHistory) : respond(call);
+    const data = call.url.endsWith('/history')
+      ? (respondHistory ?? noHistory)
+      : answer(call, respond);
     return data instanceof Error
       ? Promise.reject(data)
       : Promise.resolve({ status: data === undefined ? 204 : 200, data: data ?? '' });

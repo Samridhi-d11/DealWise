@@ -20,7 +20,7 @@ internal sealed class GiftCardQueries(
                 where m.IsActive && v.ValidFrom <= now && (v.ValidUntil == null || v.ValidUntil > now)
                     && (_sample || !v.Code.StartsWith(SavingsReader.SamplePrefix))
                 orderby m.Name, v.DiscountPercent descending, v.Seller
-                select new GiftCardOption(m.Name, v.Seller, v.DiscountPercent,
+                select new GiftCardOption(m.Name, v.Seller, v.DiscountPercent, v.Denomination, v.MaximumFaceValue,
                     v.VerifiedAt == null ? null : DateTime.SpecifyKind(v.VerifiedAt.Value, DateTimeKind.Utc),
                     v.SourceUrl))
             .ToArrayAsync(token);

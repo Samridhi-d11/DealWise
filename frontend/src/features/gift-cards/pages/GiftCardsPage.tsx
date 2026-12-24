@@ -8,6 +8,7 @@ export default function GiftCardsPage() {
   const { data, isLoading, isError, refetch } = useGiftCardsQuery(undefined, {
     refetchOnMountOrArgChange: true,
   });
+  const [search, setSearch] = useState('');
   const [amount, setAmount] = useState('');
   return (
     <div className="dw-profile dw-cards">
@@ -19,19 +20,32 @@ export default function GiftCardsPage() {
         </p>
         <LoadState name="gift cards" loading={isLoading} failed={isError} retry={refetch} />
         {data && !isError && data.length > 0 && (
-          <label className="profile-body block">
-            How much are you spending? (₹)
-            <input
-              className="mt-2 block w-full max-w-xs"
-              inputMode="numeric"
-              value={amount}
-              onChange={(event) => setAmount(event.target.value.replace(/\D/g, '').slice(0, 7))}
-              placeholder="e.g. 5000"
-            />
-          </label>
+          <div className="grid gap-x-5 sm:grid-cols-[repeat(2,minmax(0,300px))]">
+            <label className="dw-amount">
+              Find a store
+              <input
+                type="search"
+                value={search}
+                maxLength={60}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="e.g. Zomato, AJIO or Croma"
+              />
+            </label>
+            <label className="dw-amount">
+              How much are you spending? (₹)
+              <input
+                inputMode="numeric"
+                value={amount}
+                onChange={(event) => setAmount(event.target.value.replace(/\D/g, '').slice(0, 7))}
+                placeholder="e.g. 5000"
+              />
+            </label>
+          </div>
         )}
-        {data && !isError && <StoreGiftCards options={data} amount={Number(amount)} />}
-        <p className="text-muted-foreground text-sm">
+        {data && !isError && (
+          <StoreGiftCards key={search} options={data} search={search} amount={Number(amount)} />
+        )}
+        <p className="text-muted-foreground mt-6 text-sm">
           <Gift size={14} className="mr-1 inline" aria-hidden="true" />
           Sellers change rates often, and a gift card usually can’t be returned. Check the rate and
           terms before you buy.

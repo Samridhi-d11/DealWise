@@ -1,3 +1,4 @@
+import { GiftCardTips } from '@/features/gift-cards/components/GiftCardTips';
 import { AddToList } from '@/features/lists/components/AddToList';
 import { Alternatives } from '@/features/products/components/Alternatives';
 import { PriceHistoryPanel } from '@/features/products/components/PriceHistoryPanel';
@@ -25,21 +26,42 @@ export function Comparison({ result, search }: Props) {
       <h2 className="dw-product">{result.product}</h2>
       {result.variant && <p>{result.variant}</p>}
       <p className="text-sm text-muted-foreground" role="status">
-        {compared.length} compared {compared.length === 1 ? 'store' : 'stores'}. Checked{' '}
-        {formatMoment(result.observedAt)}.
+        {compared.length > 0 &&
+          `${compared.length} compared ${compared.length === 1 ? 'store' : 'stores'}. `}
+        Checked {formatMoment(result.observedAt)}.
       </p>
       <Freshness result={result} />
-      {compared.length > 0 && !result.hasWinner && (
-        <p className="dw-notice">Only one store has a complete total, so there’s no winner yet.</p>
+      <Prices compared={compared} others={others} result={result} />
+      {result.variantId && (
+        <VariantActions key={result.variantId} variant={result.variantId} offers={compared} />
       )}
-      <Offers offers={compared} result={result} />
-      {result.variantId && <VariantActions key={result.variantId} variant={result.variantId} />}
-      {others.length > 0 && <h3 className="mt-8 text-lg font-semibold">Not compared</h3>}
-      <Offers offers={others} result={result} />
       <p className="mt-5 text-sm text-muted-foreground">
         Prices can change. Delivery to your PIN isn’t checked, so confirm the total at the store
         before you pay.
       </p>
+    </>
+  );
+}
+
+type PricesProps = { compared: StoreOffer[]; others: StoreOffer[]; result: SearchResult };
+
+function Prices({ compared, others, result }: PricesProps) {
+  return (
+    <>
+      {compared.length > 0 && !result.hasWinner && (
+        <p className="dw-notice">Only one store has a complete total, so there’s no winner yet.</p>
+      )}
+      {!compared.length && (
+        <p className="dw-notice">
+          No store showed its full total with delivery, so these prices aren’t ranked. Open a store
+          to see what you’d pay.
+        </p>
+      )}
+      <Offers offers={compared} result={result} />
+      {others.length > 0 && compared.length > 0 && (
+        <h3 className="mt-8 text-lg font-semibold">Not compared</h3>
+      )}
+      <Offers offers={others} result={result} />
     </>
   );
 }
@@ -54,7 +76,10 @@ function Freshness({ result }: { result: SearchResult }) {
   );
 }
 
-function VariantActions({ variant }: { variant: string }) {
+function VariantActions({ variant, offers }: { variant: string; offers: StoreOffer[] }) {
+  const bills = offers.flatMap(({ merchant, total }) =>
+    total === null ? [] : [{ store: merchant, total }],
+  );
   return (
     <>
       <div className="mt-6 flex flex-wrap items-start gap-x-6 gap-y-3">
@@ -62,6 +87,7 @@ function VariantActions({ variant }: { variant: string }) {
         <AddToList variant={variant} />
       </div>
       <SavingsPanel variant={variant} />
+      <GiftCardTips bills={bills} />
       <PriceHistoryPanel variant={variant} />
       <Alternatives variant={variant} />
     </>
@@ -90,7 +116,7 @@ function Choices({ result, search }: Props) {
   return (
     <section className="profile-body" aria-labelledby="choices">
       <h2 id="choices">Which {result.product}?</h2>
-      <p>Prices differ by variant. Pick the one you want.</p>
+      <p>More than one product or size matches. Pick the one you want to compare.</p>
       <div className="dw-choices">
         {result.choices.map((choice) => (
           <Button key={choice.query} variant="outline" onClick={() => search(choice.query)}>

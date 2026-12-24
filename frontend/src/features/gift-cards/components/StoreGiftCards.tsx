@@ -1,54 +1,41 @@
-import { ExternalLink } from 'lucide-react';
-import { formatDate } from '@/shared/utils/dates';
-import { formatMoney } from '@/shared/utils/money';
+import { useState } from 'react';
+import { Button } from '@/shared/components/ui/button';
 import type { GiftCardOption } from '../api/giftCardsApi';
+import { findStores } from '../utils/findStores';
+import { GiftCardOffer } from './GiftCardOffer';
 
-type Props = { options: GiftCardOption[]; amount: number };
+type Props = { options: GiftCardOption[]; search: string; amount: number };
 
-export function StoreGiftCards({ options, amount }: Props) {
+const PAGE = 24;
+
+export function StoreGiftCards({ options, search, amount }: Props) {
+  const [shown, setShown] = useState(PAGE);
   if (!options.length) return <p role="status">No gift card offers are saved right now.</p>;
-  const stores = [...new Set(options.map((option) => option.store))];
+  const stores = findStores(options, search);
   return (
-    <ul className="dw-card-grid">
-      {stores.map((store) => (
-        <li className="dw-card-item" key={store}>
-          <h2>{store}</h2>
-          <ul>
-            {options
-              .filter((option) => option.store === store)
-              .map((option) => (
-                <Offer key={option.sourceUrl} option={option} amount={amount} />
-              ))}
-          </ul>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Offer({ option, amount }: { option: GiftCardOption; amount: number }) {
-  const saving = Math.floor(amount * option.discountPercent) / 100;
-  return (
-    <li className="mt-3">
-      <strong>
-        {option.discountPercent}% off at {option.seller}
-      </strong>
-      {saving > 0 && <p>Save about {formatMoney(saving)}</p>}
-      <p className="text-muted-foreground text-sm">
-        {option.checkedOn
-          ? `Checked ${formatDate(option.checkedOn)}`
-          : 'Not confirmed. Check the rate on the site.'}
+    <>
+      <p role="status" className="mt-6 text-muted-foreground">
+        {stores.length
+          ? `${stores.length} ${stores.length === 1 ? 'store' : 'stores'} with a gift card discount`
+          : `No gift card discount found for “${search.trim()}”. Check the spelling or try another store.`}
       </p>
-      <a
-        className="profile-home"
-        href={option.sourceUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Open ${option.seller} for ${option.store}`}
-      >
-        Open {option.seller}
-        <ExternalLink size={15} />
-      </a>
-    </li>
+      <ul className="dw-card-grid">
+        {stores.slice(0, shown).map(([store, offers]) => (
+          <li className="dw-card-item" key={store}>
+            <h2>{store}</h2>
+            <ul>
+              {offers.map((option) => (
+                <GiftCardOffer key={option.sourceUrl} option={option} amount={amount} />
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+      {stores.length > shown && (
+        <Button className="mt-6" variant="outline" onClick={() => setShown(shown + PAGE)}>
+          Show more stores
+        </Button>
+      )}
+    </>
   );
 }
