@@ -118,6 +118,12 @@ paid provider is switched off for the run. Set `E2E_BROWSER` to use an installed
 The [Checks workflow](../../.github/workflows/checks.yml) runs the frontend, backend, MySQL and browser tests on each
 pull request without secrets.
 
+### Ten-product trial
+
+With live providers on and the API running, `./scripts/run-product-trial.ps1 -Report <folder>` searches ten real
+products and saves two CSV files with matches, prices, ratings, links and times. It asks before spending up to 20
+SerpApi credits and 10 Tavily requests. Compare each price with the store page by hand.
+
 ### My Memberships
 
 | Case ID | Page and preconditions | Action | Expected result | Approval reference | Test file |
