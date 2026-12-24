@@ -8,7 +8,7 @@ namespace DealWise.Infrastructure.Search;
 public sealed record SampleHistorySettings(bool Enabled);
 
 // Invented earlier prices so the chart can be reviewed. They have their own provider code, so savings,
-// wishlists and alternatives never read them.
+// and wishlists never read them.
 internal static class SampleHistory
 {
     internal const string Provider = "DEMO";

@@ -1,6 +1,5 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using DealWise.Application.Addresses;
-using DealWise.Application.Alternatives;
 using DealWise.Application.Benefits;
 using DealWise.Application.Cards;
 using DealWise.Application.Lists;
@@ -56,7 +55,6 @@ public static class DependencyInjection
         services.AddMemoryCache();
         services.AddScoped<IProductCatalog, ProductCatalog>();
         services.AddScoped<ISavingsReader, SavingsReader>();
-        services.AddScoped<IAlternativeReader, AlternativeReader>();
         services.TryAddSingleton(new SampleHistorySettings(false));
         services.AddScoped<IPriceReader, PriceReader>();
         services.AddScoped<IWishlistStore, WishlistStore>();
@@ -74,7 +72,6 @@ public static class DependencyInjection
         services.AddScoped<SearchProducts>();
         services.AddScoped<CachedSearch>();
         services.AddScoped<CompareSavings>();
-        services.AddScoped<FindAlternatives>();
         services.AddScoped<ReadPriceHistory>();
         services.AddScoped<ReadWishlist>();
         services.AddScoped<PlanBasket>();

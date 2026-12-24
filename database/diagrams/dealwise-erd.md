@@ -116,7 +116,7 @@ erDiagram
 ```
 
 See [DW-028 Offers and savings](offers.md), [DW-029 Lists and budget](shopping-lists.md),
-[DW-030 Wishlist and history](wishlist-history.md), [DW-031 Ratings](ratings-alternatives.md)
+[DW-030 Wishlist and history](wishlist-history.md), [DW-031 Ratings](ratings.md)
 and [DW-032 Price history](price-history.md) for the tables implemented so far.
 
 ## 5. Search, savings and comparison
@@ -156,7 +156,7 @@ erDiagram
     GIFT_CARD_OFFERS |o--o{ OPTIMIZATION_DISCOUNTS : gift_card_offer_id
 ```
 
-## 7. Reviews and alternatives
+## 7. Reviews
 
 ```mermaid
 erDiagram
@@ -169,6 +169,4 @@ erDiagram
     PRODUCT_VARIANTS ||--o{ SENTIMENT_ANALYSES : product_variant_id
     SENTIMENT_ANALYSES ||--o{ SENTIMENT_SOURCES : sentiment_analysis_id
     REVIEW_SOURCES ||--o{ SENTIMENT_SOURCES : review_source_id
-    PRODUCT_VARIANTS ||--o{ PRODUCT_RECOMMENDATIONS : product_variant_id
-    PRODUCT_VARIANTS ||--o{ PRODUCT_RECOMMENDATIONS : alternative_id
 ```

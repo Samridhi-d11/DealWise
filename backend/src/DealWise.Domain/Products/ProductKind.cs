@@ -17,7 +17,7 @@ public enum ProductKind
     Sunscreen
 }
 
-// Read only from words a store uses in its title. An unclear title has no kind and gets no alternatives.
+// Read only from words a store uses in its title. An unclear title has no kind and gets no category offers.
 public static partial class ProductKinds
 {
     public static ProductKind? Read(string title)

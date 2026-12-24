@@ -26,9 +26,8 @@ Measured on one development machine with 302,000 price rows, 2,000 of them from 
 | --- | --- |
 | Price history, wishlist, cards, benefits | Under 10 ms |
 | Savings, basket plan | 15 to 20 ms |
-| Similar products | About 120 ms |
 
-An index on `observed_at` did not help similar products, so none was added. Pages load on demand. The first
+Pages load on demand. The first
 load is about 148 KB of script after compression, plus the page itself.
 
 ## Backup and recovery

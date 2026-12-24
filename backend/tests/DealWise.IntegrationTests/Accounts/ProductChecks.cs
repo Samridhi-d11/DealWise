@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using DealWise.Application.Alternatives;
 using DealWise.Application.Search;
 using DealWise.Domain.Products;
 using DealWise.Infrastructure.Persistence;
@@ -89,7 +88,6 @@ internal static class ProductChecks
         Assert.DoesNotContain(result.Offers, o => o.Title.Contains("Pro") || o.Title.Contains("Cover"));
 
         Assert.Equal((4.4m, 5210), (ranked[0].Rating, ranked[0].RatingCount));
-        await VerifyAlternativesAsync(client, result.VariantId.Value);
 
         var nothing = await FindAsync(client, "unlisted gadget");
         Assert.Empty(nothing.Offers);
@@ -100,17 +98,6 @@ internal static class ProductChecks
     internal static async Task<Guid> PhoneAsync(IServiceProvider services) =>
         await services.GetRequiredService<DealWiseDbContext>().Set<ProductVariant>()
             .Where(v => v.Label == "Mint · 12 GB RAM · 256 GB").OrderBy(v => v.Id).Select(v => v.PublicId).FirstAsync();
-
-    private static async Task VerifyAlternativesAsync(HttpClient client, Guid phone)
-    {
-        var route = $"/api/v1/products/{phone}/alternatives";
-        Assert.Empty((await client.GetFromJsonAsync<Alternative[]>(route))!);
-        await FindAsync(client, "orbit x2");
-        await FindAsync(client, "stride dash size 9");
-        var orbit = Assert.Single((await client.GetFromJsonAsync<Alternative[]>(route))!);
-        Assert.Equal(("Orbit X2", "Croma", 39089m, -2959m), (orbit.Product, orbit.Merchant, orbit.Total, orbit.Difference));
-        Assert.Equal(("12 GB · 256 GB", 4.1m, 320), (orbit.Specification, orbit.Rating, orbit.RatingCount));
-    }
 
     private static async Task<SearchResult> FindAsync(HttpClient client, string query) =>
         (await client.GetFromJsonAsync<SearchResult>(Route + Uri.EscapeDataString(query)))!;

@@ -99,7 +99,7 @@ DW-007 · 68 proposed tables across seven [relationship views](diagrams/dealwise
 | `optimization_order_items` | optimization_order_id, price_observation_id, quantity, unit_price | Index order. Positive quantity |
 | `optimization_discounts` | optimization_order_id, offer_id?, card_benefit_id?, gift_card_offer_id?, amount, timing, application_order, evidence_snapshot | Exactly one source. Unique order and sequence |
 
-## 7. Reviews and alternatives
+## 7. Reviews
 
 | Entity table | Fields in addition to default key | Constraints and access paths |
 | --- | --- | --- |
@@ -108,4 +108,3 @@ DW-007 · 68 proposed tables across seven [relationship views](diagrams/dealwise
 | `product_reviews` | review_source_id, external_review_id, permitted_excerpt?, published_at? | Unique source and external ID |
 | `sentiment_analyses` | product_variant_id, status, sentiment_label?, summary?, positive_points?, negative_points?, model_name, analyzed_at, expires_at | Index variant and time |
 | `sentiment_sources` | sentiment_analysis_id, review_source_id | Pair PK |
-| `product_recommendations` | product_variant_id, alternative_id, reason, generated_at, expires_at | Unique directional pair. Reject self-reference |

@@ -14,7 +14,7 @@ A lower listing price can become a more expensive purchase once delivery fees, c
 - **Personalized savings** — Evaluate eligible coupons, card benefits, memberships and gift cards. Show which offers can be combined and how each affects the total.
 - **Shopping lists** — Compare a single-store basket with split orders while respecting the amount the shopper can pay today.
 - **Purchase timing** — Show the lowest and highest observed prices over the past 12 months, the percentage above the low and any gaps in historical coverage.
-- **Product research** — Compare retailer ratings, review summaries and similar products. Save products to a wishlist or revisit earlier searches.
+- **Product research** — Compare retailer ratings and review summaries. Save products to a wishlist or revisit earlier searches.
 
 ## Architecture
 

@@ -1,6 +1,5 @@
 import { GiftCardTips } from '@/features/gift-cards/components/GiftCardTips';
 import { AddToList } from '@/features/lists/components/AddToList';
-import { Alternatives } from '@/features/products/components/Alternatives';
 import { PriceHistoryPanel } from '@/features/products/components/PriceHistoryPanel';
 import { WishlistButton } from '@/features/saved/components/WishlistButton';
 import { SavingsPanel } from '@/features/savings/components/SavingsPanel';
@@ -89,7 +88,6 @@ function VariantActions({ variant, offers }: { variant: string; offers: StoreOff
       <SavingsPanel variant={variant} />
       <GiftCardTips bills={bills} />
       <PriceHistoryPanel variant={variant} />
-      <Alternatives variant={variant} />
     </>
   );
 }
