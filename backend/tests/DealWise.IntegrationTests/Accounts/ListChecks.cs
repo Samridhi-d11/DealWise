@@ -19,7 +19,10 @@ internal static class ListChecks
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(Route)).StatusCode);
         client.DefaultRequestHeaders.Authorization = new("Bearer", jwt);
         Assert.Empty((await client.GetFromJsonAsync<ListSummary[]>(Route))!);
-        foreach (var bad in new[] { new ListInput("  ", null), new ListInput("A", 0), new ListInput(new string('a', 81), null) })
+        foreach (var bad in new[]
+        {
+            new ListInput("  ", null), new ListInput("A", 0), new ListInput("A", 0.6m), new ListInput("A", 1.234m), new ListInput("--", null), new ListInput(new string('a', 81), null)
+        })
             Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(Route, bad)).StatusCode);
         using var created = await client.PostAsJsonAsync(Route, new ListInput(" Festival ", 50000));
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);

@@ -36,7 +36,7 @@ internal static class AddressChecks
     {
         var request = new CreateAddressRequest
         {
-            AddressType = AddressType.Other, AddressLine1 = "Test, Office", City = "City", State = "State",
+            AddressType = AddressType.Other, AddressLine1 = "Test, Office", City = "City", State = "Delhi",
             CustomLabel = " My  Office ", PostalCode = "110001", MakeDefault = true
         };
         var results = await Task.WhenAll(client.PostAsJsonAsync(Url, request), client.PostAsJsonAsync(Url, request));

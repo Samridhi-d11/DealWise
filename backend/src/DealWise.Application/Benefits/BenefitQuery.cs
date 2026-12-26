@@ -1,7 +1,8 @@
 using System.ComponentModel.DataAnnotations;
+using DealWise.Application.Validation;
 
 namespace DealWise.Application.Benefits;
 
 public sealed record BenefitQuery(
     [Required, MaxLength(64)] string Merchant,
-    [Range(typeof(decimal), "1", "10000000", ParseLimitsInInvariantCulture = true)] decimal Amount);
+    [Rupees(1, 10_000_000)] decimal Amount);

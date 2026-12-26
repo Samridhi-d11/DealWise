@@ -125,13 +125,26 @@
   margin-bottom: 7px;
 }
 .dw-fields small,
-.dw-hint {
+.dw-rules {
   font-weight: 400;
   color: var(--muted-foreground);
   font-size: 13px;
 }
-.dw-hint {
+.dw-rules {
   margin-top: -7px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  list-style: none;
+  padding: 0;
+}
+.dw-rules li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.dw-rules li[data-met] {
+  color: var(--primary);
 }
 .dw-input {
   border: 1px solid var(--field);
@@ -302,7 +315,7 @@
     width: 23px;
     height: 23px;
   }
-  .dw-hint {
+  .dw-rules {
     margin: 0;
   }
 }

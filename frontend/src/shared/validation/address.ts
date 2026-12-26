@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { addressText, hasLetter, hasLetterOrNumber, placeName } from './text';
 export const types = ['Home', 'Office', 'Other'] as const;
 export const typeIds = { Home: 1, Office: 2, Other: 3 } as const;
 export const states =
@@ -22,16 +23,28 @@ export function matchState(name: string) {
 export const validPin = /^[1-9][0-9]{5}$/;
 const required = (label: string, limit = 100) =>
   z.string().trim().min(1, `Enter your ${label}.`).max(limit, `Use up to ${limit} characters.`);
-const optionalLine = z.string().trim().max(200, 'Use up to 200 characters.');
+const characters = 'Use letters, numbers and common address punctuation only.';
+export const optionalText = (limit: number) =>
+  z
+    .string()
+    .trim()
+    .max(limit, `Use up to ${limit} characters.`)
+    .regex(addressText, characters)
+    .refine(
+      (value) => !value || hasLetterOrNumber.test(value),
+      'Include letters or numbers, or leave it blank.',
+    );
+const optionalLine = optionalText(200);
 export const addressFields = z.object({
-  addressLine1: required('street address', 200).regex(
-    /[\p{L}\p{N}]/u,
-    'Enter a house, flat or building.',
-  ),
+  addressLine1: required('street address', 200)
+    .regex(addressText, characters)
+    .regex(hasLetterOrNumber, 'Enter a house, flat or building.'),
   addressLine2: optionalLine,
   addressLine3: optionalLine,
   addressLine4: optionalLine,
-  city: required('city').regex(/\p{L}/u, 'Enter a city name, with letters.'),
+  city: required('city')
+    .regex(placeName, 'Use letters only, without numbers.')
+    .regex(hasLetter, 'Enter a city name, with letters.'),
   state: z.string().trim().min(1, 'Choose your state or UT.').max(100, 'Use up to 100 characters.'),
   postalCode: z
     .string()

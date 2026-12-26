@@ -151,3 +151,14 @@ test('A second list cannot take the same name in other letters', async () => {
   expect(await find('You already have a list with this name.')).toBeVisible();
   expect(calls.filter((call) => call.method)).toHaveLength(0);
 });
+test('Rejects a name without letters and a budget that is not an amount', async () => {
+  const { user, calls } = openPage('/lists', () => []);
+  await find('No lists yet');
+  await user.click(button('Add list'));
+  await user.type(screen.getByLabelText('List name'), '!!!');
+  await user.type(screen.getByLabelText(/Budget/), '12abc');
+  await user.click(button('Save list'));
+  expect(await find('Include letters or numbers in the name.')).toBeVisible();
+  expect(await find(/at most 2 decimals/)).toBeVisible();
+  expect(calls.filter((call) => call.method)).toHaveLength(0);
+});

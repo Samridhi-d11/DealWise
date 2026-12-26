@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router-dom';
 import { RecentSearches } from '@/features/saved/components/RecentSearches';
 import { Button } from '@/shared/components/ui/button';
+import { searchable } from '@/shared/validation/text';
 import { searchFailure, useSearchQuery } from '../api/searchApi';
 import { Comparison } from '../components/Comparison';
 import { SearchBox } from '../components/SearchBox';
@@ -19,7 +20,7 @@ export default function SearchPage() {
         </p>
         <SearchBox key={query} initial={query} search={search} />
         {!query && <RecentSearches />}
-        {query.length >= 3 && <Results query={query} search={search} />}
+        {searchable(query) && <Results query={query} search={search} />}
       </main>
     </div>
   );

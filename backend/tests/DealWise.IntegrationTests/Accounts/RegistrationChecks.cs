@@ -66,7 +66,7 @@ internal static class RegistrationChecks
     {
         FullName = "Sample Shopper", Email = email, Mobile = "9000000000",
         Password = Guid.NewGuid().ToString("N") + "Aa1!",
-        AddressLine1 = "Fixture", City = "Test City", State = "Test State",
+        AddressLine1 = "Fixture", City = "Test City", State = "Kerala",
         AddressType = AddressType.Home, PostalCode = pin
     };
 }

@@ -1,5 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { Button } from '@/shared/components/ui/button';
+import { hasLetterOrNumber, singleLine } from '@/shared/validation/text';
 import { Drawer } from '@/shared/components/ui/Drawer';
 import { useListsQuery, useSaveListMutation, type ListInput } from '../api/listsApi';
 import { listFailure } from '../api/listFailure';
@@ -27,13 +28,14 @@ export function ListDrawer({ list, close, done }: Props) {
   const unused = (value: string) =>
     !lists.some((other) => other.id !== list?.id && same(other.name, value));
   const { register, handleSubmit, formState } = useForm({
+    mode: 'onTouched',
     defaultValues: initial(list),
   });
   const submit = handleSubmit(async ({ name, budget }) => {
     const result = await save({
       id: list?.id,
       name: name.trim(),
-      budget: budget ? Number(budget) : null,
+      budget: budget.trim() ? Number(budget) : null,
     });
     if (!result.error) done(list ? 'List updated.' : 'List created.');
   });
@@ -49,6 +51,9 @@ export function ListDrawer({ list, close, done }: Props) {
               {...register('name', {
                 validate: {
                   given: (value) => !!value.trim() || 'Enter a name for this list.',
+                  readable: (value) =>
+                    (singleLine.test(value) && hasLetterOrNumber.test(value)) ||
+                    'Include letters or numbers in the name.',
                   unused: (value) => unused(value) || 'You already have a list with this name.',
                 },
               })}
@@ -58,12 +63,11 @@ export function ListDrawer({ list, close, done }: Props) {
           <label>
             Budget in rupees (optional)
             <input
-              type="number"
               inputMode="decimal"
-              step="0.01"
+              maxLength={11}
               aria-invalid={!!formState.errors.budget}
               {...register('budget', {
-                validate: (value) => !value || validBudget(value),
+                validate: (value) => !value.trim() || validBudget(value.trim()),
               })}
             />
           </label>

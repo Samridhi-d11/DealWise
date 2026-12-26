@@ -1,20 +1,24 @@
 import { z } from 'zod';
-import { addressFields, typeIds, types } from '@/shared/validation/address';
+import { addressFields, optionalText, typeIds, types } from '@/shared/validation/address';
+import { hasLetter } from '@/shared/validation/text';
 import type { Address, AddressInput } from '../types/address';
 export const schema = addressFields
   .extend({
-    district: z.string().trim().max(100, 'Use up to 100 characters.'),
+    // Numbers stay allowed because of names such as "North 24 Parganas".
+    district: optionalText(100).refine(
+      (value) => !value || hasLetter.test(value),
+      'Enter a district name, with letters.',
+    ),
     customLabel: z.string().trim(),
     makeDefault: z.boolean(),
   })
-  .refine(
-    (v) =>
-      v.addressType !== 'Other' || (v.customLabel.length <= 50 && !/\p{Cc}/u.test(v.customLabel)),
-    {
-      path: ['customLabel'],
-      message: 'Use a single line of up to 50 characters.',
-    },
-  );
+  .superRefine((v, context) => {
+    // Text left behind after switching to Home or Office is not saved, so it is not checked.
+    if (v.addressType !== 'Other') return;
+    const problem = optionalText(50).safeParse(v.customLabel).error?.issues[0];
+    if (problem)
+      context.addIssue({ code: 'custom', path: ['customLabel'], message: problem.message });
+  });
 export type Values = z.infer<typeof schema>;
 function text(value?: string | null) {
   return value ?? '';

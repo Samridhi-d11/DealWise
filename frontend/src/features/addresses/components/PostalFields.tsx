@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { matchState } from '@/shared/validation/address';
+import { pinDigits } from '@/shared/validation/text';
 import { Field } from '@/shared/components/Field';
 import { usePostalCodeLookup } from '@/features/postal-codes/hooks/usePostalCodeLookup';
 import type { Values } from '../validation/addressFormSchema';
@@ -28,7 +29,7 @@ export function PostalFields({ initial }: { initial: string }) {
         name="postalCode"
         label="PIN code"
         inputMode="numeric"
-        maxLength={6}
+        clean={pinDigits}
         autoComplete="postal-code"
         placeholder="6-digit PIN"
       />

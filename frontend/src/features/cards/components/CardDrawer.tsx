@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/shared/components/ui/button';
+import { hasLetter, personName } from '@/shared/validation/text';
 import { Drawer } from '@/shared/components/ui/Drawer';
 import {
   failure,
@@ -26,6 +27,7 @@ export function CardDrawer({ products, initial, card, close, done }: Props) {
     handleSubmit,
     formState: { errors },
   } = useForm({
+    mode: 'onTouched',
     defaultValues: { nickname: card?.nickname ?? '' },
   });
   function choose(product: Product | undefined) {
@@ -57,12 +59,13 @@ export function CardDrawer({ products, initial, card, close, done }: Props) {
             Nickname (optional)
             <input
               maxLength={80}
+              aria-invalid={!!errors.nickname}
               placeholder="e.g. Everyday"
               {...register('nickname', {
-                pattern: {
-                  value: /^[\p{L}\p{M} .'-]+$/u,
-                  message: 'Use letters and spaces, without numbers.',
-                },
+                validate: (value) =>
+                  !value.trim() ||
+                  (personName.test(value) && hasLetter.test(value)) ||
+                  'Use letters and spaces, without numbers.',
               })}
             />
           </label>

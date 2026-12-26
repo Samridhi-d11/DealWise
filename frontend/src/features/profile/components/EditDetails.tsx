@@ -3,6 +3,7 @@ import { useDispatch } from 'react-redux';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isAxiosError } from 'axios';
 import { Field } from '@/shared/components/Field';
+import { mobileDigits } from '@/shared/validation/text';
 import { signedIn, type Profile } from '@/features/authentication/sessionSlice';
 import { useEndSession } from '@/features/authentication/useEndSession';
 import { saveDetails } from '../api/profile';
@@ -51,7 +52,7 @@ export function EditDetails({ user, cancel, saved }: Props) {
             type="tel"
             inputMode="numeric"
             autoComplete="tel-national"
-            maxLength={10}
+            clean={mobileDigits}
           />
           <div className="dw-wide">
             <label htmlFor="profile-email">Email address</label>

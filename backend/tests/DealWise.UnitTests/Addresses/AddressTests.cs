@@ -44,7 +44,7 @@ public sealed class AddressTests
         var input = new CreateAddressRequest
         {
             AddressType = AddressType.Other, CustomLabel = new string('क', label),
-            AddressLine1 = new string('x', line), City = "City", State = "State", PostalCode = pin
+            AddressLine1 = new string('x', line), City = "City", State = "Kerala", PostalCode = pin
         };
         Assert.Equal(valid, new CreateAddressValidator().Validate(input).IsValid);
     }

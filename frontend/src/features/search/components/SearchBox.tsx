@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
+import { searchable } from '@/shared/validation/text';
 
 type Props = { initial: string; search: (text: string) => void };
 
 export function SearchBox({ initial, search }: Props) {
   const [text, setText] = useState(initial);
   // A short query can arrive from the address bar, so it is explained on first show too.
-  const [problem, setProblem] = useState(initial !== '' && initial.length < 3);
+  const [problem, setProblem] = useState(initial !== '' && !searchable(initial));
   function submit() {
     const query = text.trim();
-    setProblem(query.length < 3);
-    if (query.length >= 3) search(query);
+    setProblem(!searchable(query));
+    if (searchable(query)) search(query);
   }
   return (
     <form
@@ -38,7 +39,9 @@ export function SearchBox({ initial, search }: Props) {
       </Button>
       {problem && (
         <p role="alert" className="w-full text-red-800">
-          Enter at least 3 characters.
+          {text.trim().length < 3
+            ? 'Enter at least 3 characters.'
+            : 'Include letters or numbers in your search.'}
         </p>
       )}
     </form>

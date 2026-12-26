@@ -1,4 +1,4 @@
-import { useState, type ComponentProps } from 'react';
+import { useState, type ChangeEvent, type ComponentProps } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { useFormContext } from 'react-hook-form';
 type Props = Pick<
@@ -10,6 +10,8 @@ type Props = Pick<
   optional?: boolean;
   wide?: boolean;
   options?: readonly string[];
+  // Rewrites what is typed or pasted, such as removing letters from a phone number.
+  clean?: (text: string) => string;
 };
 function Visibility({
   label,
@@ -43,7 +45,7 @@ function Options({ values, prompt }: { values: readonly string[]; prompt: string
   );
 }
 
-export function Field({ name, label, optional, wide, type, options, ...props }: Props) {
+export function Field({ name, label, optional, wide, type, options, clean, ...props }: Props) {
   const {
     register,
     formState: { errors },
@@ -51,8 +53,15 @@ export function Field({ name, label, optional, wide, type, options, ...props }: 
   const [shown, toggle] = useState(false);
   const secret = type === 'password';
   const message = errors[name]?.message;
+  const field = register(name);
+  function change(event: ChangeEvent<HTMLInputElement>) {
+    const { value } = event.target;
+    const cleaned = clean ? clean(value) : value;
+    if (cleaned !== value) event.target.value = cleaned;
+    return field.onChange(event);
+  }
   const control = {
-    ...register(name),
+    ...field,
     id: name,
     'aria-invalid': !!message,
     'aria-describedby': message ? name + '-error' : undefined,
@@ -70,7 +79,12 @@ export function Field({ name, label, optional, wide, type, options, ...props }: 
             <Options values={options} prompt={props.placeholder} />
           </select>
         ) : (
-          <input {...props} {...control} type={shown ? 'text' : type} />
+          <input
+            {...props}
+            {...control}
+            onChange={(event) => void change(event)}
+            type={shown ? 'text' : type}
+          />
         )}
         {secret && <Visibility label={label} shown={shown} toggle={toggle} />}
       </div>
