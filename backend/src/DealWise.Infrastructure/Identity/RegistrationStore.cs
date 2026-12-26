@@ -5,7 +5,6 @@ using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using MySql.Data.MySqlClient;
 
 namespace DealWise.Infrastructure.Identity;
 
@@ -35,7 +34,7 @@ internal sealed class RegistrationStore(DealWiseDbContext db, UserManager<Applic
         {
             result = await users.CreateAsync(user, password);
         }
-        catch (DbUpdateException error) when (error.GetBaseException() is MySqlException { Number: 1062 })
+        catch (DbUpdateException error) when (error.IsDuplicateKey())
         {
             // A concurrent request can register the same email after the Identity lookup.
             return false;

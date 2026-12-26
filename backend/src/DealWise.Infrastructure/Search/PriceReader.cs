@@ -38,9 +38,10 @@ internal sealed class PriceReader(DealWiseDbContext db, IEnumerable<IProductSour
                           join l in db.Set<MerchantListing>() on v.Id equals l.ProductVariantId
                           join m in db.Set<Merchant>() on l.MerchantId equals m.Id
                           join o in observations on l.Id equals o.MerchantListingId
-                          where v.PublicId == variant && o.ObservedAt >= since && o.Availability != Availability.OutOfStock
+                          where v.PublicId == variant && o.ObservedAt >= since
+                              && o.Availability != Availability.OutOfStock
                           select new { o.ObservedAt, o.ListedPrice, m.Name, o.Provider }).ToArrayAsync(token);
-        return rows.Select(r => new SeenPrice(DateTime.SpecifyKind(r.ObservedAt, DateTimeKind.Utc), r.ListedPrice, r.Name,
-            r.Provider == SampleHistory.Provider)).ToArray();
+        return rows.Select(r => new SeenPrice(DateTime.SpecifyKind(r.ObservedAt, DateTimeKind.Utc), r.ListedPrice,
+            r.Name, r.Provider == SampleHistory.Provider)).ToArray();
     }
 }

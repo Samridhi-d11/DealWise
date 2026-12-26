@@ -1,11 +1,11 @@
-import { useState } from 'react';
 import { CheckCircle2, Plus } from 'lucide-react';
 import { BackLink } from '@/shared/components/shell/BackLink';
 import { Button } from '@/shared/components/ui/button';
+import { usePanel } from '@/shared/hooks/usePanel';
 import { useGetAddressesQuery, useSelectDefaultMutation } from '../api/addressesApi';
 import { AddressList } from '../components/AddressList';
 import type { Address } from '../types/address';
-import { type Panel } from '../components/AddressCard';
+import type { Panel } from '../components/AddressCard';
 import { AddressDrawer } from '../components/AddressDrawer';
 import { DeleteAddressDialog } from '../components/DeleteAddressDialog';
 import './addresses.css';
@@ -13,19 +13,10 @@ import './addresses.css';
 export default function AddressesPage() {
   const { data: items = [], isLoading, isFetching, isError, refetch } = useGetAddressesQuery();
   const [select, { isLoading: selecting, error, reset }] = useSelectDefaultMutation();
-  const [panel, setPanel] = useState<Panel>();
-  const [message, notify] = useState('');
-  function open(value: Panel) {
+  const { panel, message, notify, open, close, done } = usePanel<Panel>();
+  function openPanel(next: Panel) {
     reset();
-    notify('');
-    setPanel(value);
-  }
-  function close() {
-    setPanel(undefined);
-  }
-  function done(text: string) {
-    close();
-    notify(text);
+    open(next);
   }
   async function choose(id: string) {
     notify('');
@@ -40,7 +31,7 @@ export default function AddressesPage() {
         <BackLink to="/profile">Back to profile</BackLink>
         <div className="profile-row">
           <h1 tabIndex={-1}>Addresses</h1>
-          <Button onClick={() => open({ mode: 'add' })} disabled={busy || isError}>
+          <Button onClick={() => openPanel({ mode: 'add' })} disabled={busy || isError}>
             <Plus size={17} />
             Add address
           </Button>
@@ -59,7 +50,7 @@ export default function AddressesPage() {
           isError={isError}
           error={error}
           busy={busy}
-          open={open}
+          open={openPanel}
           choose={choose}
           retry={() => {
             reset();
@@ -79,7 +70,7 @@ type PanelProps = {
 };
 function AddressPanel({ panel, items, close, done }: PanelProps) {
   if (panel.mode === 'add') return <AddressDrawer address={undefined} close={close} done={done} />;
-  const selected = items.find((a) => a.publicId === panel.id);
+  const selected = items.find((item) => item.publicId === panel.id);
   if (!selected) return null;
   if (panel.mode === 'delete')
     return <DeleteAddressDialog address={selected} items={items} close={close} done={done} />;

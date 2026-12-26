@@ -8,7 +8,8 @@ import { login } from '@/features/authentication/api/session';
 import { signedIn, type Profile } from '@/features/authentication/sessionSlice';
 import { registerAccount } from '../api/register';
 
-type Outcome = { move: (step: number) => void; enter: (user: Profile) => void };
+type Step = 'personal' | 'address' | 'done';
+type Outcome = { move: (step: Step) => void; enter: (user: Profile) => void };
 
 // The account already exists here, so a failed login only means logging in by hand.
 async function logIn({ email, password }: Registration) {
@@ -22,18 +23,18 @@ async function logIn({ email, password }: Registration) {
 async function save(
   form: UseFormReturn<Registration>,
   { move, enter }: Outcome,
-  data: Registration,
+  registration: Registration,
 ) {
-  const result = await registerAccount(data);
+  const result = await registerAccount(registration);
   if (result === 'created') {
-    const user = await logIn(data);
+    const user = await logIn(registration);
     form.reset();
     if (user) enter(user);
-    else move(3);
+    else move('done');
     return;
   }
   if (result === 'duplicate') {
-    move(1);
+    move('personal');
     form.setError('email', { message: 'This email is already registered.' });
     return;
   }
@@ -44,7 +45,7 @@ async function save(
   form.setError('root', { message });
 }
 
-function useStepFocus(step: number) {
+function useStepFocus(step: Step) {
   const previous = useRef(step);
   useLayoutEffect(() => {
     if (previous.current !== step) document.getElementById('signup-title')?.focus();
@@ -67,25 +68,25 @@ export function useSignup() {
     resolver: zodResolver(schema),
     defaultValues: { addressType: 'Home' },
   });
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState<Step>('personal');
   const lock = useRef(false);
   const enter = useEnter();
   useStepFocus(step);
-  function move(n: number) {
+  function move(next: Step) {
     form.clearErrors('root');
-    setStep(n);
+    setStep(next);
   }
   async function advance() {
-    if (await form.trigger([...personalFields], { shouldFocus: true })) move(2);
+    if (await form.trigger([...personalFields], { shouldFocus: true })) move('address');
   }
   async function submit() {
     if (lock.current) return;
     lock.current = true;
     try {
-      await form.handleSubmit((data) => save(form, { move, enter }, data))();
+      await form.handleSubmit((registration) => save(form, { move, enter }, registration))();
     } finally {
       lock.current = false;
     }
   }
-  return { form, step, advance, back: () => move(1), submit };
+  return { form, step, advance, back: () => move('personal'), submit };
 }

@@ -10,15 +10,17 @@ const phone = {
   variant: '256 GB · Mint',
   quantity: 1,
 };
-const step = { couponCode: null, later: false };
+const step = { couponCode: null, sourceUrl: null, later: false };
 const order = {
   merchant: 'Amazon',
   goods: 42999,
   delivery: 0,
   payable: 42499,
   effective: 40499,
+  deliveryConfirmed: true,
   memberships: [{ name: 'Amazon Prime', applied: true }],
   card: 'Daily',
+  unvaluedPoints: 1200,
   items: [{ ...phone, unitPrice: 42999, url: 'https://www.amazon.in/dp/B0TEST0001' }],
   steps: [
     { ...step, kind: 'Coupon', title: '₹500 off', amount: 500, couponCode: 'SAVE500' },
@@ -31,6 +33,7 @@ const best = {
   later: 2000,
   effective: 41499,
   withinBudget: true,
+  deliveryConfirmed: true,
 };
 const plan: Plan = {
   best,
@@ -89,6 +92,7 @@ test('Shows a split plan with today’s payment apart from later rewards', async
   const amazon = within(screen.getByRole('heading', { name: 'Amazon' }).closest('li')!);
   expect(amazon.getByText('Pay today').nextSibling).toHaveTextContent('₹42,499');
   expect(amazon.getByText('SAVE500')).toBeVisible();
+  expect(amazon.getByText(/earn 1,200 points\. Their value isn’t confirmed/)).toBeVisible();
   expect(amazon.getByText('Amazon Prime')).toBeVisible();
   expect(amazon.getByText('Effective price').nextSibling).toHaveTextContent('₹40,499');
   expect(screen.queryByText(/a cheaper one may exist/)).not.toBeInTheDocument();
@@ -106,7 +110,30 @@ test('States missing prices, a blown budget and an approximate plan', async () =
   expect(screen.getByText(/No single store has a complete price/)).toBeVisible();
   expect(screen.getByRole('link', { name: 'Check price of Aster N5' })).toHaveAttribute(
     'href',
-    '/search?q=Aster%20N5%20256%20GB%20Mint',
+    '/search?q=Aster%20N5%20256%20GB%20Mint&saved=1',
+  );
+});
+test('Says when delivery is not confirmed and links to the gift card', async () => {
+  const voucher = {
+    ...step,
+    kind: 'Gift voucher',
+    title: 'Buy ₹5,000 of vouchers from Fixture',
+    amount: 100,
+    sourceUrl: 'https://example.invalid/gift',
+  };
+  open({
+    ...plan,
+    best: { ...best, deliveryConfirmed: false },
+    orders: [{ ...order, deliveryConfirmed: false, steps: [voucher] }],
+  });
+  expect(await find(/to pay today, before delivery that isn’t confirmed/)).toBeVisible();
+  expect(screen.getByText(/₹50,000 budget, before delivery that isn’t confirmed\./)).toBeVisible();
+  expect(screen.getByText('Pay today, before delivery')).toBeVisible();
+  expect(screen.getByText('Delivery').nextSibling).toHaveTextContent('Not confirmed');
+  expect(screen.queryByText(/Splitting the order saves/)).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Buy the gift card first' })).toHaveAttribute(
+    'href',
+    voucher.sourceUrl,
   );
 });
 test('Changes quantity and deletes only after confirmation', async () => {
@@ -149,5 +176,16 @@ test('A second list cannot take the same name in other letters', async () => {
   await user.type(screen.getByLabelText('List name'), ` ${list.name.toUpperCase()} `);
   await user.click(button('Save list'));
   expect(await find('You already have a list with this name.')).toBeVisible();
+  expect(calls.filter((call) => call.method)).toHaveLength(0);
+});
+test('Rejects a name without letters and a budget that is not an amount', async () => {
+  const { user, calls } = openPage('/lists', () => []);
+  await find('No lists yet');
+  await user.click(button('Add list'));
+  await user.type(screen.getByLabelText('List name'), '!!!');
+  await user.type(screen.getByLabelText(/Budget/), '12abc');
+  await user.click(button('Save list'));
+  expect(await find('Include letters or numbers in the name.')).toBeVisible();
+  expect(await find(/at most 2 decimals/)).toBeVisible();
   expect(calls.filter((call) => call.method)).toHaveLength(0);
 });

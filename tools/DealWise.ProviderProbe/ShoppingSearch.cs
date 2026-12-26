@@ -15,7 +15,8 @@ internal sealed class ShoppingSearch(HttpClient client, bool useOrganic = false)
     {
         var started = Stopwatch.GetTimestamp();
         using var data = await FetchAsync(key, useOrganic ? OrganicQuery : Query, token);
-        return ShoppingReport.Format(data.RootElement, Stopwatch.GetElapsedTime(started), DateTimeOffset.UtcNow, useOrganic);
+        return ShoppingReport.Format(data.RootElement, Stopwatch.GetElapsedTime(started), DateTimeOffset.UtcNow,
+            useOrganic);
     }
 
     internal async Task<JsonDocument> FetchAsync(string key, string query, CancellationToken token)

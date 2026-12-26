@@ -39,7 +39,7 @@ internal sealed class ProfileStore(DealWiseDbContext db, UserManager<Application
         if (result.Succeeded) await RevokeSessionsAsync(userId, now, token);
         db.Add(new AuthenticationEvent
         {
-            UserId = userId, EventType = 3, OccurredAt = now, CorrelationId = traceId,
+            UserId = userId, EventType = AuthenticationEvent.PasswordChange, OccurredAt = now, CorrelationId = traceId,
             IsSuccessful = result.Succeeded, FailureReasonCode = result.Succeeded ? null : "PasswordMismatch"
         });
         await db.SaveChangesAsync(token);

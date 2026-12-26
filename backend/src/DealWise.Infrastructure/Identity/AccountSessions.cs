@@ -20,7 +20,7 @@ internal sealed class AccountSessions(
         var accepted = user is { IsActive: true } && !await users.IsLockedOutAsync(user)
             && await CheckPasswordAsync(user, request.Password);
         var now = clock.GetUtcNow().UtcDateTime;
-        Audit(user?.Id, 1, accepted, traceId, now);
+        Audit(user?.Id, AuthenticationEvent.Login, accepted, traceId, now);
         UserSession? session = null;
         if (accepted && user is not null)
         {
@@ -58,7 +58,7 @@ internal sealed class AccountSessions(
         }
         if (!await db.Users.AnyAsync(u => u.Id == old.UserId && u.IsActive, token)) return null;
 
-        var session = SessionSecrets.Issue(old.UserId, secret.StartsWith('P'), now, old);
+        var session = SessionSecrets.Issue(old.UserId, SessionSecrets.IsPersistent(secret), now, old);
         var next = SessionSecrets.Row(session, now, old.TokenFamilyId);
         Tokens.Add(next);
         await db.SaveChangesAsync(token);
@@ -75,7 +75,7 @@ internal sealed class AccountSessions(
         if (row is null) return;
         var now = clock.GetUtcNow().UtcDateTime;
         await RevokeFamilyAsync(row.TokenFamilyId, now, "Logout", token);
-        Audit(row.UserId, 2, true, traceId, now);
+        Audit(row.UserId, AuthenticationEvent.Logout, true, traceId, now);
         await db.SaveChangesAsync(token);
         await transaction.CommitAsync(token);
     }

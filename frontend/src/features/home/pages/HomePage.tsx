@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import type { Profile } from '@/features/authentication/sessionSlice';
 import { SearchBox } from '@/features/search/components/SearchBox';
 import { RecentSearches } from '@/features/saved/components/RecentSearches';
+import { queryLink } from '@/shared/utils/searchLink';
 import { ListsTile } from '../components/ListsTile';
 import { SetupSteps } from '../components/SetupSteps';
 import { WalletFan } from '../components/WalletFan';
@@ -20,10 +21,7 @@ export function HomePage({ user }: { user: Profile }) {
             <p>
               Tell us what you’re buying. We’ll find the cheapest store and the best way to pay.
             </p>
-            <SearchBox
-              initial=""
-              search={(text) => void navigate(`/search?q=${encodeURIComponent(text)}`)}
-            />
+            <SearchBox initial="" search={(text) => void navigate(queryLink(text))} />
             <RecentSearches />
           </div>
           <WalletFan />

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { DatePicker } from '@/shared/components/DatePicker';
 import { Drawer } from '@/shared/components/ui/Drawer';
-import { Button } from '@/shared/components/ui/button';
+import { DrawerActions } from '@/shared/components/ui/DrawerActions';
 import { type Membership, feedback, useSaveMembershipMutation } from '../api/membershipsApi';
 import { PlanPicker } from './PlanPicker';
 
@@ -50,14 +50,7 @@ export function MembershipDrawer({ options, item, close, done }: Props) {
           </p>
           {error && <p role="alert">{feedback(error)}</p>}
         </div>
-        <div className="modal-actions">
-          <Button type="button" variant="outline" disabled={isLoading} onClick={close}>
-            Cancel
-          </Button>
-          <Button type="submit" disabled={!choice || isLoading}>
-            {isLoading ? 'Saving…' : 'Save membership'}
-          </Button>
-        </div>
+        <DrawerActions label="Save membership" busy={isLoading} disabled={!choice} cancel={close} />
       </form>
     </Drawer>
   );

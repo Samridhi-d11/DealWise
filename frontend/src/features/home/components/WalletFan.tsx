@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { productKey, useMyCardsQuery } from '@/features/cards/api/cardsApi';
+import { findProduct, useMyCardsQuery } from '@/features/cards/api/cardsApi';
 import art from '@/app/layouts/shopping.svg';
 import { BankCard } from '@/shared/components/BankCard';
 
@@ -13,7 +13,7 @@ export function WalletFan() {
     <div className="dw-fan">
       <ul>
         {data.saved.slice(0, SHOWN).map((card) => {
-          const product = data.products.find((item) => productKey(item) === productKey(card));
+          const product = findProduct(data.products, card);
           return (
             <li key={card.publicId}>
               <BankCard small issuer={product?.issuer ?? card.issuerCode}>

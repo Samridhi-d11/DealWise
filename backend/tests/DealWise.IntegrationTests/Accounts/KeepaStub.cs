@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using DealWise.Infrastructure.Search;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
 namespace DealWise.IntegrationTests.Accounts;
@@ -14,7 +15,8 @@ internal sealed class KeepaStub(string asin, string? body = null) : HttpMessageH
     public IDisposable? OnChange(Action<ProviderOptions, string?> listener) => null;
 
     public KeepaPrices Prices() =>
-        new(new HttpClient(this) { BaseAddress = new Uri("https://keepa.invalid/") }, this);
+        new(new HttpClient(this) { BaseAddress = new Uri("https://keepa.invalid/") }, this,
+            NullLogger<KeepaPrices>.Instance);
 
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
     {

@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Security.Claims;
 using DealWise.Api.Authentication;
 using DealWise.Application.Accounts;
 using FluentValidation;
@@ -16,6 +14,8 @@ public sealed class SessionController(
     IValidator<LoginRequest> validator, IAccountSessions? sessions = null) : ControllerBase
 {
     private const string CookieName = "dw.refresh";
+    // One letter for the kind of session, then 32 random bytes in hex.
+    private const int SecretLength = 65;
 
     [HttpPost("login"), EnableRateLimiting("sign-in")]
     public async Task<IActionResult> Login(LoginRequest request, CancellationToken token)
@@ -32,7 +32,7 @@ public sealed class SessionController(
     {
         if (!TrustedRequest()) return StatusCode(403);
         if (sessions is null) return StatusCode(503);
-        if (Request.Cookies[CookieName] is not { Length: 65 } secret) return Unauthorized();
+        if (Request.Cookies[CookieName] is not { Length: SecretLength } secret) return Unauthorized();
         var session = await sessions.RefreshAsync(secret, token);
         if (session is not null) return SignedIn(session);
         Response.Cookies.Delete(CookieName, CookieSettings());
@@ -44,7 +44,7 @@ public sealed class SessionController(
     {
         if (!TrustedRequest()) return StatusCode(403);
         if (sessions is null) return StatusCode(503);
-        if (Request.Cookies[CookieName] is { Length: 65 } secret)
+        if (Request.Cookies[CookieName] is { Length: SecretLength } secret)
             await sessions.LogoutAsync(secret, HttpContext.TraceIdentifier, token);
         Response.Cookies.Delete(CookieName, CookieSettings());
         return NoContent();
@@ -59,7 +59,7 @@ public sealed class SessionController(
         var store = HttpContext.RequestServices.GetService<IProfileStore>();
         if (store is null) return StatusCode(503);
         await passwordValidator.ValidateAndThrowAsync(request, token);
-        var id = long.Parse(User.FindFirstValue("sub")!, CultureInfo.InvariantCulture);
+        var id = User.GetUserId();
         var result = await store.ChangePasswordAsync(id, request, HttpContext.TraceIdentifier, token);
         if (result == PasswordChangeResult.InvalidPassword)
             return Problem(statusCode: 422, title: "Current password is incorrect.");

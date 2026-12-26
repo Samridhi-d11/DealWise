@@ -43,9 +43,14 @@ function Results({ insights }: { insights: Insights }) {
   return (
     <>
       <p role="status" className="mt-3 text-sm text-muted-foreground">
-        {insights.isSample
-          ? 'Sample data. These reviews and offers are invented for testing.'
-          : `Read ${formatMoment(insights.checkedAt)}. A store may group reviews of several colours or sizes.`}
+        {insights.isSample ? (
+          'Sample data. These reviews and offers are invented for testing.'
+        ) : (
+          <>
+            Read {formatMoment(insights.checkedAt)}. A store may group reviews of several colours or
+            sizes.
+          </>
+        )}
       </p>
       {stores.some((store) => store.offers.length > 0) && (
         <p className="dw-notice">

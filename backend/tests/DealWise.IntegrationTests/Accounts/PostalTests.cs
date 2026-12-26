@@ -2,6 +2,7 @@ using System.Net;
 using DealWise.Application.PostalCodes;
 using DealWise.Infrastructure.PostalCodes;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
 namespace DealWise.IntegrationTests.Accounts;
@@ -30,7 +31,9 @@ public sealed class PostalTests
         var options = Options.Create(new PostalCodeOptions { Enabled = true });
         using var handler = new Provider(json);
         using var http = new HttpClient(handler) { BaseAddress = new Uri("https://postal.invalid/") };
-        var lookup = new LookupPostalCode(new CachedPostalCodeProvider(new PostalCodeClient(http, options), cache, options));
+        var lookup = new LookupPostalCode(
+            new CachedPostalCodeProvider(
+                new PostalCodeClient(http, options, NullLogger<PostalCodeClient>.Instance), cache, options));
         await Assert.ThrowsAsync<FluentValidation.ValidationException>(() => lookup.ExecuteAsync("012345", default));
         await lookup.ExecuteAsync("110001", default);
         await lookup.ExecuteAsync("110001", default);

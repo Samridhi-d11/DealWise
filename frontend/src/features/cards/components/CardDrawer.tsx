@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Button } from '@/shared/components/ui/button';
+import { hasLetter, personName } from '@/shared/validation/text';
 import { Drawer } from '@/shared/components/ui/Drawer';
+import { DrawerActions } from '@/shared/components/ui/DrawerActions';
 import {
   failure,
   productKey,
@@ -26,6 +27,7 @@ export function CardDrawer({ products, initial, card, close, done }: Props) {
     handleSubmit,
     formState: { errors },
   } = useForm({
+    mode: 'onTouched',
     defaultValues: { nickname: card?.nickname ?? '' },
   });
   function choose(product: Product | undefined) {
@@ -49,7 +51,7 @@ export function CardDrawer({ products, initial, card, close, done }: Props) {
   });
   return (
     <Drawer title={card ? 'Edit card' : 'Add card'} close={close} busy={isLoading}>
-      <form className="dw-card-form" onSubmit={(e) => void submit(e)}>
+      <form className="dw-card-form" onSubmit={(event) => void submit(event)}>
         <div className="dw-card-fields">
           <p>Choose a card name only. Never enter card numbers, PINs or security codes.</p>
           <ProductPicker products={products} selected={choice} choose={choose} />
@@ -57,27 +59,22 @@ export function CardDrawer({ products, initial, card, close, done }: Props) {
             Nickname (optional)
             <input
               maxLength={80}
+              aria-invalid={!!errors.nickname}
               placeholder="e.g. Everyday"
               {...register('nickname', {
-                pattern: {
-                  value: /^[\p{L}\p{M} .'-]+$/u,
-                  message: 'Use letters and spaces, without numbers.',
-                },
+                validate: (value) =>
+                  !value.trim() ||
+                  (personName.test(value) && hasLetter.test(value)) ||
+                  'Use letters and spaces, without numbers.',
               })}
             />
           </label>
           {errors.nickname && <p role="alert">{errors.nickname.message}</p>}
           {error && <p role="alert">{failure(error)}</p>}
         </div>
-        <div className="modal-actions">
+        <DrawerActions label="Save card" busy={isLoading} disabled={!choice} cancel={close}>
           {!choice && <p className="mr-auto text-sm">Pick a card to save it.</p>}
-          <Button type="button" variant="outline" onClick={close} disabled={isLoading}>
-            Cancel
-          </Button>
-          <Button type="submit" disabled={!choice || isLoading}>
-            {isLoading ? 'Saving…' : 'Save card'}
-          </Button>
-        </div>
+        </DrawerActions>
       </form>
     </Drawer>
   );

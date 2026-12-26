@@ -23,18 +23,29 @@ public static partial class PageEvidence
 
     private static ReviewTopic? Topic(string page, ClaimedTopic? claim) =>
         Short(claim?.Name, LongestName) is { } name && Quote(page, claim!.Quote) is { } quote
-        && Enum.TryParse<Sentiment>(claim.Sentiment, true, out var sentiment) && Enum.IsDefined(sentiment)
+        && Known<Sentiment>(claim.Sentiment) is { } sentiment
             ? new ReviewTopic(name, sentiment, null, quote) : null;
 
     private static FoundOffer? Offer(string page, ClaimedOffer? claim)
     {
         if (Quote(page, claim?.Quote) is not { } quote || Short(claim!.Title, LongestTitle) is not { } title
-            || !Enum.TryParse<OfferKind>(claim.Kind, true, out var kind) || !Enum.IsDefined(kind)) return null;
-        // A number that the quote does not contain could be invented.
-        if (!Amounts(title).IsSubsetOf(Amounts(quote))) title = quote.Length <= LongestTitle ? quote : quote[..LongestTitle];
-        var code = Code().IsMatch(claim.Code ?? string.Empty) && Word(quote, claim.Code!) ? claim.Code : null;
-        return new FoundOffer(kind, title, code, Amount(quote, claim.Saving), Amount(quote, claim.MinimumOrder), quote);
+            || Known<OfferKind>(claim.Kind) is not { } kind) return null;
+        return new FoundOffer(kind, ProvenTitle(quote, title), CouponCode(quote, claim.Code),
+            Amount(quote, claim.Saving), Amount(quote, claim.MinimumOrder), quote);
     }
+
+    // A number that the quote does not contain could be invented.
+    private static string ProvenTitle(string quote, string title)
+    {
+        if (Amounts(title).IsSubsetOf(Amounts(quote))) return title;
+        return quote.Length <= LongestTitle ? quote : quote[..LongestTitle];
+    }
+
+    private static string? CouponCode(string quote, string? code) =>
+        code is not null && Code().IsMatch(code) && Word(quote, code) ? code : null;
+
+    private static T? Known<T>(string? name) where T : struct, Enum =>
+        Enum.TryParse<T>(name, true, out var value) && Enum.IsDefined(value) ? value : null;
 
     private static string? Summary(string page, string? summary) =>
         Short(summary, LongestSummary) is { } text && Amounts(text).IsSubsetOf(Amounts(page)) ? text : null;
@@ -47,7 +58,8 @@ public static partial class PageEvidence
         value is > 0 && Amounts(quote).Contains(value.Value) ? value : null;
 
     private static HashSet<decimal> Amounts(string text) => Number().Matches(text)
-        .Select(m => decimal.TryParse(m.Value, NumberStyles.Number, CultureInfo.InvariantCulture, out var value) ? value : -1)
+        .Select(m => decimal.TryParse(m.Value, NumberStyles.Number, CultureInfo.InvariantCulture, out var value)
+            ? value : -1)
         .ToHashSet();
 
     private static bool Word(string text, string word) => Regex.IsMatch(text, $@"(?<!\w){Regex.Escape(word)}(?!\w)");

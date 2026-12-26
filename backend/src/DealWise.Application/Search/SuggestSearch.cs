@@ -12,7 +12,7 @@ public sealed partial class SuggestSearch(IEnumerable<ISpellingHelper> helpers)
     public async Task<string?> ExecuteAsync(string input, CancellationToken token)
     {
         // Links and anything that looks personal never leave DealWise.
-        if (helpers.FirstOrDefault() is not { } helper || input.Contains("://", StringComparison.Ordinal)
+        if (helpers.FirstOrDefault() is not { } helper || WebLink.Find(input) is not null
             || SearchPhrase.ForHistory(input, string.Empty, string.Empty) is not { } text) return null;
         var suggestion = (await helper.SuggestAsync(text, token))?.Trim();
         return suggestion is { Length: >= 3 and <= LongestSuggestion } && Name().IsMatch(suggestion)

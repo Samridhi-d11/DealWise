@@ -18,6 +18,7 @@ const data: Record<string, unknown> = {
       total: 42048,
       merchant: 'Flipkart',
       observedAt: '2026-12-22T06:30:00Z',
+      deliveryConfirmed: true,
     },
   ],
 };

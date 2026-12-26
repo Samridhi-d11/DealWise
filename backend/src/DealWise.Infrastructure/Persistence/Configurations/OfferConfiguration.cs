@@ -12,7 +12,8 @@ internal sealed class OfferConfiguration : IEntityTypeConfiguration<Offer>
     {
         row.ToTable("offers", table =>
         {
-            table.HasCheckConstraint("ck_offers_required", "TRIM(code) <> '' AND TRIM(title) <> '' AND source_url LIKE 'https://%'");
+            table.HasCheckConstraint("ck_offers_required",
+                "TRIM(code) <> '' AND TRIM(title) <> '' AND source_url LIKE 'https://%'");
             // Bank offers name a bank. Only coupons carry a code to type at checkout.
             table.HasCheckConstraint("ck_offers_kind",
                 "(kind = 1 AND bank_id IS NULL AND card_type IS NULL AND card_product_id IS NULL) OR " +
@@ -39,6 +40,7 @@ internal sealed class OfferConfiguration : IEntityTypeConfiguration<Offer>
         row.HasOne<Merchant>().WithMany().HasForeignKey(x => x.MerchantId).OnDelete(DeleteBehavior.Restrict);
         row.HasOne<Bank>().WithMany().HasForeignKey(x => x.BankId).OnDelete(DeleteBehavior.Restrict);
         row.HasOne<CardProduct>().WithMany().HasForeignKey(x => x.CardProductId).OnDelete(DeleteBehavior.Restrict);
-        row.HasOne<MembershipPlan>().WithMany().HasForeignKey(x => x.MembershipPlanId).OnDelete(DeleteBehavior.Restrict);
+        row.HasOne<MembershipPlan>().WithMany().HasForeignKey(x => x.MembershipPlanId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

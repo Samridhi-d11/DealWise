@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { baseApi } from '@/shared/api/baseApi';
+import { invalidateOnSuccess } from '@/shared/api/invalidateOnSuccess';
 
 const summary = z.object({
   id: z.string(),
@@ -16,12 +17,12 @@ const item = z.object({
 const details = summary.extend({ items: item.array() });
 export type ListSummary = z.infer<typeof summary>;
 export type ListItem = z.infer<typeof item>;
-export type ListDetails = z.infer<typeof details>;
+type ListDetails = z.infer<typeof details>;
 export type ListInput = Pick<ListSummary, 'name' | 'budget'>;
 type ItemChange = { list: string; variantId: string; quantity: number };
 
 const tags = ['Lists'] as const;
-const invalidate = (_: unknown, error: unknown) => (error ? [] : tags);
+const invalidate = invalidateOnSuccess(tags);
 const send = (method: string, url: string, data?: unknown) => ({
   url: `lists${url}`,
   method,

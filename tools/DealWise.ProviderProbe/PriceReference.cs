@@ -40,6 +40,7 @@ internal sealed class PriceReference
                Regex.IsMatch(text, @"\b12\s*gb\b") &&
                Regex.IsMatch(text, @"\b256\s*gb\b") &&
                Regex.IsMatch(text, @"\bmint\b") &&
-               !Regex.IsMatch(text, @"\b(ultra|plus|edge|fe|refurbished|renewed|used|case|cover|bundle|128\s*gb|512\s*gb)\b");
+               !Regex.IsMatch(text, @"\b(ultra|plus|edge|fe|refurbished|renewed|used|case|cover|bundle"
+                   + @"|128\s*gb|512\s*gb)\b");
     }
 }

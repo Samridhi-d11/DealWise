@@ -6,6 +6,7 @@ public sealed class SetDefaultAddress(IAddressStore store)
         store.WriteAsync(owner, rows =>
         {
             var target = rows.SingleOrDefault(a => a.PublicId == id);
-            return target is null ? AddressChange.Missing : new AddressChange(Saved: target, Promote: !target.IsDefault);
+            return target is null
+                ? AddressChange.Missing : new AddressChange(Saved: target, Promote: !target.IsDefault);
         }, token);
 }

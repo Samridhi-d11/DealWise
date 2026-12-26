@@ -1,5 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { Button } from '@/shared/components/ui/button';
+import { MAX_RUPEES } from '@/shared/utils/money';
 import type { BenefitQuery, Merchant } from '../api/benefitsApi';
 
 type Props = { merchants: Merchant[]; busy: boolean; check: (query: BenefitQuery) => void };
@@ -9,7 +10,10 @@ export function BenefitForm({ merchants, busy, check }: Props) {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm({ defaultValues: { merchant: merchants[0]?.code ?? '', amount: '' } });
+  } = useForm({
+    mode: 'onTouched',
+    defaultValues: { merchant: merchants[0]?.code ?? '', amount: '' },
+  });
   const submit = handleSubmit(({ merchant, amount }) =>
     check({ merchant, amount: Number(amount) }),
   );
@@ -37,9 +41,9 @@ export function BenefitForm({ merchants, busy, check }: Props) {
           aria-describedby={errors.amount && 'amount-error'}
           {...register('amount', {
             validate: (value) =>
-              (/^\d{1,8}(\.\d{1,2})?$/.test(value) &&
+              (/^\s*\d{1,8}(\.\d{1,2})?\s*$/.test(value) &&
                 Number(value) >= 1 &&
-                Number(value) <= 10_000_000) ||
+                Number(value) <= MAX_RUPEES) ||
               'Enter an amount from ₹1 to ₹1,00,00,000.',
           })}
         />

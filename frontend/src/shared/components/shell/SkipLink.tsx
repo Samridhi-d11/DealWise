@@ -1,7 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { NavigationType, useLocation, useNavigationType } from 'react-router-dom';
-
-const focusHeading = () => document.querySelector<HTMLElement>('main h1')?.focus();
+import { focusHeading } from '@/shared/utils/focusHeading';
 
 // Lets keyboard users pass the menu.
 export function SkipLink() {

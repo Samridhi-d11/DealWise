@@ -24,12 +24,15 @@ internal static class ShoppingReport
         var processed = root.TryGetProperty("search_metadata", out var metadata)
             ? Deal.Field(metadata, "processed_at") : null;
 
+        var engine = organic ? "Google Search" : "Google Shopping";
+        var excluded = results.GetArrayLength() - deals.Length;
         var report = new StringBuilder()
-            .AppendLine($"SerpApi {(organic ? "Google Search" : "Google Shopping")} | {query} | {ShoppingSearch.Location}")
+            .AppendLine($"SerpApi {engine} | {query} | {ShoppingSearch.Location}")
             .AppendLine($"Received {received:O} | Provider time {processed ?? "unknown"}")
             .AppendLine($"1 request | {elapsed.TotalMilliseconds:F0} ms | Check dashboard for credit usage")
-            .AppendLine($"{deals.Length} candidates | {merchants} distinct source labels | {results.GetArrayLength() - deals.Length} excluded")
-            .AppendLine($"{deals.Count(d => d.Price.HasValue)} INR prices | {deals.Count(d => d.Url != null)} retailer URLs")
+            .AppendLine($"{deals.Length} candidates | {merchants} distinct source labels | {excluded} excluded")
+            .AppendLine($"{deals.Count(d => d.Price.HasValue)} INR prices | " +
+                $"{deals.Count(d => d.Url != null)} retailer URLs")
             .AppendLine($"{deals.Count(d => d.HasDetails)} detail tokens | No calls to stores or detail APIs")
             .AppendLine("Unverified candidates only. Exact variant, stock, PIN delivery and final totals unconfirmed.");
 
@@ -40,9 +43,10 @@ internal static class ShoppingReport
 
     private static void AppendCandidate(StringBuilder report, Deal deal, PriceReference reference)
     {
-        var price = deal.Price?.ToString("0.00", CultureInfo.InvariantCulture);
+        var price = deal.Price is { } amount
+            ? "INR " + amount.ToString("0.00", CultureInfo.InvariantCulture) : reference.Describe(deal);
         report.AppendLine()
-            .AppendLine($"{deal.Merchant} | {(price is null ? reference.Describe(deal) : "INR " + price)} | {deal.Title}")
+            .AppendLine($"{deal.Merchant} | {price} | {deal.Title}")
             .AppendLine($"Rating {deal.Rating ?? "unknown"} | Reviews {deal.Reviews ?? "unknown"}")
             .AppendLine($"Delivery text {deal.Delivery ?? "unknown"} | Details token {deal.HasDetails}")
             .AppendLine(deal.Url ?? "No recognized retailer URL");

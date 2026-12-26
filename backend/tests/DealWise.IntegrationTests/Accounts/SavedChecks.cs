@@ -45,7 +45,8 @@ internal static class SavedChecks
     {
         var route = $"{Wishlist}/{phone}";
         Assert.Equal(HttpStatusCode.NotFound, (await client.PutAsync($"{Wishlist}/{Guid.NewGuid()}", null)).StatusCode);
-        for (var i = 0; i < 2; i++) Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsync(route, null)).StatusCode);
+        for (var i = 0; i < 2; i++)
+            Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsync(route, null)).StatusCode);
         var saved = Assert.Single((await client.GetFromJsonAsync<WishlistEntry[]>(Wishlist))!);
         Assert.Equal((42048m, "Flipkart"), (saved.Total, saved.Merchant));
         Assert.Empty(await store.ListAsync(Other, default));

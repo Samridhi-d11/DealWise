@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router-dom';
 import { RecentSearches } from '@/features/saved/components/RecentSearches';
 import { Button } from '@/shared/components/ui/button';
+import { isSearchable } from '@/shared/validation/text';
 import { searchFailure, useSearchQuery } from '../api/searchApi';
 import { Comparison } from '../components/Comparison';
 import { SearchBox } from '../components/SearchBox';
@@ -8,6 +9,7 @@ import { SearchBox } from '../components/SearchBox';
 export default function SearchPage() {
   const [params, setParams] = useSearchParams();
   const query = params.get('q')?.trim() ?? '';
+  const saved = params.get('saved') === '1';
   const search = (text: string) => setParams({ q: text });
   return (
     <div className="dw-profile dw-cards">
@@ -19,14 +21,16 @@ export default function SearchPage() {
         </p>
         <SearchBox key={query} initial={query} search={search} />
         {!query && <RecentSearches />}
-        {query.length >= 3 && <Results query={query} search={search} />}
+        {isSearchable(query) && <Results query={query} saved={saved} search={search} />}
       </main>
     </div>
   );
 }
 
-function Results({ query, search }: { query: string; search: (text: string) => void }) {
-  const { currentData, isFetching, error, refetch } = useSearchQuery(query);
+type Props = { query: string; saved: boolean; search: (text: string) => void };
+
+function Results({ query, saved, search }: Props) {
+  const { currentData, isFetching, error, refetch } = useSearchQuery({ q: query, saved });
   if (isFetching) return <p role="status">Checking stores…</p>;
   if (error || !currentData)
     return (

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { baseApi } from '@/shared/api/baseApi';
+import { invalidateOnSuccess } from '@/shared/api/invalidateOnSuccess';
 const option = z.object({
   merchantCode: z.string(),
   merchant: z.string(),
@@ -17,9 +18,7 @@ export function keyOf(item: Membership) {
 const tags = ['Memberships'] as const;
 const list = 'memberships';
 type Change = { item: Membership; expiresOn: string | null };
-function invalidate(_: unknown, error: unknown) {
-  return error ? [] : tags;
-}
+const invalidate = invalidateOnSuccess(tags);
 const api = baseApi.enhanceEndpoints({ addTagTypes: tags }).injectEndpoints({
   endpoints: (build) => ({
     memberships: build.query<Membership[], void>({

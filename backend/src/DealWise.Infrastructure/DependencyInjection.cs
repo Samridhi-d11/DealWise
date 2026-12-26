@@ -74,6 +74,7 @@ public static class DependencyInjection
     {
         services.AddScoped<SearchProducts>();
         services.AddScoped<SuggestSearch>();
+        services.AddScoped<RememberSearch>();
         services.AddScoped<CachedSearch>();
         services.AddScoped<ReadInsights>();
         services.AddScoped<CachedInsights>();

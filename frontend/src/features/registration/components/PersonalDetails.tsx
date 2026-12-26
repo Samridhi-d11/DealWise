@@ -1,8 +1,8 @@
 import { Field } from '@/shared/components/Field';
-import { useRecheck } from '@/shared/hooks/useRecheck';
+import { PasswordRules } from '@/shared/components/PasswordRules';
+import { mobileDigits } from '@/shared/validation/text';
 
 export function PersonalDetails() {
-  useRecheck('password', 'confirmPassword');
   return (
     <div className="dw-fields">
       <Field
@@ -11,6 +11,7 @@ export function PersonalDetails() {
         label="Full name"
         placeholder="Enter your full name"
         autoComplete="name"
+        maxLength={150}
       />
       <Field
         name="email"
@@ -18,6 +19,7 @@ export function PersonalDetails() {
         placeholder="you@example.com"
         type="email"
         autoComplete="email"
+        maxLength={256}
       />
       <Field
         name="mobile"
@@ -26,7 +28,7 @@ export function PersonalDetails() {
         type="tel"
         inputMode="numeric"
         autoComplete="tel-national"
-        maxLength={10}
+        clean={mobileDigits}
       />
       <Field
         name="password"
@@ -42,9 +44,7 @@ export function PersonalDetails() {
         type="password"
         autoComplete="new-password"
       />
-      <p className="dw-wide dw-hint">
-        Use 8–128 characters with uppercase and lowercase letters, a number and a symbol.
-      </p>
+      <PasswordRules name="password" />
     </div>
   );
 }

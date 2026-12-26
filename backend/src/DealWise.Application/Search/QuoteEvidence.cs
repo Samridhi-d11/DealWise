@@ -33,8 +33,10 @@ public static partial class QuoteEvidence
         return Amount().Matches(page).Where(m => decimal.TryParse(m.Groups[1].Value, NumberStyles.Number,
                 CultureInfo.InvariantCulture, out var amount) && amount == price)
             .Select(m => page[Math.Max(0, m.Index - LongestHeading)..m.Index])
-            .Select(before => name.Match(before) is { Success: true } found ? ProductText.Parse(before[found.Index..]) : null)
-            .OfType<ProductText>().FirstOrDefault(text => VariantMatcher.Compare(wanted, text) != VariantMatch.Different);
+            .Select(before => name.Match(before) is { Success: true } found
+                ? ProductText.Parse(before[found.Index..]) : null)
+            .OfType<ProductText>()
+            .FirstOrDefault(text => VariantMatcher.Compare(wanted, text) != VariantMatch.Different);
     }
 
     [GeneratedRegex(@"₹\s?(\d[\d,]*(?:\.\d{1,2})?)")] private static partial Regex Amount();

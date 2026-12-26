@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Button } from '@/shared/components/ui/button';
+import { RetryNotice } from '@/shared/components/RetryNotice';
 import { formatMoney } from '@/shared/utils/money';
 import { searchLink } from '@/shared/utils/searchLink';
 import { usePlanQuery, type Plan, type PlanTotal } from '../api/planApi';
@@ -14,12 +14,7 @@ export function BasketPlan({ list, budget }: { list: string; budget: number | nu
       </h2>
       {isFetching && <p role="status">Comparing store combinations…</p>}
       {!isFetching && isError && (
-        <div role="alert" className="mt-3">
-          Couldn’t work out a plan.{' '}
-          <Button variant="outline" onClick={() => void refetch()}>
-            Retry plan
-          </Button>
-        </div>
+        <RetryNotice message="Couldn’t work out a plan." action="Retry plan" retry={refetch} />
       )}
       {!isFetching && data && <Result plan={data} budget={budget} />}
     </div>
@@ -50,12 +45,22 @@ function Result({ plan, budget }: { plan: Plan; budget: number | null }) {
   );
 }
 
+// Without every delivery charge the two ways to buy can't be compared, so no saving is claimed.
+function splitNote(best: PlanTotal, oneStore: PlanTotal | null) {
+  if (!best.deliveryConfirmed) return 'This order is split between stores.';
+  if (!oneStore)
+    return 'No single store has a complete price for everything, so this is a split order.';
+  const saving = formatMoney(oneStore.effective - best.effective);
+  const store = oneStore.merchants[0];
+  return `Splitting the order saves ${saving} compared with buying everything at ${store}.`;
+}
+
 function Summary({ best, oneStore }: { best: PlanTotal; oneStore: PlanTotal | null }) {
-  const saving = oneStore ? oneStore.effective - best.effective : 0;
   return (
     <div>
       <p>
         <span className="dw-offer-price">{formatMoney(best.payable)}</span> to pay today
+        {!best.deliveryConfirmed && ', before delivery that isn’t confirmed'}
       </p>
       {best.later > 0 && (
         <p>
@@ -63,29 +68,34 @@ function Summary({ best, oneStore }: { best: PlanTotal; oneStore: PlanTotal | nu
           rewards
         </p>
       )}
-      {best.merchants.length > 1 && (
-        <p>
-          {oneStore
-            ? `Splitting the order saves ${formatMoney(saving)} compared with buying everything at ${oneStore.merchants[0]}.`
-            : 'No single store has a complete price for everything, so this is a split order.'}
-        </p>
-      )}
+      {best.merchants.length > 1 && <p>{splitNote(best, oneStore)}</p>}
     </div>
   );
 }
 
-function Budget({ best, budget, partial }: { best: PlanTotal; budget: number; partial: boolean }) {
+type BudgetProps = { best: PlanTotal; budget: number; partial: boolean };
+
+function budgetNote({ best, budget, partial }: BudgetProps) {
   const difference = formatMoney(Math.abs(budget - best.payable));
+  const limit = `your ${formatMoney(budget)} budget`;
+  if (!best.withinBudget)
+    return `${difference} over ${limit}. This is the lowest payment we found.`;
+  const missing = [
+    !best.deliveryConfirmed && 'delivery that isn’t confirmed',
+    partial && 'the products without a price',
+  ].filter(Boolean);
+  const exceptions = missing.length ? `, before ${missing.join(' and ')}` : '';
+  return `${difference} left in ${limit}${exceptions}.`;
+}
+
+function Budget(props: BudgetProps) {
+  const { best, budget } = props;
   return (
     <div className="dw-budget" data-over={!best.withinBudget}>
       <div className="dw-meter" aria-hidden="true">
         <i style={{ width: `${Math.min(100, (best.payable / budget) * 100)}%` }} />
       </div>
-      <p>
-        {best.withinBudget
-          ? `${difference} left in your ${formatMoney(budget)} budget${partial ? ', before the products without a price' : ''}.`
-          : `${difference} over your ${formatMoney(budget)} budget. This is the lowest payment we found.`}
-      </p>
+      <p>{budgetNote(props)}</p>
     </div>
   );
 }
@@ -93,7 +103,7 @@ function Budget({ best, budget, partial }: { best: PlanTotal; budget: number; pa
 function Unpriced({ items }: { items: Plan['unpriced'] }) {
   return (
     <div className="dw-notice">
-      <p>These products have no complete price from the last 24 hours, so they’re left out:</p>
+      <p>These products have no price from the last 24 hours, so they’re left out:</p>
       <ul className="mt-2 grid gap-1">
         {items.map((item) => (
           <li key={item.variantId}>

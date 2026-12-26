@@ -103,7 +103,9 @@ test('DW-019-AC03 | rejected credentials allow retry with Remember me', async ()
   const { user, post, store } = await fillLogin();
   expect(input('Remember me')).not.toBeChecked();
   await user.click(button('Log in'));
-  expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password.');
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Invalid email or password. After five failed attempts, wait 15 minutes',
+  );
   expect(store.getState().session.profile).toBeNull();
   await user.click(input('Remember me'));
   post.mockResolvedValueOnce(issue());

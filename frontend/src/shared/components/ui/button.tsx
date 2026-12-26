@@ -4,7 +4,10 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/shared/utils/cn';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-wait',
+  [
+    'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold',
+    'cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-wait',
+  ],
   {
     variants: {
       variant: {

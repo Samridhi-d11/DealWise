@@ -46,7 +46,8 @@ public sealed class SavingsCalculatorTests
         new SavingsCalculator(new OfferBook(offers, products ?? [], pairs ?? [], vouchers ?? []),
             new Shopper(cards ?? [], plans ?? NoPlans, new Dictionary<long, RewardProgram>()), Now).Best(order);
 
-    private static Order Buy(decimal amount, decimal delivery = 0) => new(Store, [new OrderLine(Phone, amount)], delivery);
+    private static Order Buy(decimal amount, decimal delivery = 0) =>
+        new(Store, [new OrderLine(Phone, amount)], delivery);
 
     [Theory]
     [InlineData(999.99, 999.99)]
@@ -88,6 +89,23 @@ public sealed class SavingsCalculatorTests
     {
         var plan = Best([Make(OfferKind.BankCashback, 10, cap: 75)], Buy(1000), [Card(1)]);
         Assert.Equal((1000m, 85m, 915m), (plan.Payable, plan.Later, plan.Effective));
+    }
+
+    [Fact]
+    public void Points_without_a_value_decide_between_equal_plans()
+    {
+        static PaymentCard Points(decimal rate) => new(Guid.NewGuid(), Bank, 1, CardType.Credit,
+        [
+            new CardBenefit
+            {
+                CardProductId = 1, BenefitCode = "BASE", BenefitValue = rate, SpendUnit = 100, RewardProgramId = 9,
+                ValidFrom = Now, VerifiedAt = Now, Calculation = BenefitCalculation.PointsPerSpendUnit,
+                SourceUrl = "https://example.invalid"
+            }
+        ]);
+        var most = Points(4);
+        var plan = Best([], Buy(1000), [Points(1), most, Points(2)]);
+        Assert.Equal((most, 40m, 1000m), (plan.Card, plan.UnvaluedPoints, plan.Effective));
     }
 
     [Fact]

@@ -18,8 +18,8 @@ export function PlanPicker({ options, selected, choose }: Props) {
         aria-label="Search by store or plan"
         placeholder="Search by store or plan"
         value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
+        onChange={(event) => {
+          setQuery(event.target.value);
           choose(undefined);
         }}
       />

@@ -16,6 +16,7 @@ internal sealed class MerchantListingConfiguration : IEntityTypeConfiguration<Me
         row.Property(x => x.Title).HasMaxLength(300);
         row.HasIndex(x => new { x.MerchantId, x.ExternalId }).IsUnique();
         row.HasOne<Merchant>().WithMany().HasForeignKey(x => x.MerchantId).OnDelete(DeleteBehavior.Restrict);
-        row.HasOne<ProductVariant>().WithMany().HasForeignKey(x => x.ProductVariantId).OnDelete(DeleteBehavior.Restrict);
+        row.HasOne<ProductVariant>().WithMany().HasForeignKey(x => x.ProductVariantId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

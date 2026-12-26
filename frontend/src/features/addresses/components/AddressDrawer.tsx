@@ -3,6 +3,7 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { Drawer } from '@/shared/components/ui/Drawer';
+import { DrawerActions } from '@/shared/components/ui/DrawerActions';
 import { Button } from '@/shared/components/ui/button';
 import { AddressForm } from './AddressForm';
 import { defaults, schema, payload, type Values } from '../validation/addressFormSchema';
@@ -11,10 +12,6 @@ import { feedback } from '../api/feedback';
 import type { Address } from '../types/address';
 
 type Props = { address: Address | undefined; close: () => void; done: (message: string) => void };
-function submitLabel(busy: boolean, editing: boolean) {
-  if (busy) return 'Saving…';
-  return editing ? 'Save address' : 'Save address';
-}
 export function AddressDrawer({ address, close, done }: Props) {
   const [discard, setDiscard] = useState(false);
   const [save] = useSaveAddressMutation();
@@ -59,14 +56,12 @@ export function AddressDrawer({ address, close, done }: Props) {
               {errors.root.message}
             </p>
           )}
-          <div className="modal-actions">
-            <Button variant="outline" type="button" disabled={isSubmitting} onClick={cancel}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isSubmitting || Boolean(address && !isDirty)}>
-              {submitLabel(isSubmitting, !!address)}
-            </Button>
-          </div>
+          <DrawerActions
+            label="Save address"
+            busy={isSubmitting}
+            disabled={Boolean(address && !isDirty)}
+            cancel={cancel}
+          />
         </form>
       </FormProvider>
       {discard && (

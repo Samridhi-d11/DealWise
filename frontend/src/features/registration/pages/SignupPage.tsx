@@ -24,13 +24,13 @@ function Progress({ first }: { first: boolean }) {
 export default function SignupPage() {
   const { form, step, advance, back, submit } = useSignup();
   const { isSubmitting, errors } = form.formState;
-  const first = step === 1;
+  const first = step === 'personal';
   const action = first ? 'Continue' : 'Create account';
   return (
     <AuthLayout>
       <title>Sign up · DealWise</title>
 
-      {step === 3 ? (
+      {step === 'done' ? (
         <div role="status" className="dw-success">
           <CheckCircle2 size={52} />
           <h1 id="signup-title" tabIndex={-1}>

@@ -11,6 +11,11 @@ type Props = {
   done: (message: string) => void;
 };
 
+function actionLabel(busy: boolean, primary: boolean) {
+  if (busy) return 'Deleting…';
+  return primary ? 'Delete and set default' : 'Delete address';
+}
+
 export function DeleteAddressDialog({ address, items, close, done }: Props) {
   const [next, select] = useState('');
   const [remove, { error, isLoading }] = useDeleteAddressMutation();
@@ -35,19 +40,19 @@ export function DeleteAddressDialog({ address, items, close, done }: Props) {
           <fieldset className="mt-4" disabled={isLoading}>
             <legend className="font-semibold">Choose a new default address</legend>
             {items
-              .filter((a) => a.publicId !== address.publicId)
-              .map((a) => (
-                <label className="replacement" key={a.publicId}>
+              .filter((item) => item.publicId !== address.publicId)
+              .map((item) => (
+                <label className="replacement" key={item.publicId}>
                   <input
                     type="radio"
                     name="replacement"
-                    checked={a.publicId === next}
-                    onChange={() => select(a.publicId)}
+                    checked={item.publicId === next}
+                    onChange={() => select(item.publicId)}
                   />
                   <span>
-                    <strong>{title(a)}</strong>
+                    <strong>{title(item)}</strong>
                     <br />
-                    {a.addressLine1}, {a.city} – {a.postalCode}
+                    {item.addressLine1}, {item.city} – {item.postalCode}
                   </span>
                 </label>
               ))}
@@ -70,7 +75,7 @@ export function DeleteAddressDialog({ address, items, close, done }: Props) {
             void confirm();
           }}
         >
-          {isLoading ? 'Deleting…' : primary ? 'Delete and set default' : 'Delete address'}
+          {actionLabel(isLoading, primary)}
         </Button>
       </div>
     </Dialog>

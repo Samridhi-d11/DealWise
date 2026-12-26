@@ -13,6 +13,7 @@ internal sealed class ShoppingListItemConfiguration : IEntityTypeConfiguration<S
             table.HasCheckConstraint("ck_shopping_list_items_quantity", "quantity BETWEEN 1 AND 10"));
         row.HasIndex(x => new { x.ShoppingListId, x.ProductVariantId }).IsUnique();
         row.HasOne<ShoppingList>().WithMany().HasForeignKey(x => x.ShoppingListId).OnDelete(DeleteBehavior.Cascade);
-        row.HasOne<ProductVariant>().WithMany().HasForeignKey(x => x.ProductVariantId).OnDelete(DeleteBehavior.Restrict);
+        row.HasOne<ProductVariant>().WithMany().HasForeignKey(x => x.ProductVariantId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

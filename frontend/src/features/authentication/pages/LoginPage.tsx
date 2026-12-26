@@ -26,14 +26,11 @@ export function LoginPage() {
     register,
     formState: { errors, isSubmitting },
   } = form;
-  async function submit(data: Credentials) {
+  async function submit(credentials: Credentials) {
     try {
-      dispatch(signedIn(await login(data)));
+      dispatch(signedIn(await login(credentials)));
     } catch (error) {
-      const denied = isAxiosError(error) && error.response?.status === 401;
-      form.setError('root', {
-        message: denied ? 'Invalid email or password.' : 'Unable to log in. Please try again.',
-      });
+      form.setError('root', { message: failure(error) });
     }
   }
   return (
@@ -88,6 +85,18 @@ export function LoginPage() {
       </FormProvider>
     </AuthLayout>
   );
+}
+
+// A locked account gets the same answer as a wrong password, so the wait is always mentioned.
+function failure(error: unknown) {
+  const status = isAxiosError(error) ? error.response?.status : undefined;
+  if (status === 401)
+    return (
+      'Invalid email or password. ' +
+      'After five failed attempts, wait 15 minutes before trying again.'
+    );
+  if (status === 429) return 'Too many attempts. Wait a minute and try again.';
+  return 'Unable to log in. Please try again.';
 }
 
 function Notice({ changed, expired }: { changed: boolean; expired: boolean | undefined }) {

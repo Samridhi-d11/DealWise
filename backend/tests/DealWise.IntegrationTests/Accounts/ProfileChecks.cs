@@ -71,11 +71,13 @@ internal static class ProfileChecks
     {
         var currentPassword = owner.Password;
         var newPassword = Guid.NewGuid().ToString("N") + "Aa1!";
-        using var reused = await first.PostAsJsonAsync(Password, new { currentPassword, newPassword = currentPassword });
+        using var reused = await first.PostAsJsonAsync(Password,
+            new { currentPassword, newPassword = currentPassword });
         Assert.Equal(HttpStatusCode.BadRequest, reused.StatusCode);
         using var weak = await first.PostAsJsonAsync(Password, new { currentPassword, newPassword = "short" });
         Assert.Equal(HttpStatusCode.BadRequest, weak.StatusCode);
-        using var wrong = await first.PostAsJsonAsync(Password, new { currentPassword = Guid.NewGuid().ToString(), newPassword });
+        using var wrong = await first.PostAsJsonAsync(Password,
+            new { currentPassword = Guid.NewGuid().ToString(), newPassword });
         Assert.Equal(HttpStatusCode.UnprocessableEntity, wrong.StatusCode);
         using var change = await first.PostAsJsonAsync(Password, new { currentPassword, newPassword });
         Assert.Equal(HttpStatusCode.NoContent, change.StatusCode);

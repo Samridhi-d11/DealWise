@@ -55,7 +55,8 @@ function Entry({ entry }: { entry: WishlistEntry }) {
         {entry.variant && <p>{entry.variant}</p>}
         {entry.total !== null && entry.observedAt ? (
           <p className="dw-wish-price">
-            {formatMoney(entry.total)} at {entry.merchant}, seen {formatMoment(entry.observedAt)}
+            {formatMoney(entry.total)} {!entry.deliveryConfirmed && 'before delivery '}at{' '}
+            {entry.merchant}, seen {formatMoment(entry.observedAt)}
           </p>
         ) : (
           <p className="text-sm">No price from the last 24 hours</p>

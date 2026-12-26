@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { isAxiosError } from 'axios';
 import { useEndSession } from '@/features/authentication/useEndSession';
 import { Field } from '@/shared/components/Field';
+import { PasswordRules } from '@/shared/components/PasswordRules';
 import { changePassword } from '../api/profile';
 import { passwordSchema, type PasswordFields } from '../validation/profile';
 import { FormActions } from './FormActions';
@@ -14,10 +15,10 @@ export function ChangePassword({ cancel }: { cancel: () => void }) {
     resolver: zodResolver(passwordSchema),
   });
   const { errors, isSubmitting } = form.formState;
-  async function submit(data: PasswordFields) {
+  async function submit(fields: PasswordFields) {
     if (isSubmitting) return;
     try {
-      await changePassword(data);
+      await changePassword(fields);
       form.reset();
       endSession(true);
     } catch (error) {
@@ -67,9 +68,7 @@ export function ChangePassword({ cancel }: { cancel: () => void }) {
             type="password"
             autoComplete="new-password"
           />
-          <p className="dw-wide dw-hint">
-            Use 8–128 characters with uppercase and lowercase letters, a number and a symbol.
-          </p>
+          <PasswordRules name="newPassword" />
         </fieldset>
         <p className="rounded-xl bg-muted px-4 py-3 text-sm text-primary">
           Changing your password signs you out on all devices.

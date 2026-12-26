@@ -13,7 +13,8 @@ internal static class ProviderResilience
             .AddRetry(new HttpRetryStrategyOptions
             {
                 MaxRetryAttempts = 1, Delay = TimeSpan.FromMilliseconds(300), UseJitter = true,
-                ShouldRetryAfterHeader = false, ShouldHandle = attempt => ValueTask.FromResult(IsTransient(attempt.Outcome))
+                ShouldRetryAfterHeader = false,
+                ShouldHandle = attempt => ValueTask.FromResult(IsTransient(attempt.Outcome))
             })
             .AddCircuitBreaker(new HttpCircuitBreakerStrategyOptions
             {

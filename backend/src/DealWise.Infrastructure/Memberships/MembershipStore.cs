@@ -2,12 +2,14 @@ using DealWise.Application.Memberships;
 using DealWise.Domain.Memberships;
 using DealWise.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using MySql.Data.MySqlClient;
 
 namespace DealWise.Infrastructure.Memberships;
 
 internal sealed class MembershipStore(DealWiseDbContext db, TimeProvider clock) : IMembershipStore
 {
+    // MySQL stores dates from the year 1000 onwards.
+    private const int FirstStoredYear = 1000;
+
     private IQueryable<UserMembership> Owned(long owner) =>
         db.Set<UserMembership>().Where(m => m.UserId == owner);
 
@@ -36,7 +38,7 @@ internal sealed class MembershipStore(DealWiseDbContext db, TimeProvider clock) 
     public async Task<MembershipResult> SaveAsync(long owner, AddMembership selection,
         bool editing, CancellationToken token)
     {
-        if (selection.ExpiresOn is { Year: < 1000 }) return MembershipResult.Invalid;
+        if (selection.ExpiresOn is { Year: < FirstStoredYear }) return MembershipResult.Invalid;
         var id = await Find(selection.MerchantCode, selection.PlanCode, true)
             .Select(p => (long?)p.Id).SingleOrDefaultAsync(token);
         if (!id.HasValue) return MembershipResult.Invalid;
@@ -54,7 +56,7 @@ internal sealed class MembershipStore(DealWiseDbContext db, TimeProvider clock) 
             await db.SaveChangesAsync(token);
             return MembershipResult.Saved;
         }
-        catch (DbUpdateException error) when (error.GetBaseException() is MySqlException { Number: 1062 })
+        catch (DbUpdateException error) when (error.IsDuplicateKey())
         {
             return MembershipResult.Duplicate;
         }

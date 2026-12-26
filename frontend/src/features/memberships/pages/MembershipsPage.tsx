@@ -1,8 +1,8 @@
 import { LoadState } from '@/shared/components/LoadState';
-import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { BackLink } from '@/shared/components/shell/BackLink';
 import { Button } from '@/shared/components/ui/button';
+import { usePanel } from '@/shared/hooks/usePanel';
 import { useMembershipsQuery, type Membership } from '../api/membershipsApi';
 import { MembershipList, type Panel } from '../components/MembershipList';
 import { MembershipDrawer } from '../components/MembershipDrawer';
@@ -15,19 +15,7 @@ export default function MembershipsPage() {
     isFetching,
     refetch,
   } = useMembershipsQuery(undefined, { refetchOnMountOrArgChange: true });
-  const [message, notify] = useState('');
-  const [panel, setPanel] = useState<Panel>();
-  function open(value: Panel) {
-    notify('');
-    setPanel(value);
-  }
-  function close() {
-    setPanel(undefined);
-  }
-  function done(text: string) {
-    notify(text);
-    close();
-  }
+  const { panel, message, open, close, done } = usePanel<Panel>();
   const options = data.filter((item) => item.available && !item.saved);
   return (
     <div className="dw-profile dw-cards">

@@ -1,13 +1,12 @@
 import { baseApi } from '@/shared/api/baseApi';
+import { invalidateOnSuccess } from '@/shared/api/invalidateOnSuccess';
 import { address, type Address, type AddressInput } from '../types/address';
 
 type Save = { id: string; data: AddressInput } | { data: AddressInput & { makeDefault: boolean } };
 type Remove = { id: string; replacementId?: string };
 const list = 'addresses';
 const tags = ['AddressList'] as const;
-function invalidate(_: unknown, error: unknown) {
-  return error ? [] : tags;
-}
+const invalidate = invalidateOnSuccess(tags);
 const addressesApi = baseApi.enhanceEndpoints({ addTagTypes: tags }).injectEndpoints({
   endpoints: (build) => ({
     getAddresses: build.query<Address[], void>({

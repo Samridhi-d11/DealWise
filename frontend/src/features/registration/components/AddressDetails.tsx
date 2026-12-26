@@ -1,11 +1,18 @@
 import { AddressLines } from '@/shared/components/address/AddressLines';
 import { states, types } from '@/shared/validation/address';
+import { pinDigits } from '@/shared/validation/text';
 import { Field } from '@/shared/components/Field';
 export function AddressDetails() {
   return (
     <div className="dw-fields">
-      <AddressLines />{' '}
-      <Field name="city" label="City" placeholder="Enter city" autoComplete="address-level2" />
+      <AddressLines />
+      <Field
+        name="city"
+        label="City"
+        placeholder="Enter city"
+        maxLength={100}
+        autoComplete="address-level2"
+      />
       <Field
         name="state"
         label="State"
@@ -18,7 +25,7 @@ export function AddressDetails() {
         label="PIN code"
         placeholder="6-digit PIN"
         inputMode="numeric"
-        maxLength={6}
+        clean={pinDigits}
         autoComplete="postal-code"
       />
       <Field options={types} name="addressType" label="Address type" />

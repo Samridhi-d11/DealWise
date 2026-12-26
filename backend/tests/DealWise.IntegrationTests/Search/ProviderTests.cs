@@ -35,10 +35,13 @@ public sealed class ProviderTests
             """);
         var found = await Source(stub).SearchAsync("phone & more", [Amazon, Samsung, Flipkart], default);
         Assert.Equal(["Phone A", "Phone B", "Phone C"], found.Select(f => f.Title));
-        Assert.Equal((123.5m, 0m, Availability.InStock), (found[0].Price, found[0].DeliveryCharge, found[0].Availability));
+        Assert.Equal((123.5m, 0m, Availability.InStock),
+            (found[0].Price, found[0].DeliveryCharge, found[0].Availability));
         Assert.Equal("https://www.amazon.in/Phone-A/dp/B0TEST0001", found[0].Link.Url);
-        Assert.Equal((null, 40m, Availability.Unknown), (found[1].Price, found[1].DeliveryCharge, found[1].Availability));
-        Assert.Equal((75m, null, Availability.OutOfStock), (found[2].Price, found[2].DeliveryCharge, found[2].Availability));
+        Assert.Equal((null, 40m, Availability.Unknown),
+            (found[1].Price, found[1].DeliveryCharge, found[1].Availability));
+        Assert.Equal((75m, null, Availability.OutOfStock),
+            (found[2].Price, found[2].DeliveryCharge, found[2].Availability));
         Assert.Equal(new FoundRating(4.26m, 1840), found[0].Rating);
         Assert.Null(found[1].Rating);
         Assert.Null(found[2].Rating);
@@ -66,7 +69,8 @@ public sealed class ProviderTests
     [Fact]
     public async Task An_empty_page_is_not_a_failure() =>
         Assert.Empty(await Source(new Stub(HttpStatusCode.OK,
-            """{"error":"Google hasn't returned any results for this query."}""")).SearchAsync("phone", [Amazon], default));
+            """{"error":"Google hasn't returned any results for this query."}"""))
+            .SearchAsync("phone", [Amazon], default));
 
     [Theory]
     [InlineData("₹ 1,299\nMRP ₹1,999", 1299)]
@@ -91,7 +95,9 @@ public sealed class ProviderTests
     [InlineData(HttpStatusCode.OK, """{"results":[{"url":"https://unrequested.example","raw_content":"₹1\nMRP 2"}]}""")]
     public async Task Price_details_fail_quietly(HttpStatusCode status, string body)
     {
-        var details = new TavilyPrices(new HttpClient(new Stub(status, body)) { BaseAddress = new("https://api.invalid/") }, Options(), NullLogger<TavilyPrices>.Instance);
+        var details = new TavilyPrices(
+            new HttpClient(new Stub(status, body)) { BaseAddress = new("https://api.invalid/") }, Options(),
+            NullLogger<TavilyPrices>.Instance);
         Assert.Empty(await details.ReadAsync(["https://www.amazon.in/dp/B0TEST0001"], default));
     }
 
@@ -139,12 +145,14 @@ public sealed class ProviderTests
     }
 
     private static SerpApiShopping Shopping(Stub stub) =>
-        new(new HttpClient(stub) { BaseAddress = new Uri("https://search.invalid/") }, Options(), NullLogger<SerpApiShopping>.Instance);
+        new(new HttpClient(stub) { BaseAddress = new Uri("https://search.invalid/") }, Options(),
+            NullLogger<SerpApiShopping>.Instance);
 
     private static SerpApiSource Source(Stub stub) =>
         new(new HttpClient(stub) { BaseAddress = new Uri("https://search.invalid/") }, Options());
 
-    private static IOptionsMonitor<ProviderOptions> Options() => new Fixed(new ProviderOptions { Enabled = true, ApiKey = Secret });
+    private static IOptionsMonitor<ProviderOptions> Options() =>
+        new Fixed(new ProviderOptions { Enabled = true, ApiKey = Secret });
 
     private sealed class Fixed(ProviderOptions value) : IOptionsMonitor<ProviderOptions>
     {

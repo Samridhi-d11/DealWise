@@ -3,7 +3,8 @@ using DealWise.Domain.Shared;
 namespace DealWise.Domain.Products;
 
 // The latest rating one store shows on one page. Ratings from different stores are never averaged.
-public sealed class ListingRating(long merchantListingId, string provider, decimal value, int count, DateTime observedAt) : BaseEntity
+public sealed class ListingRating(long merchantListingId, string provider, decimal value, int count,
+    DateTime observedAt) : BaseEntity
 {
     public const decimal Highest = 5;
 

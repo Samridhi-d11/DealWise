@@ -3,6 +3,7 @@ import { useDispatch } from 'react-redux';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isAxiosError } from 'axios';
 import { Field } from '@/shared/components/Field';
+import { mobileDigits } from '@/shared/validation/text';
 import { signedIn, type Profile } from '@/features/authentication/sessionSlice';
 import { useEndSession } from '@/features/authentication/useEndSession';
 import { saveDetails } from '../api/profile';
@@ -21,10 +22,10 @@ export function EditDetails({ user, cancel, saved }: Props) {
   const { isSubmitting, errors } = form.formState;
   const [name, mobile] = useWatch({ control: form.control, name: ['fullName', 'mobile'] });
   const unchanged = name.trim() === user.fullName && mobile.trim() === user.mobile;
-  async function submit(data: Details) {
+  async function submit(details: Details) {
     if (unchanged || isSubmitting) return;
     try {
-      const updated = await saveDetails(data, user);
+      const updated = await saveDetails(details, user);
       dispatch(signedIn(updated));
       saved();
     } catch (error) {
@@ -51,7 +52,7 @@ export function EditDetails({ user, cancel, saved }: Props) {
             type="tel"
             inputMode="numeric"
             autoComplete="tel-national"
-            maxLength={10}
+            clean={mobileDigits}
           />
           <div className="dw-wide">
             <label htmlFor="profile-email">Email address</label>

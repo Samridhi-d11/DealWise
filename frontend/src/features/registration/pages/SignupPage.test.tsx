@@ -174,3 +174,16 @@ test('A created account can still log in by hand when the automatic login fails'
   expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
   expect(post).toHaveBeenCalledTimes(2);
 });
+
+test('The mobile field takes digits only and password rules tick off while typing', async () => {
+  const { user, fill } = await openSignup();
+  await user.type(field('Mobile number'), '90a00-0b0000099');
+  expect(field('Mobile number')).toHaveValue('9000000000');
+  await fill('Full name', 'Asha 2');
+  await user.tab();
+  expect(await screen.findByText('Use letters only, without numbers or symbols.')).toBeVisible();
+  await user.type(field('Password'), 'Sample');
+  const rules = screen.getByRole('list', { name: 'Password rules' });
+  expect(rules).toHaveTextContent('An uppercase letter (done)');
+  expect(rules).toHaveTextContent('A number (still needed)');
+});

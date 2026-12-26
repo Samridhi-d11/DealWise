@@ -4,7 +4,7 @@ public sealed class OfferBook(IReadOnlyList<Offer> offers, IReadOnlyList<OfferPr
     IReadOnlyList<OfferPair> pairs, IReadOnlyList<VoucherOffer> vouchers)
 {
     private readonly ILookup<long, OfferProduct> _scope = products.ToLookup(p => p.OfferId);
-    private readonly HashSet<(long, long)> allowed = pairs
+    private readonly HashSet<(long, long)> _allowed = pairs
         .SelectMany(p => new[] { (p.OfferId, p.OtherOfferId), (p.OtherOfferId, p.OfferId) }).ToHashSet();
 
     public IEnumerable<Offer> For(Order order, DateTime instant, IReadOnlySet<long> plans) =>
@@ -15,7 +15,7 @@ public sealed class OfferBook(IReadOnlyList<Offer> offers, IReadOnlyList<OfferPr
         vouchers.Where(v => v.MerchantId == order.MerchantId && v.IsVerifiedOn(instant));
 
     public bool Combine(Offer? first, Offer? second) =>
-        first is null || second is null || allowed.Contains((first.Id, second.Id));
+        first is null || second is null || _allowed.Contains((first.Id, second.Id));
 
     public decimal EligibleAmount(Offer offer, Order order)
     {

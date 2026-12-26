@@ -65,7 +65,26 @@
   font-weight: 600;
 }
 .dw-date .dw-calendar .dw-month select:not([multiple]):first-of-type {
-  flex: 1.7;
+  flex: 1.55;
+}
+/* Here the arrow is part of the select, so the room kept for a background arrow would squeeze the text. */
+@supports (appearance: base-select) {
+  .dw-date .dw-calendar .dw-month select:not([multiple]) {
+    gap: 4px;
+    padding-right: 8px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 359px) {
+  .dw-month button {
+    width: 32px;
+  }
+  .dw-date .dw-calendar .dw-month select:not([multiple]) {
+    padding-inline: 6px;
+  }
+  .dw-month select::picker-icon {
+    display: none;
+  }
 }
 .dw-days {
   display: grid;

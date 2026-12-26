@@ -1,7 +1,7 @@
-import { sessionExpired } from '@/features/authentication/sessionSlice';
 import axios, { type AxiosError, type AxiosRequestConfig } from 'axios';
 import { createApi, type BaseQueryFn } from '@reduxjs/toolkit/query/react';
 import { httpClient } from './httpClient';
+import { sessionAccessFrom } from './sessionAccess';
 
 interface ApiFailure {
   code?: string;
@@ -26,18 +26,16 @@ function failure(status: ApiFailure['status'], body: unknown): ApiFailure {
 
 const axiosQuery: BaseQueryFn<Request, unknown, ApiFailure> = async (
   { authenticated, ...request },
-  { signal, dispatch },
+  { signal, dispatch, extra },
 ) => {
   try {
-    const client = authenticated
-      ? (await import('@/features/authentication/api/session')).protectedApi
-      : httpClient;
+    const client = authenticated ? await sessionAccessFrom(extra).loadClient() : httpClient;
     const response = await client.request<unknown>({ ...request, signal });
     return { data: response.data, meta: { status: response.status } };
   } catch (error) {
     if (!axios.isAxiosError(error)) throw error;
     const status = errorStatus(error);
-    if (authenticated && status === 401) dispatch(sessionExpired());
+    if (authenticated && status === 401) dispatch(sessionAccessFrom(extra).expired());
     return { error: failure(status, error.response?.data) };
   }
 };

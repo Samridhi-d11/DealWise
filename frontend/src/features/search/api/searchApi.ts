@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { baseApi } from '@/shared/api/baseApi';
 
+// A search reads several stores, so it may take longer than an ordinary request.
+const SEARCH_TIMEOUT_MS = 25_000;
+const KEPT_SECONDS = 300;
+
 const offer = z.object({
   merchantCode: z.string(),
   merchant: z.string(),
@@ -31,10 +35,15 @@ export type SearchResult = z.infer<typeof result>;
 
 const api = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    search: build.query<SearchResult, string>({
-      query: (q) => ({ url: 'search', authenticated: true, params: { q }, timeout: 25000 }),
+    search: build.query<SearchResult, { q: string; saved: boolean }>({
+      query: ({ q, saved }) => ({
+        url: 'search',
+        authenticated: true,
+        params: saved ? { q, saved } : { q },
+        timeout: SEARCH_TIMEOUT_MS,
+      }),
       transformResponse: (value: unknown) => result.parse(value),
-      keepUnusedDataFor: 300,
+      keepUnusedDataFor: KEPT_SECONDS,
     }),
   }),
 });

@@ -4,6 +4,9 @@ import { LoadState } from '@/shared/components/LoadState';
 import { useGiftCardsQuery } from '../api/giftCardsApi';
 import { StoreGiftCards } from '../components/StoreGiftCards';
 
+const MAX_AMOUNT_DIGITS = 7;
+const amountDigits = (text: string) => text.replace(/\D/g, '').slice(0, MAX_AMOUNT_DIGITS);
+
 export default function GiftCardsPage() {
   const { data, isLoading, isError, refetch } = useGiftCardsQuery(undefined, {
     refetchOnMountOrArgChange: true,
@@ -36,7 +39,7 @@ export default function GiftCardsPage() {
               <input
                 inputMode="numeric"
                 value={amount}
-                onChange={(event) => setAmount(event.target.value.replace(/\D/g, '').slice(0, 7))}
+                onChange={(event) => setAmount(amountDigits(event.target.value))}
                 placeholder="e.g. 5000"
               />
             </label>

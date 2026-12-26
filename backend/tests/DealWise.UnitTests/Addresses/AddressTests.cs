@@ -24,7 +24,8 @@ public sealed class AddressTests
     [Fact]
     public void Editing_keeps_identity_and_default_and_clears_unused_labels()
     {
-        var row = new UserAddress(1, Sample with { AddressType = AddressType.Other, CustomLabel = " My  place " }, true);
+        var row = new UserAddress(1, Sample with { AddressType = AddressType.Other, CustomLabel = " My  place " },
+            true);
         var id = row.PublicId;
         Assert.Equal("My place", row.CustomLabel);
         row.UpdateDetails(Sample with { CustomLabel = "Ignored" });
@@ -44,7 +45,7 @@ public sealed class AddressTests
         var input = new CreateAddressRequest
         {
             AddressType = AddressType.Other, CustomLabel = new string('क', label),
-            AddressLine1 = new string('x', line), City = "City", State = "State", PostalCode = pin
+            AddressLine1 = new string('x', line), City = "City", State = "Kerala", PostalCode = pin
         };
         Assert.Equal(valid, new CreateAddressValidator().Validate(input).IsValid);
     }

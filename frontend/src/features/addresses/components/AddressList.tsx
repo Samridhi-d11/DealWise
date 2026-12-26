@@ -24,7 +24,6 @@ export function AddressList({
 }: Props) {
   return (
     <>
-      {' '}
       {isLoading && (
         <div className="address-loading" role="status">
           Loading addresses…
@@ -42,10 +41,10 @@ export function AddressList({
         <p className="saved-address">No saved addresses. Add your first delivery location.</p>
       )}
       {!isError &&
-        items.map((a) => (
+        items.map((address) => (
           <AddressCard
-            key={a.publicId}
-            address={a}
+            key={address.publicId}
+            address={address}
             busy={busy}
             only={items.length === 1}
             open={open}

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { ListChecks, ListPlus, Plus } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { EmptyState } from '@/shared/components/EmptyState';
+import { LoadState } from '@/shared/components/LoadState';
 import { Button } from '@/shared/components/ui/button';
 import { formatMoney } from '@/shared/utils/money';
 import { useListsQuery, type ListSummary } from '../api/listsApi';
@@ -50,15 +52,7 @@ function Overview() {
           {message}
         </p>
       )}
-      {isLoading && <p role="status">Loading lists…</p>}
-      {isError && (
-        <div role="alert" className="profile-body">
-          Couldn’t load your lists.{' '}
-          <Button variant="outline" onClick={() => void refetch()}>
-            Retry
-          </Button>
-        </div>
-      )}
+      <LoadState name="lists" loading={isLoading} failed={isError} retry={refetch} />
       {data && !isError && <Lists lists={data} />}
       {adding && (
         <ListDrawer
@@ -76,11 +70,11 @@ function Overview() {
 function Lists({ lists }: { lists: ListSummary[] }) {
   if (!lists.length)
     return (
-      <section className="profile-body text-center">
-        <ListPlus className="mx-auto mb-3 text-emerald-700" size={36} />
-        <h2>No lists yet</h2>
-        <p>Create a list, then add products from the search page.</p>
-      </section>
+      <EmptyState
+        icon={ListPlus}
+        title="No lists yet"
+        hint="Create a list, then add products from the search page."
+      />
     );
   return (
     <ul className="dw-card-grid dw-shelf">

@@ -1,5 +1,4 @@
-using System.Globalization;
-using System.Security.Claims;
+using DealWise.Api.Authentication;
 using DealWise.Application.Saved;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +10,7 @@ namespace DealWise.Api.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class WishlistController(IWishlistStore store) : ControllerBase
 {
-    private long Owner => long.Parse(User.FindFirstValue("sub")!, CultureInfo.InvariantCulture);
+    private long Owner => User.GetUserId();
 
     [HttpGet, EnableRateLimiting("saved-read")]
     public Task<WishlistEntry[]> List([FromServices] ReadWishlist wishlist, CancellationToken token) =>

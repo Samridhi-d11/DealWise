@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using DealWise.Domain.Products;
 
 namespace DealWise.Domain.Saved;
 
@@ -9,7 +10,7 @@ public static partial class SearchPhrase
 
     public static string? ForHistory(string input, string product, string variant)
     {
-        var text = input.Contains("://", StringComparison.Ordinal) || input.Contains("www.", StringComparison.OrdinalIgnoreCase)
+        var text = WebLink.Find(input) is not null
             ? $"{product} {variant.Replace(" · ", " ", StringComparison.Ordinal)}" : input;
         text = Spaces().Replace(text, " ").Trim().ToLowerInvariant();
         return text.Length is 0 or > MaximumLength || Personal().IsMatch(text) ? null : text;

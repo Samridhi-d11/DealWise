@@ -5,6 +5,13 @@ import session, {
 } from '@/features/authentication/sessionSlice';
 import { configureStore, createListenerMiddleware, isAnyOf } from '@reduxjs/toolkit';
 import { baseApi } from '@/shared/api/baseApi';
+import type { SessionAccess } from '@/shared/api/sessionAccess';
+
+// Loaded on first use, so public pages do not download the session code.
+const sessionAccess: SessionAccess = {
+  loadClient: async () => (await import('@/features/authentication/api/session')).protectedApi,
+  expired: sessionExpired,
+};
 
 export function createAppStore() {
   const cleanup = createListenerMiddleware();
@@ -17,7 +24,10 @@ export function createAppStore() {
   return configureStore({
     devTools: false,
     reducer: { session, [baseApi.reducerPath]: baseApi.reducer },
-    middleware: (defaults) => defaults().prepend(cleanup.middleware).concat(baseApi.middleware),
+    middleware: (defaults) =>
+      defaults({ thunk: { extraArgument: sessionAccess } })
+        .prepend(cleanup.middleware)
+        .concat(baseApi.middleware),
   });
 }
 

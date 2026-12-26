@@ -1,5 +1,9 @@
 import { z } from 'zod';
 import { baseApi } from '@/shared/api/baseApi';
+import { appliedMembership, savingStep } from '@/shared/api/savingSchema';
+
+// Trying store combinations for a long list takes longer than an ordinary request.
+const PLAN_TIMEOUT_MS = 20_000;
 
 const total = z.object({
   merchants: z.string().array(),
@@ -7,6 +11,7 @@ const total = z.object({
   later: z.number(),
   effective: z.number(),
   withinBudget: z.boolean(),
+  deliveryConfirmed: z.boolean(),
 });
 const order = z.object({
   merchant: z.string(),
@@ -14,8 +19,10 @@ const order = z.object({
   delivery: z.number(),
   payable: z.number(),
   effective: z.number(),
-  memberships: z.object({ name: z.string(), applied: z.boolean() }).array(),
+  memberships: appliedMembership.array(),
   card: z.string().nullable(),
+  unvaluedPoints: z.number().nullable(),
+  deliveryConfirmed: z.boolean(),
   items: z
     .object({
       product: z.string(),
@@ -25,15 +32,7 @@ const order = z.object({
       url: z.url({ protocol: /^https$/ }),
     })
     .array(),
-  steps: z
-    .object({
-      kind: z.string(),
-      title: z.string(),
-      amount: z.number(),
-      later: z.boolean(),
-      couponCode: z.string().nullable(),
-    })
-    .array(),
+  steps: savingStep.array(),
 });
 const plan = z.object({
   best: total.nullable(),
@@ -50,7 +49,7 @@ export type PlannedOrder = z.infer<typeof order>;
 const api = baseApi.enhanceEndpoints({ addTagTypes: ['Lists'] }).injectEndpoints({
   endpoints: (build) => ({
     plan: build.query<Plan, string>({
-      query: (id) => ({ url: `lists/${id}/plan`, authenticated: true, timeout: 20000 }),
+      query: (id) => ({ url: `lists/${id}/plan`, authenticated: true, timeout: PLAN_TIMEOUT_MS }),
       transformResponse: (value: unknown) => plan.parse(value),
       providesTags: ['Lists'],
       keepUnusedDataFor: 0,

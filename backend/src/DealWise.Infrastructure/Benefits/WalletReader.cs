@@ -18,7 +18,8 @@ internal sealed class WalletReader(DealWiseDbContext db, TimeProvider clock) : I
         var plans = await (from p in db.Set<MembershipPlan>()
                            join m in db.Set<Merchant>() on p.MerchantId equals m.Id
                            where p.IsActive && m.IsActive
-                           select new WalletPlan(p.Id, m.Id, m.Name + " " + p.Name)).ToDictionaryAsync(p => p.Id, token);
+                           select new WalletPlan(p.Id, m.Id, m.Name + " " + p.Name))
+            .ToDictionaryAsync(p => p.Id, token);
         var today = UserMembership.IndiaDate(clock.GetUtcNow());
         var saved = await db.Set<UserMembership>().AsNoTracking().Where(m => m.UserId == owner).ToListAsync(token);
         var active = saved.Where(m => plans.ContainsKey(m.MembershipPlanId) && m.IsActiveOn(today))
@@ -34,12 +35,13 @@ internal sealed class WalletReader(DealWiseDbContext db, TimeProvider clock) : I
                           join b in db.Set<Bank>() on p.BankId equals b.Id
                           where c.UserId == owner && c.IsActive && p.IsActive && b.IsActive
                           orderby c.Id
-                          select new { c.PublicId, c.Nickname, Product = p, Issuer = b.Name }).ToListAsync(token);
-        var products = rows.Select(r => r.Product.Id).ToArray();
+                          select new { c.PublicId, c.Nickname, p.BankId, p.Id, p.Name, p.CardType, Issuer = b.Name })
+            .ToListAsync(token);
+        var products = rows.Select(r => r.Id).ToArray();
         var benefits = await db.Set<CardBenefit>().AsNoTracking()
             .Where(b => products.Contains(b.CardProductId)).ToListAsync(token);
         var lookup = benefits.ToLookup(b => b.CardProductId);
-        return rows.Select(r => new WalletCard(r.PublicId, r.Product.BankId, r.Product.Id, r.Issuer,
-            r.Product.Name, r.Product.CardType, r.Nickname, lookup[r.Product.Id].ToArray())).ToArray();
+        return rows.Select(r => new WalletCard(r.PublicId, r.BankId, r.Id, r.Issuer, r.Name, r.CardType, r.Nickname,
+            lookup[r.Id].ToArray())).ToArray();
     }
 }

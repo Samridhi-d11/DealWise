@@ -16,7 +16,8 @@ public sealed class SampleInsights : IInsightSource
             new("Battery", nameof(Sentiment.Positive), "The battery easily lasts a full day."),
             new("Camera", nameof(Sentiment.Negative), "Photos look washed out in low light.")
         ],
-        [new(nameof(OfferKind.Coupon), "₹250 off", "SAMPLE250", 250, 5000, "Coupon SAMPLE250: ₹250 off on orders above ₹5,000.")]);
+        [new(nameof(OfferKind.Coupon), "₹250 off", "SAMPLE250", 250, 5000,
+            "Coupon SAMPLE250: ₹250 off on orders above ₹5,000.")]);
 
     public bool IsSample => true;
 

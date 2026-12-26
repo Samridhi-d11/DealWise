@@ -1,10 +1,15 @@
 import { Link } from 'react-router-dom';
-import { useWishlistQuery } from '@/features/saved/api/savedApi';
+import { useWishlistQuery, type WishlistEntry } from '@/features/saved/api/savedApi';
 import { formatMoney } from '@/shared/utils/money';
 import { searchLink } from '@/shared/utils/searchLink';
 import { Tile } from './Tile';
 
 const SHOWN = 4;
+
+function priceNote({ merchant, deliveryConfirmed }: WishlistEntry) {
+  if (!merchant) return 'No recent price';
+  return deliveryConfirmed ? `Lowest at ${merchant}` : `At ${merchant}, before delivery`;
+}
 
 export function WishlistTile() {
   const query = useWishlistQuery(undefined, { refetchOnMountOrArgChange: true });
@@ -20,7 +25,7 @@ export function WishlistTile() {
               <Link className="dw-cover" to={searchLink(entry.product, entry.variant)}>
                 {entry.product}
               </Link>
-              <p>{entry.merchant ? `Lowest at ${entry.merchant}` : 'No recent price'}</p>
+              <p>{priceNote(entry)}</p>
             </div>
             {entry.total !== null && <span>{formatMoney(entry.total)}</span>}
           </li>

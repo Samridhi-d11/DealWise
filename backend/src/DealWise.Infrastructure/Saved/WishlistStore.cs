@@ -3,7 +3,6 @@ using DealWise.Domain.Products;
 using DealWise.Domain.Saved;
 using DealWise.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using MySql.Data.MySqlClient;
 
 namespace DealWise.Infrastructure.Saved;
 
@@ -22,7 +21,7 @@ internal sealed class WishlistStore(DealWiseDbContext db) : IWishlistStore
     // Saving twice is harmless.
     public async Task<WishlistResult> SaveAsync(long owner, Guid variant, CancellationToken token)
     {
-        var id = await db.Set<ProductVariant>().Where(v => v.PublicId == variant).Select(v => (long?)v.Id).SingleOrDefaultAsync(token);
+        var id = await db.FindVariantIdAsync(variant, token);
         if (id is null) return WishlistResult.UnknownProduct;
         if (await Owned(owner).AnyAsync(w => w.ProductVariantId == id, token)) return WishlistResult.Saved;
         if (await Owned(owner).CountAsync(token) >= WishlistItem.Maximum) return WishlistResult.Full;
@@ -31,13 +30,16 @@ internal sealed class WishlistStore(DealWiseDbContext db) : IWishlistStore
         {
             await db.SaveChangesAsync(token);
         }
-        catch (DbUpdateException error) when (error.GetBaseException() is MySqlException { Number: 1062 }) { }
+        catch (DbUpdateException error) when (error.IsDuplicateKey())
+        {
+            // A second request saved the product after the check above, so it is on the wishlist as asked.
+        }
         return WishlistResult.Saved;
     }
 
     public async Task<bool> RemoveAsync(long owner, Guid variant, CancellationToken token)
     {
-        var id = await db.Set<ProductVariant>().Where(v => v.PublicId == variant).Select(v => (long?)v.Id).SingleOrDefaultAsync(token);
+        var id = await db.FindVariantIdAsync(variant, token);
         return id is not null && await Owned(owner).Where(w => w.ProductVariantId == id).ExecuteDeleteAsync(token) == 1;
     }
 }

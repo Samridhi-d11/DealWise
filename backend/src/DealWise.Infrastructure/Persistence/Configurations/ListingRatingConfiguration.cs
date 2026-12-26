@@ -17,6 +17,7 @@ internal sealed class ListingRatingConfiguration : IEntityTypeConfiguration<List
         row.Property(x => x.Value).HasColumnName("rating_value").HasPrecision(3, 2);
         row.Property(x => x.Count).HasColumnName("rating_count");
         row.HasIndex(x => x.MerchantListingId).IsUnique();
-        row.HasOne<MerchantListing>().WithMany().HasForeignKey(x => x.MerchantListingId).OnDelete(DeleteBehavior.Restrict);
+        row.HasOne<MerchantListing>().WithMany().HasForeignKey(x => x.MerchantListingId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

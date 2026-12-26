@@ -1,7 +1,8 @@
 import { ExternalLink } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
+import { PriceLine } from '@/shared/components/PriceLine';
 import { Rating } from '@/shared/components/Rating';
-import { formatMoney } from '@/shared/utils/money';
+import { deliveryText, formatMoney } from '@/shared/utils/money';
 import type { StoreOffer } from '../api/searchApi';
 
 type Props = { offer: StoreOffer; best: boolean; lowest: number | null; sample: boolean };
@@ -12,11 +13,6 @@ function reason(offer: StoreOffer) {
   if (offer.price === null) return 'The current price isn’t confirmed.';
   if (offer.deliveryCharge === null) return 'The delivery charge isn’t confirmed.';
   return 'Another listing at this store, or a higher total.';
-}
-
-function deliveryText(charge: number | null) {
-  if (charge === null) return 'Not confirmed';
-  return charge === 0 ? 'Free' : formatMoney(charge);
 }
 
 function Gap({ total, lowest }: { total: number | null; lowest: number | null }) {
@@ -39,14 +35,11 @@ export function OfferCard({ offer, best, lowest, sample }: Props) {
       <p className="text-sm">{offer.title}</p>
       <Rating value={offer.rating} total={offer.ratingCount} merchant={offer.merchant} />
       <dl className="dw-offer-lines text-sm">
-        <div>
-          <dt>Listed price</dt>
-          <dd>{offer.price === null ? 'Not confirmed' : formatMoney(offer.price)}</dd>
-        </div>
-        <div>
-          <dt>Delivery</dt>
-          <dd>{deliveryText(offer.deliveryCharge)}</dd>
-        </div>
+        <PriceLine
+          label="Listed price"
+          value={offer.price === null ? 'Not confirmed' : formatMoney(offer.price)}
+        />
+        <PriceLine label="Delivery" value={deliveryText(offer.deliveryCharge)} />
       </dl>
       {offer.rank === null && <p className="mt-3 text-sm">Not compared. {reason(offer)}</p>}
       <footer>

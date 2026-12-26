@@ -8,6 +8,7 @@ const entry = z.object({
   total: z.number().nullable(),
   merchant: z.string().nullable(),
   observedAt: z.string().nullable(),
+  deliveryConfirmed: z.boolean(),
 });
 const search = z.object({ id: z.string(), query: z.string(), searchedAt: z.string() });
 export type WishlistEntry = z.infer<typeof entry>;

@@ -1,5 +1,4 @@
-using System.Globalization;
-using System.Security.Claims;
+using DealWise.Api.Authentication;
 using DealWise.Application.Memberships;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +10,7 @@ namespace DealWise.Api.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class MembershipsController : ControllerBase
 {
-    private long Owner => long.Parse(User.FindFirstValue("sub")!, CultureInfo.InvariantCulture);
+    private long Owner => User.GetUserId();
 
     [HttpGet, EnableRateLimiting("memberships-read")]
     public Task<MembershipOption[]> List([FromServices] IMembershipStore store, CancellationToken token) =>

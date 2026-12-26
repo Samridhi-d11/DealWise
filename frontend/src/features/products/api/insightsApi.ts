@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { baseApi } from '@/shared/api/baseApi';
 
+// The server reads whole store pages before it answers.
+const INSIGHTS_TIMEOUT_MS = 45_000;
+const KEPT_SECONDS = 300;
+
 const topic = z.object({
   name: z.string(),
   sentiment: z.enum(['Positive', 'Mixed', 'Negative']),
@@ -36,10 +40,10 @@ const api = baseApi.injectEndpoints({
       query: (variant) => ({
         url: `products/${variant}/insights`,
         authenticated: true,
-        timeout: 45000,
+        timeout: INSIGHTS_TIMEOUT_MS,
       }),
       transformResponse: (value: unknown) => insights.parse(value),
-      keepUnusedDataFor: 300,
+      keepUnusedDataFor: KEPT_SECONDS,
     }),
   }),
 });

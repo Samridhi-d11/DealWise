@@ -7,6 +7,8 @@ namespace DealWise.ProviderProbe;
 
 internal static class TavilyExtract
 {
+    private const int MaximumLines = 35, LongestLine = 500;
+
     internal static readonly string[] Pages =
     [
         "https://www.croma.com/samsung-galaxy-s25-5g-12gb-ram-256gb-mint-/p/313343",
@@ -34,7 +36,8 @@ internal static class TavilyExtract
 
     internal static string Report(JsonElement root)
     {
-        var output = new StringBuilder($"Observed {DateTimeOffset.UtcNow:O} | Unverified page excerpts for manual review");
+        var output = new StringBuilder(
+            $"Observed {DateTimeOffset.UtcNow:O} | Unverified page excerpts for manual review");
         foreach (var url in Pages)
         {
             output.AppendLine().AppendLine(url);
@@ -53,10 +56,11 @@ internal static class TavilyExtract
 
             var lines = (content.GetString() ?? "").Split('\n')
                 .Select(line => Regex.Replace(line, @"[\p{C}\s]+", " ").Trim())
-                .Where(line => Regex.IsMatch(line, @"₹|\bINR\b|\bRs\.|S25|Mint|256\s*GB|stock|MRP|\d{2},\d{3}", RegexOptions.IgnoreCase))
-                .Distinct().Take(35).ToArray();
+                .Where(line => Regex.IsMatch(line, @"₹|\bINR\b|\bRs\.|S25|Mint|256\s*GB|stock|MRP|\d{2},\d{3}",
+                    RegexOptions.IgnoreCase))
+                .Distinct().Take(MaximumLines).ToArray();
             if (lines.Length == 0) output.AppendLine("No price or variant evidence found.");
-            foreach (var line in lines) output.AppendLine(line[..Math.Min(500, line.Length)]);
+            foreach (var line in lines) output.AppendLine(line[..Math.Min(LongestLine, line.Length)]);
         }
         return output.ToString();
     }

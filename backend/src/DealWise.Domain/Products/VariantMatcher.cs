@@ -5,9 +5,7 @@ public static class VariantMatcher
     // Title words decide identity. A missing requested attribute stays uncertain instead of assumed.
     public static VariantMatch Compare(ProductText wanted, ProductText candidate)
     {
-        var words = candidate.Model.ToHashSet(StringComparer.Ordinal);
-        if (!wanted.Model.All(words.Contains) || !wanted.Markers.SetEquals(candidate.Markers))
-            return VariantMatch.Different;
+        if (!wanted.IsNamedBy(candidate)) return VariantMatch.Different;
 
         var result = VariantMatch.Exact;
         foreach (var (name, value) in wanted.Attributes.Values)
@@ -16,7 +14,7 @@ public static class VariantMatcher
             {
                 if (offered != value) return VariantMatch.Different;
             }
-            else if (name != VariantAttributes.Pack || value != VariantAttributes.Single) result = VariantMatch.Uncertain;
+            else if (!VariantAttributes.IsUsual(name, value)) result = VariantMatch.Uncertain;
         }
         return result;
     }
@@ -25,7 +23,7 @@ public static class VariantMatcher
     // and an attribute they disagree on stays unknown.
     public static ProductText Confirm(ProductText wanted, ProductText listing, IEnumerable<string> lines) =>
         lines.Select(ProductText.Parse)
-            .Where(line => wanted.Model.All(line.Model.Contains) && wanted.Markers.SetEquals(line.Markers))
+            .Where(wanted.IsNamedBy)
             .ToArray() is { Length: > 0 } named
             ? listing.CompletedBy(named[0].WithAttributes(Agreed(named))) : listing;
 
@@ -43,10 +41,9 @@ public static class VariantMatcher
     }
 
     // Fill in attributes that every match which mentions them agrees on.
-    // One item is the normal case, so it is not part of the variant's key or name.
+    // The usual values are not part of the variant's key or name.
     public static VariantAttributes Resolve(ProductText wanted, IEnumerable<ProductText> matches) =>
-        wanted.Attributes.With(Agreed(WithPacks(matches)).Values)
-            .Without(VariantAttributes.Pack, VariantAttributes.Single);
+        wanted.Attributes.With(Agreed(WithPacks(matches)).Values).WithoutUsual();
 
     // Once any title states a pack size, the others mean a single item and must not join that pack.
     private static ProductText[] WithPacks(IEnumerable<ProductText> texts)
