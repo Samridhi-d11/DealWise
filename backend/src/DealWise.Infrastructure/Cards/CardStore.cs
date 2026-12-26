@@ -50,6 +50,11 @@ internal sealed class CardStore(DealWiseDbContext db) : ICardStore
         var nickname = string.IsNullOrWhiteSpace(input.Nickname) ? null : input.Nickname.Trim();
         if (row is null) db.Add(new UserCard(owner, product, network, nickname));
         else row.UpdateSelection(product, network, nickname);
+        return await CommitAsync(token);
+    }
+
+    private async Task<CardResult> CommitAsync(CancellationToken token)
+    {
         try
         {
             await db.SaveChangesAsync(token);

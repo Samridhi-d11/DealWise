@@ -40,16 +40,22 @@ internal sealed class SavingsReader(DealWiseDbContext db, IEnumerable<IProductSo
     public async Task<OfferBook> OffersAsync(
         IReadOnlyCollection<long> merchants, DateTime instant, CancellationToken token)
     {
-        var offers = await db.Set<Offer>().AsNoTracking().Where(o => merchants.Contains(o.MerchantId)
-            && o.ValidFrom <= instant && (o.ValidUntil == null || o.ValidUntil > instant)
-            && (_sample || !o.Code.StartsWith(SamplePrefix))).ToListAsync(token);
+        var offers = await ActiveOffers(merchants, instant).ToListAsync(token);
         var ids = offers.Select(o => o.Id).ToArray();
         var products = await db.Set<OfferProduct>().AsNoTracking()
             .Where(p => ids.Contains(p.OfferId)).ToListAsync(token);
         var pairs = await db.Set<OfferPair>().AsNoTracking().Where(p => ids.Contains(p.OfferId)).ToListAsync(token);
-        var vouchers = await db.Set<VoucherOffer>().AsNoTracking().Where(v => merchants.Contains(v.MerchantId)
-            && v.ValidFrom <= instant && (v.ValidUntil == null || v.ValidUntil > instant)
-            && (_sample || !v.Code.StartsWith(SamplePrefix))).ToListAsync(token);
+        var vouchers = await ActiveVouchers(merchants, instant).ToListAsync(token);
         return new OfferBook(offers, products, pairs, vouchers);
     }
+
+    private IQueryable<Offer> ActiveOffers(IReadOnlyCollection<long> merchants, DateTime instant) =>
+        db.Set<Offer>().AsNoTracking().Where(o => merchants.Contains(o.MerchantId)
+            && o.ValidFrom <= instant && (o.ValidUntil == null || o.ValidUntil > instant)
+            && (_sample || !o.Code.StartsWith(SamplePrefix)));
+
+    private IQueryable<VoucherOffer> ActiveVouchers(IReadOnlyCollection<long> merchants, DateTime instant) =>
+        db.Set<VoucherOffer>().AsNoTracking().Where(v => merchants.Contains(v.MerchantId)
+            && v.ValidFrom <= instant && (v.ValidUntil == null || v.ValidUntil > instant)
+            && (_sample || !v.Code.StartsWith(SamplePrefix)));
 }

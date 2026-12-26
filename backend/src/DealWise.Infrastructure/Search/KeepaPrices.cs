@@ -37,15 +37,15 @@ public sealed class KeepaPrices(
     // Amazon's own price where it sells the item, otherwise the lowest new price on Amazon.
     private static (DateTime, decimal?)[] Read(JsonElement root, string asin)
     {
-        if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("products", out var products)
-            || products.ValueKind != JsonValueKind.Array) return [];
-        var product = products.EnumerateArray().FirstOrDefault(p => p.ValueKind == JsonValueKind.Object
-            && p.TryGetProperty("asin", out var id) && id.ValueKind == JsonValueKind.String && id.GetString() == asin);
-        if (product.ValueKind != JsonValueKind.Object || !product.TryGetProperty("csv", out var csv)
-            || csv.ValueKind != JsonValueKind.Array) return [];
+        var product = UntrustedJson.Items(root, "products").FirstOrDefault(p => IsItem(p, asin));
+        var csv = UntrustedJson.Child(product, "csv");
+        if (csv.ValueKind != JsonValueKind.Array) return [];
         var amazon = Series(csv, AmazonSeries);
         return amazon.Any(p => p.Item2 is not null) ? amazon : Series(csv, NewSeries);
     }
+
+    private static bool IsItem(JsonElement product, string asin) =>
+        UntrustedJson.Child(product, "asin") is { ValueKind: JsonValueKind.String } id && id.GetString() == asin;
 
     // Pairs of Keepa minutes and paise; -1 means there was no offer.
     private static (DateTime, decimal?)[] Series(JsonElement csv, int index)

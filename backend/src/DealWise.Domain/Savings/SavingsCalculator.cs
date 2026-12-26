@@ -36,24 +36,32 @@ public sealed class SavingsCalculator(OfferBook book, Shopper shopper, DateTime 
 
     private SavingsPlan Build(Order order, Offer? coupon, PaymentCard? card, Offer? bank, VoucherOffer? voucher)
     {
-        var couponSaving = coupon?.DiscountOn(book.EligibleAmount(coupon, order)) ?? 0;
+        var couponPart = ApplyOffer(coupon, order, 0);
         // Assume the coupon used up the same products, so the bank discount is never overstated.
-        var bankSaving = bank?.DiscountOn(book.EligibleAmount(bank, order) - couponSaving) ?? 0;
-        var instantBank = bank?.Kind == OfferKind.BankInstant ? bankSaving : 0;
-        var goods = order.Goods - couponSaving - instantBank;
-        var face = voucher?.FaceValueFor(goods + order.Delivery) ?? 0;
-        var voucherSaving = voucher?.SavingOn(face) ?? 0;
+        var bankPart = ApplyOffer(bank, order, couponPart.Saving);
+        var goods = order.Goods - couponPart.Saving - bankPart.Instant;
+        var voucherPart = ApplyVoucher(voucher, goods + order.Delivery);
         // Rewards count only goods paid by card at the store. Delivery and voucher purchases are left out.
-        var (reward, value) = Reward(order.MerchantId, card, Math.Max(0, goods - face));
+        var (reward, value) = Reward(order.MerchantId, card, Math.Max(0, goods - voucherPart.FaceValue));
         return new SavingsPlan
         {
-            Coupon = couponSaving > 0 ? coupon : null, CouponSaving = couponSaving,
-            BankOffer = bankSaving > 0 ? bank : null, BankSaving = bankSaving,
-            Voucher = voucherSaving > 0 ? voucher : null, VoucherSaving = voucherSaving,
-            VoucherFaceValue = voucherSaving > 0 ? face : 0, Card = card, Reward = reward, RewardValue = value,
-            Payable = goods + order.Delivery - voucherSaving,
-            Later = bankSaving - instantBank + (value?.Value ?? 0)
+            Coupon = couponPart.Used, CouponSaving = couponPart.Saving,
+            BankOffer = bankPart.Used, BankSaving = bankPart.Saving,
+            Voucher = voucherPart.Used, VoucherSaving = voucherPart.Saving,
+            VoucherFaceValue = voucherPart.UsedFaceValue, Card = card, Reward = reward, RewardValue = value,
+            Payable = goods + order.Delivery - voucherPart.Saving,
+            Later = bankPart.Saving - bankPart.Instant + (value?.Value ?? 0)
         };
+    }
+
+    private AppliedOffer ApplyOffer(Offer? offer, Order order, decimal alreadySaved) => offer is null
+        ? default : new AppliedOffer(offer, offer.DiscountOn(book.EligibleAmount(offer, order) - alreadySaved));
+
+    private static AppliedVoucher ApplyVoucher(VoucherOffer? voucher, decimal payable)
+    {
+        if (voucher is null) return default;
+        var faceValue = voucher.FaceValueFor(payable);
+        return new AppliedVoucher(voucher, faceValue, voucher.SavingOn(faceValue));
     }
 
     private (CardBenefit?, BenefitValue?) Reward(long merchant, PaymentCard? card, decimal paid)
@@ -63,5 +71,18 @@ public sealed class SavingsCalculator(OfferBook book, Shopper shopper, DateTime 
         if (BenefitSelector.Choose(card.Benefits, purchase).Benefit is not { } rate) return (null, null);
         var program = rate.RewardProgramId is { } id ? shopper.Programs.GetValueOrDefault(id) : null;
         return (rate, BenefitValue.Of(rate, program, paid));
+    }
+
+    // An offer or voucher that saves nothing is not shown as a step of the plan.
+    private readonly record struct AppliedOffer(Offer? Offer, decimal Saving)
+    {
+        public Offer? Used => Saving > 0 ? Offer : null;
+        public decimal Instant => Offer?.Kind == OfferKind.BankInstant ? Saving : 0;
+    }
+
+    private readonly record struct AppliedVoucher(VoucherOffer? Voucher, decimal FaceValue, decimal Saving)
+    {
+        public VoucherOffer? Used => Saving > 0 ? Voucher : null;
+        public decimal UsedFaceValue => Saving > 0 ? FaceValue : 0;
     }
 }

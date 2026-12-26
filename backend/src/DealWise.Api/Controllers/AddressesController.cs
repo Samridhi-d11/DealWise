@@ -41,20 +41,22 @@ public sealed class AddressesController : ControllerBase
 
     private IActionResult Result(AddressChange change)
     {
-        if (change.Error is { } code)
-        {
-            var (status, title) = code switch
-            {
-                "ADDRESS_NOT_FOUND" => (404, "Address not found."),
-                "INVALID_REPLACEMENT" => (400, "Choose a different replacement address."),
-                "DUPLICATE_ADDRESS" => (409, "This address is already saved in your account."),
-                "DEFAULT_REPLACEMENT_REQUIRED" => (409, "Choose a new default address."),
-                "LAST_ADDRESS" => (409, "Keep at least one saved address."),
-                _ => (409, "Your addresses changed. Reload and try again.")
-            };
-            return this.ProblemWithCode(status, code, title);
-        }
+        if (change.Error is { } code) return Rejected(code);
         if (HttpMethods.IsDelete(Request.Method) || HttpMethods.IsPatch(Request.Method)) return NoContent();
         return StatusCode(change.Add ? 201 : 200, AddressResponse.From(change.Saved!));
+    }
+
+    private ObjectResult Rejected(string code)
+    {
+        var (status, title) = code switch
+        {
+            "ADDRESS_NOT_FOUND" => (404, "Address not found."),
+            "INVALID_REPLACEMENT" => (400, "Choose a different replacement address."),
+            "DUPLICATE_ADDRESS" => (409, "This address is already saved in your account."),
+            "DEFAULT_REPLACEMENT_REQUIRED" => (409, "Choose a new default address."),
+            "LAST_ADDRESS" => (409, "Keep at least one saved address."),
+            _ => (409, "Your addresses changed. Reload and try again.")
+        };
+        return this.ProblemWithCode(status, code, title);
     }
 }

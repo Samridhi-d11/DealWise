@@ -10,8 +10,7 @@ public sealed partial record StoreLink(Store Store, string Url, string ExternalI
 
     public static StoreLink? Read(string? value, IEnumerable<Store> stores)
     {
-        if (!Uri.TryCreate(value, UriKind.Absolute, out var url) || url.Scheme != Uri.UriSchemeHttps
-            || url.UserInfo.Length > 0 || !url.IsDefaultPort || url.HostNameType != UriHostNameType.Dns) return null;
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var url) || !IsPublicPage(url)) return null;
         var store = stores.FirstOrDefault(s => s.Owns(url));
         if (store is null || !IsProduct(store.Code, url.AbsolutePath)) return null;
 
@@ -21,6 +20,9 @@ public sealed partial record StoreLink(Store Store, string Url, string ExternalI
         if (id.Length > LongestId || link.Length > LongestUrl) return null;
         return new StoreLink(store, link, id, Slug(url.AbsolutePath, amazon));
     }
+
+    private static bool IsPublicPage(Uri url) => url.Scheme == Uri.UriSchemeHttps && url.UserInfo.Length == 0
+        && url.IsDefaultPort && url.HostNameType == UriHostNameType.Dns;
 
     private static bool IsProduct(string store, string path) => store switch
     {
