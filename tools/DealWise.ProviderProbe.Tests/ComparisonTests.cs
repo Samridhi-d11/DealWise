@@ -78,7 +78,8 @@ public sealed class ComparisonTests
         public int Searches;
         public int Batches;
 
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken token)
         {
             if (request.Method == HttpMethod.Post)
             {

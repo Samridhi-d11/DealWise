@@ -8,7 +8,8 @@ internal sealed record Observation(string Store, string? Url, decimal? Price, st
 {
     public DateTimeOffset Time { get; init; } = DateTimeOffset.UtcNow;
     public bool NeedsDetail => Url != null && Price == null && !Unavailable;
-    private const string Excluded = @"\b(ultra|plus|edge|fe|refurbished|renewed|used|case|cover|bundle|protector|earbuds|128\s*gb|512\s*gb|navy|icyblue|silver|blueblack|pinkgold|coralred)\b|s25\s*\+";
+    private const string Excluded = @"\b(ultra|plus|edge|fe|refurbished|renewed|used|case|cover|bundle"
+        + @"|protector|earbuds|128\s*gb|512\s*gb|navy|icyblue|silver|blueblack|pinkgold|coralred)\b|s25\s*\+";
     private const string Stock = @"(?im)^\s*(out of stock|sold out|currently unavailable|get stock alert)\s*$";
 
     private static bool Target(string value) =>
@@ -44,7 +45,8 @@ internal sealed record Observation(string Store, string? Url, decimal? Price, st
                 sold ? "SerpApi: unavailable" : deal.Price == null ? "SerpApi: link" : "SerpApi: INR", sold));
         }
         if (matches.Count == 0) return empty;
-        var first = matches.FirstOrDefault(m => m.Price != null) ?? matches.FirstOrDefault(m => !m.Unavailable) ?? matches[0];
+        var first = matches.FirstOrDefault(m => m.Price != null)
+            ?? matches.FirstOrDefault(m => !m.Unavailable) ?? matches[0];
         return matches.Where(m => m.Price != null).Select(m => m.Price).Distinct().Count() > 1
             ? first with { Price = null, Trace = "SerpApi: conflicting quotes" } : first;
     }
