@@ -1,6 +1,6 @@
 # DealWise engineering agreement
 
-Read README.md, docs/ROADMAP.md, docs/development/standards.md, docs/development/testing.md and the relevant module instructions before editing. Check the current branch, working tree and existing code first. Preserve user work. The prototype and root tests are historical references.
+Read README.md, docs/ROADMAP.md, docs/development/standards.md, docs/development/coding-rules.md, docs/development/testing.md and the relevant module instructions before editing. Check the current branch, working tree and existing code first. Preserve user work. The prototype and root tests are historical references.
 
 ## Approval and stop rules
 
@@ -19,6 +19,7 @@ Read README.md, docs/ROADMAP.md, docs/development/standards.md, docs/development
 
 ## Engineering rules
 
+- Follow the owner's [coding rules](docs/development/coding-rules.md) in every change and review. Where they differ from this agreement or the [standards](docs/development/standards.md), the project's own guides win.
 - Implement only explicitly agreed requirements. Keep relational data in third normal form. Justify each table and column against a current use case. Exclude redundant storage and unused framework features. Ask before expanding scope.
 
 - Apply SOLID, DRY, KISS and YAGNI proportionately. Use focused classes, short methods, high cohesion, low coupling, clear naming and reusable components. Prefer composition. Never invent layers, interfaces, future features or generic utilities to meet a metric. Follow the size review thresholds in docs/development/standards.md.

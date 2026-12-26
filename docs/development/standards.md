@@ -1,6 +1,6 @@
 # Engineering and review standards
 
-Read the [agent agreement](../../AGENTS.md) and the relevant [frontend](../../frontend/AGENTS.md), [backend](../../backend/AGENTS.md) or [database](../../database/AGENTS.md) guidance. These are review standards, not authorization to build future modules.
+Read the [agent agreement](../../AGENTS.md) and the relevant [frontend](../../frontend/AGENTS.md), [backend](../../backend/AGENTS.md) or [database](../../database/AGENTS.md) guidance. The owner's [coding rules](coding-rules.md) add detail on every topic below. These are review standards, not authorization to build future modules.
 
 ## Task record
 
