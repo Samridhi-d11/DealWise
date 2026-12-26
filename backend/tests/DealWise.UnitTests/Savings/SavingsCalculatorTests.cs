@@ -91,6 +91,22 @@ public sealed class SavingsCalculatorTests
     }
 
     [Fact]
+    public void Points_without_a_value_decide_between_equal_plans()
+    {
+        static PaymentCard Points(decimal rate) => new(Guid.NewGuid(), Bank, 1, CardType.Credit,
+        [
+            new CardBenefit
+            {
+                CardProductId = 1, BenefitCode = "BASE", BenefitValue = rate, SpendUnit = 100, RewardProgramId = 9, ValidFrom = Now,
+                VerifiedAt = Now, Calculation = BenefitCalculation.PointsPerSpendUnit, SourceUrl = "https://example.invalid"
+            }
+        ]);
+        var most = Points(4);
+        var plan = Best([], Buy(1000), [Points(1), most, Points(2)]);
+        Assert.Equal((most, 40m, 1000m), (plan.Card, plan.UnvaluedPoints, plan.Effective));
+    }
+
+    [Fact]
     public void Bank_offer_needs_a_card_from_that_bank()
     {
         Offer[] offers = [Make(OfferKind.BankInstant, 10)];

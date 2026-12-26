@@ -9,6 +9,7 @@ import { SearchBox } from '../components/SearchBox';
 export default function SearchPage() {
   const [params, setParams] = useSearchParams();
   const query = params.get('q')?.trim() ?? '';
+  const saved = params.get('saved') === '1';
   const search = (text: string) => setParams({ q: text });
   return (
     <div className="dw-profile dw-cards">
@@ -20,14 +21,16 @@ export default function SearchPage() {
         </p>
         <SearchBox key={query} initial={query} search={search} />
         {!query && <RecentSearches />}
-        {searchable(query) && <Results query={query} search={search} />}
+        {searchable(query) && <Results query={query} saved={saved} search={search} />}
       </main>
     </div>
   );
 }
 
-function Results({ query, search }: { query: string; search: (text: string) => void }) {
-  const { currentData, isFetching, error, refetch } = useSearchQuery(query);
+type Props = { query: string; saved: boolean; search: (text: string) => void };
+
+function Results({ query, saved, search }: Props) {
+  const { currentData, isFetching, error, refetch } = useSearchQuery({ q: query, saved });
   if (isFetching) return <p role="status">Checking stores…</p>;
   if (error || !currentData)
     return (

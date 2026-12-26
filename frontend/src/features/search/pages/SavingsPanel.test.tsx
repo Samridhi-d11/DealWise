@@ -64,6 +64,14 @@ test('A single store is not called the lowest', async () => {
   await find('Pay today');
   expect(screen.queryByText('Lowest effective price')).not.toBeInTheDocument();
 });
+test('A store with unknown delivery is shown but never called the lowest', async () => {
+  start([croma, { ...amazon, delivery: null }]);
+  const card = within(await store('Pay today, before delivery'));
+  expect(card.getByText('Amazon')).toBeVisible();
+  expect(card.getByText('Delivery').nextSibling).toHaveTextContent('Not confirmed');
+  expect(card.getByText('Effective price, before delivery')).toBeVisible();
+  expect(screen.queryByText('Lowest effective price')).not.toBeInTheDocument();
+});
 test('A savings failure keeps the comparison and can be retried', async () => {
   let attempt = 0;
   const { user } = openPage('/search?q=aster', ({ url }) => {

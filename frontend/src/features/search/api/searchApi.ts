@@ -31,8 +31,13 @@ export type SearchResult = z.infer<typeof result>;
 
 const api = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    search: build.query<SearchResult, string>({
-      query: (q) => ({ url: 'search', authenticated: true, params: { q }, timeout: 25000 }),
+    search: build.query<SearchResult, { q: string; saved: boolean }>({
+      query: ({ q, saved }) => ({
+        url: 'search',
+        authenticated: true,
+        params: saved ? { q, saved } : { q },
+        timeout: 25000,
+      }),
       transformResponse: (value: unknown) => result.parse(value),
       keepUnusedDataFor: 300,
     }),

@@ -5,9 +5,10 @@ namespace DealWise.Domain.Savings;
 // Order of application: coupon, bank discount, delivery, voucher, then rewards on what the card pays.
 public sealed class SavingsCalculator(OfferBook book, Shopper shopper, DateTime instant)
 {
-    // Lowest effective cost first, then the smaller payment today, then the simpler checkout.
+    // Lowest effective cost first, then the smaller payment today, then the most points, then the simpler checkout.
     public SavingsPlan Best(Order order) =>
-        Plans(order).OrderBy(p => p.Effective).ThenBy(p => p.Payable).ThenBy(p => p.Steps).First();
+        Plans(order).OrderBy(p => p.Effective).ThenBy(p => p.Payable).ThenByDescending(p => p.UnvaluedPoints)
+            .ThenBy(p => p.Steps).First();
 
     public IEnumerable<SavingsPlan> Plans(Order order)
     {

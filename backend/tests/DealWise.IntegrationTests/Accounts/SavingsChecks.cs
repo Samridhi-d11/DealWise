@@ -134,7 +134,9 @@ internal static class SavingsChecks
         Assert.Empty(await live.PricesAsync([variant], DateTime.UtcNow.AddHours(-1), default));
         var sample = new Infrastructure.Savings.SavingsReader(db, [new Infrastructure.Search.SampleSource()]);
         var prices = await sample.PricesAsync([variant], DateTime.UtcNow.AddHours(-1), default);
-        Assert.Equal(3, prices.Length);
+        // Reliance Digital does not state its delivery charge. Its price is kept, but marked incomplete.
+        Assert.Equal(4, prices.Length);
+        Assert.Single(prices, p => !p.IsComplete);
         var order = new Order(prices[0].MerchantId, [new OrderLine(prices[0].ProductId, 42999)], 0);
         var book = await live.OffersAsync(prices.Select(p => p.MerchantId).ToArray(), DateTime.UtcNow, default);
         Assert.Empty(book.For(order, DateTime.UtcNow, new HashSet<long>()));

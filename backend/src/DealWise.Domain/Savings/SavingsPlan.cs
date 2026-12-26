@@ -19,5 +19,8 @@ public sealed record SavingsPlan
     public decimal Later { get; init; }
     public decimal Effective => Payable - Later;
 
+    // Points without a verified value. They never change an amount and only decide between equal plans.
+    public decimal UnvaluedPoints => RewardValue is { Value: null } reward ? reward.Points ?? 0 : 0;
+
     public int Steps => new object?[] { Coupon, BankOffer, Voucher, Reward }.Count(step => step is not null);
 }

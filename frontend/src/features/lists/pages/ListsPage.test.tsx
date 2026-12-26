@@ -10,13 +10,14 @@ const phone = {
   variant: '256 GB · Mint',
   quantity: 1,
 };
-const step = { couponCode: null, later: false };
+const step = { couponCode: null, sourceUrl: null, later: false };
 const order = {
   merchant: 'Amazon',
   goods: 42999,
   delivery: 0,
   payable: 42499,
   effective: 40499,
+  deliveryConfirmed: true,
   memberships: [{ name: 'Amazon Prime', applied: true }],
   card: 'Daily',
   items: [{ ...phone, unitPrice: 42999, url: 'https://www.amazon.in/dp/B0TEST0001' }],
@@ -31,6 +32,7 @@ const best = {
   later: 2000,
   effective: 41499,
   withinBudget: true,
+  deliveryConfirmed: true,
 };
 const plan: Plan = {
   best,
@@ -106,7 +108,30 @@ test('States missing prices, a blown budget and an approximate plan', async () =
   expect(screen.getByText(/No single store has a complete price/)).toBeVisible();
   expect(screen.getByRole('link', { name: 'Check price of Aster N5' })).toHaveAttribute(
     'href',
-    '/search?q=Aster%20N5%20256%20GB%20Mint',
+    '/search?q=Aster%20N5%20256%20GB%20Mint&saved=1',
+  );
+});
+test('Says when delivery is not confirmed and links to the gift card', async () => {
+  const voucher = {
+    ...step,
+    kind: 'Gift voucher',
+    title: 'Buy ₹5,000 of vouchers from Fixture',
+    amount: 100,
+    sourceUrl: 'https://example.invalid/gift',
+  };
+  open({
+    ...plan,
+    best: { ...best, deliveryConfirmed: false },
+    orders: [{ ...order, deliveryConfirmed: false, steps: [voucher] }],
+  });
+  expect(await find(/to pay today, before delivery that isn’t confirmed/)).toBeVisible();
+  expect(screen.getByText(/₹50,000 budget, before delivery that isn’t confirmed\./)).toBeVisible();
+  expect(screen.getByText('Pay today, before delivery')).toBeVisible();
+  expect(screen.getByText('Delivery').nextSibling).toHaveTextContent('Not confirmed');
+  expect(screen.queryByText(/Splitting the order saves/)).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Buy the gift card first' })).toHaveAttribute(
+    'href',
+    voucher.sourceUrl,
   );
 });
 test('Changes quantity and deletes only after confirmation', async () => {

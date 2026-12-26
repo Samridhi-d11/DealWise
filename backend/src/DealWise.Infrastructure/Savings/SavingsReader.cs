@@ -26,9 +26,9 @@ internal sealed class SavingsReader(DealWiseDbContext db, IEnumerable<IProductSo
             .AsNoTracking().ToListAsync(token);
         return rows.GroupBy(r => r.Observation.MerchantListingId)
             .Select(g => g.MaxBy(r => (r.Observation.ObservedAt, r.Observation.Id))!)
-            .Where(r => r.Observation is { DeliveryCharge: not null, Availability: not Availability.OutOfStock })
+            .Where(r => r.Observation.Availability != Availability.OutOfStock)
             .Select(r => new CurrentPrice(r.PublicId, r.ProductId, r.MerchantId, r.Name, r.ProductUrl,
-                r.Observation.ListedPrice, r.Observation.DeliveryCharge!.Value,
+                r.Observation.ListedPrice, r.Observation.DeliveryCharge,
                 DateTime.SpecifyKind(r.Observation.ObservedAt, DateTimeKind.Utc), ProductKinds.Read(r.Title)))
             .ToArray();
     }

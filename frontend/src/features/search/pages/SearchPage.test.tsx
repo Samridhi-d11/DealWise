@@ -86,3 +86,14 @@ test('A short query from the address bar is explained', async () => {
   openPage('/search?q=ab', () => found);
   expect(await screen.findByText('Enter at least 3 characters.')).toBeVisible();
 });
+test('A saved product is searched for as saved, and a new search is not', async () => {
+  const { user, calls } = openPage('/search?q=aster%20n5&saved=1', () => found);
+  await find('Lowest total');
+  await user.clear(box());
+  await user.type(box(), 'orbit x2{Enter}');
+  await find('Lowest total');
+  expect(calls.filter((call) => call.url === 'search').map((call) => call.params)).toEqual([
+    { q: 'aster n5', saved: true },
+    { q: 'orbit x2' },
+  ]);
+});

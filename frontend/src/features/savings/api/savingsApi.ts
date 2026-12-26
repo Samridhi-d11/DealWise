@@ -5,7 +5,7 @@ const store = z.object({
   merchant: z.string(),
   url: z.url({ protocol: /^https$/ }),
   listed: z.number(),
-  delivery: z.number(),
+  delivery: z.number().nullable(),
   payable: z.number(),
   later: z.number(),
   effective: z.number(),

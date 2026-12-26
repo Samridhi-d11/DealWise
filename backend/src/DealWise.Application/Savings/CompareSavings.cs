@@ -17,9 +17,10 @@ public sealed class CompareSavings(ISavingsReader reader, IWalletReader wallets,
         var book = await reader.OffersAsync(prices.Select(p => p.MerchantId).ToHashSet(), now, token);
         var calculator = new SavingsCalculator(book, view.Shopper, now);
         return prices.Select(price => (price, plan: calculator.Best(
-                new Order(price.MerchantId, [new OrderLine(price.ProductId, price.Price, price.Kind)], price.Delivery))))
-            .GroupBy(x => x.price.MerchantId).Select(store => store.MinBy(x => (x.plan.Effective, x.plan.Payable)))
-            .OrderBy(x => x.plan.Effective).ThenBy(x => x.plan.Payable).Take(OfferRanking.MaximumStores)
+                new Order(price.MerchantId, [new OrderLine(price.ProductId, price.Price, price.Kind)], price.Delivery ?? 0))))
+            .GroupBy(x => x.price.MerchantId).Select(store => store.MinBy(x => (!x.price.IsComplete, x.plan.Effective, x.plan.Payable)))
+            // Confirmed totals come first. A price without its delivery charge can't be called lower than them.
+            .OrderBy(x => !x.price.IsComplete).ThenBy(x => x.plan.Effective).ThenBy(x => x.plan.Payable).Take(OfferRanking.MaximumStores)
             .Select(x => Describe(x.price, x.plan, view)).ToArray();
     }
 

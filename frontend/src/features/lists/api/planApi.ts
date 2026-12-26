@@ -7,6 +7,7 @@ const total = z.object({
   later: z.number(),
   effective: z.number(),
   withinBudget: z.boolean(),
+  deliveryConfirmed: z.boolean(),
 });
 const order = z.object({
   merchant: z.string(),
@@ -16,6 +17,7 @@ const order = z.object({
   effective: z.number(),
   memberships: z.object({ name: z.string(), applied: z.boolean() }).array(),
   card: z.string().nullable(),
+  deliveryConfirmed: z.boolean(),
   items: z
     .object({
       product: z.string(),
@@ -32,6 +34,7 @@ const order = z.object({
       amount: z.number(),
       later: z.boolean(),
       couponCode: z.string().nullable(),
+      sourceUrl: z.string().nullable(),
     })
     .array(),
 });

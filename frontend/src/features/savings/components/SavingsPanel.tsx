@@ -30,14 +30,14 @@ export function SavingsPanel({ variant }: { variant: string }) {
               <StoreSavingCard
                 key={store.url}
                 store={store}
-                best={index === 0 && data.length > 1}
+                best={index === 0 && data.filter((other) => other.delivery !== null).length > 1}
               />
             ))}
           </ol>
           <p className="mt-4 text-sm text-muted-foreground">
             {data.length
               ? 'Card rewards are estimates. They assume your full reward limit is still available and that the product isn’t excluded by your bank.'
-              : 'No store has a complete recent price, so there’s nothing to work out yet.'}
+              : 'No store has a recent price, so there’s nothing to work out yet.'}
           </p>
         </>
       )}

@@ -1,3 +1,4 @@
+import { GiftCardLink } from '@/shared/components/GiftCardLink';
 import { MembershipNote } from '@/shared/components/MembershipNote';
 import { PriceSplit } from '@/shared/components/PriceSplit';
 import { formatMoney } from '@/shared/utils/money';
@@ -16,6 +17,11 @@ function Line({ label, value, strong, part }: LineProps) {
   );
 }
 
+function deliveryText(charge: number | null) {
+  if (charge === null) return 'Not confirmed';
+  return charge === 0 ? 'Free' : formatMoney(charge);
+}
+
 function StepLines({ steps }: { steps: Step[] }) {
   return steps.map((step) => (
     <Line
@@ -31,6 +37,7 @@ export function StoreSavingCard({ store, best }: { store: StoreSaving; best: boo
   const now = store.steps.filter((step) => !step.later);
   const later = store.steps.filter((step) => step.later);
   const code = store.steps.find((step) => step.couponCode)?.couponCode;
+  const partial = store.delivery === null ? ', before delivery' : '';
   const sum = (steps: Step[]) => steps.reduce((total, step) => total + step.amount, 0);
   return (
     <li className={best ? 'dw-card-item dw-lead' : 'dw-card-item'}>
@@ -42,14 +49,16 @@ export function StoreSavingCard({ store, best }: { store: StoreSaving; best: boo
       <MembershipNote memberships={store.memberships} />
       <dl className="dw-offer-lines text-sm">
         <Line label="Listed price" value={formatMoney(store.listed)} />
-        <Line
-          label="Delivery"
-          value={store.delivery === 0 ? 'Free' : formatMoney(store.delivery)}
-        />
+        <Line label="Delivery" value={deliveryText(store.delivery)} />
         <StepLines steps={now} />
-        <Line strong label="Pay today" value={formatMoney(store.payable)} />
+        <Line strong label={`Pay today${partial}`} value={formatMoney(store.payable)} />
         <StepLines steps={later} />
-        <Line strong part="pay" label="Effective price" value={formatMoney(store.effective)} />
+        <Line
+          strong
+          part="pay"
+          label={`Effective price${partial}`}
+          value={formatMoney(store.effective)}
+        />
       </dl>
       {store.card && <p className="mt-3 text-sm">Pay with {store.card}.</p>}
       <GiftCardLink steps={store.steps} />
@@ -64,18 +73,5 @@ export function StoreSavingCard({ store, best }: { store: StoreSaving; best: boo
         </p>
       )}
     </li>
-  );
-}
-
-function GiftCardLink({ steps }: { steps: Step[] }) {
-  const url = steps.find((step) => step.kind === 'Gift voucher')?.sourceUrl;
-  if (!url?.startsWith('https://')) return null;
-  return (
-    <p className="mt-1 text-sm">
-      <a href={url} target="_blank" rel="noopener noreferrer">
-        Buy the gift card first
-      </a>
-      , then pay the store with it.
-    </p>
   );
 }

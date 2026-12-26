@@ -25,6 +25,5 @@ internal static class PlanSteps
         return [.. steps];
     }
 
-    internal static decimal? UnvaluedPoints(SavingsPlan plan) =>
-        plan.RewardValue is { Value: null, Points: > 0 } reward ? reward.Points : null;
+    internal static decimal? UnvaluedPoints(SavingsPlan plan) => plan.UnvaluedPoints > 0 ? plan.UnvaluedPoints : null;
 }

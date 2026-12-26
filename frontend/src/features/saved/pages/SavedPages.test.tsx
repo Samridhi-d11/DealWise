@@ -9,6 +9,7 @@ const entry = {
   total: 42048,
   merchant: 'Flipkart',
   observedAt: '2026-12-22T06:30:00Z',
+  deliveryConfirmed: true,
 };
 const search = { id: 'a1', query: 'aster n5', searchedAt: '2026-12-22T06:30:00Z' };
 
@@ -41,13 +42,15 @@ test('Wishlist reopens the exact variant and never shows an old price', async ()
       merchant: null,
       observedAt: null,
     },
+    { ...entry, variantId: 'c', product: 'Pebble Buds 2', deliveryConfirmed: false },
   ]);
   expect(await screen.findByRole('link', { name: 'Aster N5' })).toHaveAttribute(
     'href',
-    '/search?q=Aster%20N5%20Mint%20256%20GB',
+    '/search?q=Aster%20N5%20Mint%20256%20GB&saved=1',
   );
   expect(screen.getByText(/₹42,048 at Flipkart, seen 22 Dec 2026, 12:00/)).toBeVisible();
   expect(screen.getByText('No price from the last 24 hours')).toBeVisible();
+  expect(screen.getByText(/₹42,048 before delivery at Flipkart/)).toBeVisible();
 });
 test('Wishlist recovers from a failed load', async () => {
   let attempts = 0;

@@ -155,7 +155,7 @@ public sealed class BasketOptimizer(SavingsCalculator calculator, Shopper shoppe
             foreach (var plan in card.OrderBy(p => p.Effective).ThenBy(p => p.Payable).ThenBy(Reward).ThenBy(p => p.Steps))
                 if (!kept.Any(k => k.Payable <= plan.Payable && Reward(k) <= Reward(plan))) kept.Add(plan);
             return kept;
-        }).OrderBy(p => p.Effective);
+        }).OrderBy(p => p.Effective).ThenBy(p => p.Payable).ThenByDescending(p => p.UnvaluedPoints);
 
     private static decimal Reward(SavingsPlan plan) => plan.RewardValue?.Value ?? 0;
 }
