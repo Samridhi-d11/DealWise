@@ -14,6 +14,8 @@ Group work by business feature and use case. Keep the files for one workflow tog
 
 Use the @/ alias for imports from src. Reuse a shadcn-style UI primitive before adding a new control. Compose primitives into common application components only for genuine reuse. Keep specialized UI with its owner. Expose only deliberate public contracts across feature boundaries.
 
+When shared code needs something from a feature, it declares the contract and src/app supplies it. Signed-in API requests work this way: src/shared/api/sessionAccess.ts declares what they need, and the store passes in the login feature's client.
+
 ## Data and navigation
 
 - Axios sends relative requests to /api/v1 with a bounded timeout and cancellation. RTK Query owns request state, caching and invalidation. The connection query discards cached results after unmount. Hide stale responses on failure and retain the last success time only.
