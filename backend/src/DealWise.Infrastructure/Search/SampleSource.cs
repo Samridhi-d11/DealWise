@@ -31,7 +31,10 @@ public sealed class SampleSource : IProductSource
         new("AMAZON", "Stride Dash Running Shoes UK 8", 3499, 0, Availability.InStock),
         new("NYKAA", "Dewleaf Niacinamide Serum 30 ml", 549, 0, Availability.InStock),
         new("AMAZON", "Dewleaf Niacinamide Serum, 30 ml", 529, 40, Availability.InStock),
-        new("AMAZON", "Dewleaf Niacinamide Serum 30 ml Pack of 2", 999, 0, Availability.InStock)
+        new("AMAZON", "Dewleaf Niacinamide Serum 30 ml Pack of 2", 999, 0, Availability.InStock),
+        new("AMAZON", "Screen Guard for Aster N5 5G Mint 12GB RAM 256GB", 299, 0, Availability.InStock),
+        new("AMAZON", "Pebble Buds 2 Black", 1999, null, Availability.InStock),
+        new("CROMA", "Pebble Buds 2 Black", 1899, null, Availability.InStock)
     ];
 
     public const string Name = "SAMPLE";

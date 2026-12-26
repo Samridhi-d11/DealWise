@@ -62,11 +62,82 @@ public sealed class VariantMatcherTests
     }
 
     [Theory]
-    [InlineData("Aster N5 5G (Mint, 256 GB)", "Mint · 256 GB")]
+    [InlineData("Aster N5 5G (Mint, 256 GB)", "Mint · 256 GB · 5G")]
     [InlineData("Kesar Saffron 5 g", "5 g")]
     [InlineData("Kesar Saffron 0.5g", "0.5 g")]
     public void Mobile_network_is_not_a_weight(string title, string label) =>
         Assert.Equal(label, ProductText.Parse(title).Attributes.Label);
+
+    [Theory]
+    [InlineData("Samsung Galaxy S25", "Screen Guard for Samsung Galaxy S25")]
+    [InlineData("Samsung Galaxy S25", "Samsung Galaxy S25 Back Covers")]
+    [InlineData("Samsung Galaxy S25", "Samsung Galaxy S25 Cases (Pack of 2)")]
+    [InlineData("Samsung Galaxy S25", "Samsung Galaxy S25 Leather Pouches")]
+    [InlineData("Samsung Galaxy S25", "Spigen Rugged Armor for Samsung Galaxy S25")]
+    [InlineData("Google Pixel 9 Pro", "Google Pixel 9 Pro XL")]
+    [InlineData("Samsung Galaxy Z 6", "Samsung Galaxy Z Fold 6")]
+    [InlineData("OnePlus Nord 4", "OnePlus Nord CE 4")]
+    [InlineData("Redmi 13", "Redmi Note 13")]
+    [InlineData("Realme GT 6", "Realme GT Neo 6")]
+    public void Accessories_and_sibling_models_are_other_products(string query, string title) =>
+        Assert.Equal(VariantMatch.Different, VariantMatcher.Compare(ProductText.Parse(query), ProductText.Parse(title)));
+
+    [Theory]
+    [InlineData("Spigen Rugged Armor for Samsung Galaxy S25", "Spigen Rugged Armor for Samsung Galaxy S25 Black")]
+    [InlineData("Campus Runner Shoes", "Campus Runner Shoes for Men")]
+    [InlineData("Samsung Galaxy S25", "Samsung Galaxy S25 for Gaming, Samsung Galaxy AI S25")]
+    [InlineData("Samsung Galaxy S25 cover", "Samsung Galaxy S25 Covers")]
+    [InlineData("Adidas Tee XL", "Adidas Tee XL")]
+    public void The_named_product_still_matches(string query, string title) =>
+        Assert.Equal(VariantMatch.Exact, VariantMatcher.Compare(ProductText.Parse(query), ProductText.Parse(title)));
+
+    [Theory]
+    [InlineData("Redmi 13 5G", "Redmi 13 4G", VariantMatch.Different)]
+    [InlineData("Redmi 13 4G", "Redmi 13 5G", VariantMatch.Different)]
+    [InlineData("Redmi 13 5G", "Redmi 13", VariantMatch.Exact)]
+    [InlineData("Redmi 13 4G", "Redmi 13", VariantMatch.Uncertain)]
+    [InlineData("Redmi 13 5G", "Redmi 13 (5G, 4G, 3G)", VariantMatch.Exact)]
+    public void The_mobile_network_is_part_of_identity(string query, string title, VariantMatch expected) =>
+        Assert.Equal(expected, VariantMatcher.Compare(ProductText.Parse(query), ProductText.Parse(title)));
+
+    [Fact]
+    public void Titles_with_different_networks_ask_the_user_to_choose()
+    {
+        var wanted = ProductText.Parse("Redmi 13");
+        ProductText[] titles = [ProductText.Parse("Redmi 13 4G"), ProductText.Parse("Redmi 13 5G")];
+        Assert.Equal(["4G", "5G"], VariantMatcher.Choices(wanted, titles).Select(c => c.Label));
+        Assert.Equal("NETWORK=4G", VariantMatcher.Resolve(wanted, titles[..1]).Key);
+        // Products saved before networks were compared keep their key.
+        Assert.Equal(string.Empty, VariantMatcher.Resolve(wanted, titles[1..]).Key);
+    }
+
+    [Theory]
+    [InlineData("Redmi 13 (8GB + 128GB)", "8 GB RAM · 128 GB")]
+    [InlineData("Redmi 13 8GB+128GB", "8 GB RAM · 128 GB")]
+    [InlineData("Redmi 13 8+128GB", "8 GB RAM · 128 GB")]
+    [InlineData("Redmi 13 8/128 GB", "8 GB RAM · 128 GB")]
+    [InlineData("Redmi 13 8GB RAM + 128GB", "8 GB RAM · 128 GB")]
+    [InlineData("Asus Vivobook 32GB 1TB SSD", "32 GB RAM · 1 TB")]
+    [InlineData("Asus Vivobook 64 GB 1024 GB", "64 GB RAM · 1 TB")]
+    [InlineData("Lumo Z1 64GB expandable up to 1TB", "64 GB")]
+    [InlineData("Lumo Z1 64GB 128GB", "64 GB")]
+    [InlineData("Orbit Water Bottle 1000 ml", "1 l")]
+    [InlineData("Orbit Water Bottle 1 Litre", "1 l")]
+    [InlineData("Orbit Water Bottle 1.5L", "1.5 l")]
+    [InlineData("Orbit Water Bottle 0.5 ltr", "500 ml")]
+    [InlineData("Kesar Almonds 1000 gm", "1 kg")]
+    [InlineData("Kesar Almonds 0.25 kg", "250 g")]
+    [InlineData("Kesar Almonds 200 grams", "200 g")]
+    public void Sizes_read_the_same_in_every_spelling(string title, string label) =>
+        Assert.Equal(label, ProductText.Parse(title).Attributes.Label);
+
+    [Fact]
+    public void A_plus_in_the_model_name_is_kept()
+    {
+        var phone = ProductText.Parse("iPhone 8+ 128GB");
+        Assert.Equal(("iPhone 8 Plus", "128 GB"), (phone.Name, phone.Attributes.Label));
+        Assert.Equal("Samsung Galaxy Z Fold 6", ProductText.Parse("samsung galaxy z fold 6 5g").Name);
+    }
 
     [Fact]
     public void Word_order_does_not_change_the_product_key()

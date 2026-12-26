@@ -9,14 +9,16 @@ public sealed class SearchProducts(IProductCatalog catalog, IEnumerable<IProduct
 
     public bool IsAvailable => sources.Any();
 
-    // Null means the text or link does not name a product.
-    public async Task<SearchResult?> ExecuteAsync(string input, CancellationToken token)
+    // Null means the text or link does not name a product. A saved product is searched for as it was saved,
+    // so it means one item and the usual network unless its name says otherwise.
+    public async Task<SearchResult?> ExecuteAsync(string input, bool isSaved, CancellationToken token)
     {
         var source = sources.First();
         var stores = await catalog.StoresAsync(token);
-        var words = Uri.IsWellFormedUriString(input, UriKind.Absolute) ? StoreLink.Read(input, stores)?.Words : input;
+        var words = WebLink.Find(input) is { } link ? StoreLink.Read(link, stores)?.Words : input;
         var wanted = ProductText.Parse(words ?? string.Empty);
         if (!wanted.IsUsable) return null;
+        if (isSaved) wanted = wanted.WithAttributes(wanted.Attributes.WithUsual());
 
         var found = await source.SearchAsync(words!.Trim(), stores, token);
         var observed = clock.GetUtcNow().UtcDateTime;
@@ -40,7 +42,7 @@ public sealed class SearchProducts(IProductCatalog catalog, IEnumerable<IProduct
     }
 
     private static SearchResult Empty(ProductText wanted, IProductSource source, DateTime observed) =>
-        new(wanted.Name, wanted.Attributes.Label, null, source.IsSample, observed, false, [], []);
+        new(wanted.Name, wanted.Attributes.WithoutUsual().Label, null, source.IsSample, observed, false, [], []);
 
     private static VariantChoice Choice(ProductText wanted, VariantAttributes attributes) =>
         new(attributes.Label, $"{wanted.Name} {attributes.Label.Replace(" · ", " ", StringComparison.Ordinal)}");

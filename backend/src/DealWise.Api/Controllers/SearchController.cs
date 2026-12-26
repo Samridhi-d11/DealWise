@@ -17,12 +17,13 @@ public sealed class SearchController(ILogger<SearchController> logger) : Control
 {
     [HttpGet, EnableRateLimiting("search")]
     public async Task<ActionResult<SearchResult>> Find([FromQuery(Name = "q"), Required, StringLength(500, MinimumLength = 3)] string text,
-        [FromServices] CachedSearch search, [FromServices] IHistoryStore history, CancellationToken token)
+        [FromServices] CachedSearch search, [FromServices] IHistoryStore history, CancellationToken token,
+        [FromQuery(Name = "saved")] bool isSaved = false)
     {
         if (!search.IsAvailable) return Unavailable("search_disabled", "Product search isn’t set up yet.");
         try
         {
-            var result = await search.ExecuteAsync(text, token);
+            var result = await search.ExecuteAsync(text, isSaved, token);
             if (result is null)
                 return Problem(statusCode: 400, title: "Enter a product name or a product link from a supported store.");
             await RememberAsync(text, result, history, token);

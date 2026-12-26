@@ -33,6 +33,7 @@ public sealed class SuggestSearchTests
 
     [Theory]
     [InlineData("https://www.amazon.in/dp/B0TEST0001")]
+    [InlineData("amazon.in/Galaxy/dp/B0TEST0001")]
     [InlineData("me@example.com galaxy")]
     [InlineData("galaxy 9876543210")]
     public async Task Links_and_personal_text_are_never_sent(string input)

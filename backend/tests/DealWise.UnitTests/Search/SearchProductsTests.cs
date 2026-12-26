@@ -39,7 +39,7 @@ public sealed class SearchProductsTests
         var pages = new Pages(null);
         await SearchAsync(pages, "Aster N5 Black 8 GB RAM 256 GB", 42000);
         var result = await new SearchProducts(new Catalog(), [new Source(null, "Aster N5 128 GB", "Aster N5 256 GB")], [pages], [],
-            TimeProvider.System).ExecuteAsync("Aster N5", default);
+            TimeProvider.System).ExecuteAsync("Aster N5", false, default);
         Assert.Equal(2, result!.Choices.Length);
         Assert.Equal(0, pages.Calls);
     }
@@ -48,7 +48,35 @@ public sealed class SearchProductsTests
     public async Task A_store_is_not_repeated_without_a_price()
     {
         var search = new SearchProducts(new Catalog(), [new Source(null, CutShort, CutShort)], [], [], TimeProvider.System);
-        Assert.Single((await search.ExecuteAsync(Query, default))!.Offers);
+        Assert.Single((await search.ExecuteAsync(Query, false, default))!.Offers);
+    }
+
+    [Theory]
+    [InlineData("Aster N5 Mint 256 GB", "Aster N5 5G Mint 256 GB", "Aster N5 4G Mint 256 GB")]
+    [InlineData("Dewleaf Serum 30 ml", "Dewleaf Serum 30 ml", "Dewleaf Serum 30 ml Pack of 2")]
+    public async Task A_saved_product_opens_without_asking_again(string saved, params string[] titles)
+    {
+        var search = new SearchProducts(new Catalog(), [new Source(499, titles)], [], [], TimeProvider.System);
+        Assert.Equal(2, (await search.ExecuteAsync(saved, false, default))!.Choices.Length);
+        var result = (await search.ExecuteAsync(saved, true, default))!;
+        Assert.Empty(result.Choices);
+        Assert.Equal(titles[0], Assert.Single(result.Offers).Title);
+        Assert.DoesNotContain("5G", result.Variant);
+        Assert.DoesNotContain("Pack", result.Variant);
+    }
+
+    [Theory]
+    [InlineData("www.amazon.in/Aster-N5-Black/dp/B0TEST0001?tag=x", true)]
+    [InlineData("amazon.in/Aster-N5-Black/dp/B0TEST0001", true)]
+    [InlineData("http://www.amazon.in/Aster-N5-Black/dp/B0TEST0001", true)]
+    [InlineData("Look at this: https://www.amazon.in/Aster-N5-Black/dp/B0TEST0001?ref=share.", true)]
+    [InlineData("Aster N5 https://unknown.example/p/1", false)]
+    public async Task A_link_is_read_in_any_form_and_never_sent_to_a_search(string input, bool isSupported)
+    {
+        var source = new Source(499, "Aster N5 Black");
+        var result = await new SearchProducts(new Catalog(), [source], [], [], TimeProvider.System).ExecuteAsync(input, false, default);
+        Assert.Equal(isSupported ? "Aster N5" : null, result?.Product);
+        Assert.Equal(isSupported ? "Aster N5 Black" : null, source.Asked);
     }
 
     // "Lipstick" once compared one brand's price as if it were every lipstick.
@@ -62,7 +90,7 @@ public sealed class SearchProductsTests
         var result = await new SearchProducts(new Catalog(), [new Source(499,
             "Buy Aster Velvet Matte Lipstick Online - Red | Amazon.in", "Aster Velvet Matte Lipstick, Pink",
             "Borealis Satin Lip Colour: Long Lasting Lipstick", "Lipstick Online", "Orbit Kajal Black", "Case for Lipstick Aster Velvet")],
-            [pages], [], TimeProvider.System).ExecuteAsync(query, default);
+            [pages], [], TimeProvider.System).ExecuteAsync(query, false, default);
         Assert.Equal(["Aster Velvet Matte Lipstick", "Borealis Satin Lip Colour"], result!.Choices.Select(c => c.Query));
         Assert.Empty(result.Offers);
         Assert.Null(result.VariantId);
@@ -70,7 +98,7 @@ public sealed class SearchProductsTests
     }
 
     private static Task<SearchResult?> SearchAsync(Pages pages, string title, decimal? price = null) =>
-        new SearchProducts(new Catalog(), [new Source(price, title)], [pages], [], TimeProvider.System).ExecuteAsync(Query, default);
+        new SearchProducts(new Catalog(), [new Source(price, title)], [pages], [], TimeProvider.System).ExecuteAsync(Query, false, default);
 
     private sealed class Pages(StorePage? page) : IPriceDetails
     {
@@ -88,10 +116,14 @@ public sealed class SearchProductsTests
     {
         public string Code => "TEST";
         public bool IsSample => false;
+        public string? Asked { get; private set; }
 
-        public Task<FoundListing[]> SearchAsync(string query, IReadOnlyList<Store> stores, CancellationToken token) =>
-            Task.FromResult(titles.Select((title, i) => new FoundListing(
+        public Task<FoundListing[]> SearchAsync(string query, IReadOnlyList<Store> stores, CancellationToken token)
+        {
+            Asked = query;
+            return Task.FromResult(titles.Select((title, i) => new FoundListing(
                 StoreLink.Read($"https://www.amazon.in/dp/B0TEST000{i}", stores)!, title, price, 0, Availability.InStock)).ToArray());
+        }
     }
 
     private sealed class Catalog : IProductCatalog
