@@ -39,7 +39,8 @@ public sealed class VariantMatcherTests
     public void A_pack_is_never_merged_with_a_single_item()
     {
         var wanted = ProductText.Parse("Dewleaf Serum 30 ml");
-        ProductText[] titles = [ProductText.Parse("Dewleaf Serum 30 ml"), ProductText.Parse("Dewleaf Serum 30 ml Pack of 2")];
+        ProductText[] titles = [ProductText.Parse("Dewleaf Serum 30 ml"),
+            ProductText.Parse("Dewleaf Serum 30 ml Pack of 2")];
         Assert.Equal(["30 ml · Pack of 1", "30 ml · Pack of 2"],
             VariantMatcher.Choices(wanted, titles).Select(c => c.Label));
         var single = ProductText.Parse("Dewleaf Serum 30 ml pack of 1");
@@ -55,7 +56,8 @@ public sealed class VariantMatcherTests
     {
         var wanted = ProductText.Parse("Samsung Galaxy S25 Mint");
         ProductText[] titles = [ProductText.Parse("Samsung Galaxy S25 Mint 12 GB RAM 128 GB"),
-            ProductText.Parse("Samsung Galaxy S25 Mint 12 GB RAM 256 GB"), ProductText.Parse("Samsung Galaxy S25 Mint")];
+            ProductText.Parse("Samsung Galaxy S25 Mint 12 GB RAM 256 GB"),
+            ProductText.Parse("Samsung Galaxy S25 Mint")];
         Assert.Equal(["Mint · 128 GB", "Mint · 256 GB"], VariantMatcher.Choices(wanted, titles).Select(c => c.Label));
         Assert.Empty(VariantMatcher.Choices(wanted, titles[1..]));
         Assert.Equal("Mint · 12 GB RAM · 256 GB", VariantMatcher.Resolve(wanted, titles[1..]).Label);
@@ -90,7 +92,8 @@ public sealed class VariantMatcherTests
     [InlineData("iPhone 16 128GB Ultramarine", "Apple iPhone 16 (Teal, 128 GB)")]
     [InlineData("Dove Soap 100g pack of 2", "Dove Soap 100g x 4")]
     public void Accessories_and_sibling_models_are_other_products(string query, string title) =>
-        Assert.Equal(VariantMatch.Different, VariantMatcher.Compare(ProductText.Parse(query), ProductText.Parse(title)));
+        Assert.Equal(VariantMatch.Different,
+            VariantMatcher.Compare(ProductText.Parse(query), ProductText.Parse(title)));
 
     [Theory]
     [InlineData("Spigen Rugged Armor for Samsung Galaxy S25", "Spigen Rugged Armor for Samsung Galaxy S25 Black")]
@@ -169,7 +172,8 @@ public sealed class VariantMatcherTests
     public void Named_colours_are_offered_as_a_choice()
     {
         ProductText[] titles = [ProductText.Parse("iPhone 16 Ultramarine"), ProductText.Parse("iPhone 16 Teal")];
-        Assert.Equal(["Teal", "Ultramarine"], VariantMatcher.Choices(ProductText.Parse("iPhone 16"), titles).Select(c => c.Label));
+        Assert.Equal(["Teal", "Ultramarine"], VariantMatcher.Choices(ProductText.Parse("iPhone 16"), titles)
+            .Select(c => c.Label));
     }
 
     [Fact]

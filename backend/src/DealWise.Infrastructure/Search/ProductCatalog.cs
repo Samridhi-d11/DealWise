@@ -3,7 +3,6 @@ using DealWise.Domain.Memberships;
 using DealWise.Domain.Products;
 using DealWise.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using MySql.Data.MySqlClient;
 
 namespace DealWise.Infrastructure.Search;
 
@@ -23,7 +22,7 @@ internal sealed class ProductCatalog(DealWiseDbContext db) : IProductCatalog
         {
             return await SaveAsync(product, attributes, snapshot, token);
         }
-        catch (DbUpdateException error) when (error.GetBaseException() is MySqlException { Number: 1062 })
+        catch (DbUpdateException error) when (error.IsDuplicateKey())
         {
             // Another search created the same product first. The second pass finds those rows.
             db.ChangeTracker.Clear();
@@ -60,11 +59,10 @@ internal sealed class ProductCatalog(DealWiseDbContext db) : IProductCatalog
         var listings = reported.Where(l => l.Price is not null).ToArray();
         var ids = listings.Select(l => l.Link.ExternalId).ToArray();
         var known = await db.Set<MerchantListing>().Where(l => ids.Contains(l.ExternalId)).ToListAsync(token);
-        var rows = listings.Select(found => (found, row: known.SingleOrDefault(l =>
-            l.MerchantId == found.Link.Store.Id && l.ExternalId == found.Link.ExternalId)
-            ?? Track(new MerchantListing(found.Link.Store.Id, variantId, found.Link.ExternalId, found.Link.Url, found.Title))))
+        var rows = listings.Select(found => (found, row: Find(known, found.Link) ?? Track(found, variantId)))
             // One page can switch between variants. Keep its history with the variant it was first matched to.
-            .Where(x => x.row.ProductVariantId == variantId).DistinctBy(x => (x.row.MerchantId, x.row.ExternalId)).ToArray();
+            .Where(x => x.row.ProductVariantId == variantId)
+            .DistinctBy(x => (x.row.MerchantId, x.row.ExternalId)).ToArray();
         await db.SaveChangesAsync(token);
         db.AddRange(rows.Select(x => new PriceObservation(x.row.Id, provider, x.found.Price!.Value,
             x.found.DeliveryCharge, x.found.Availability, observedAt)));
@@ -81,10 +79,15 @@ internal sealed class ProductCatalog(DealWiseDbContext db) : IProductCatalog
             .ToDictionaryAsync(r => r.MerchantListingId, token);
         foreach (var (listing, rating) in found)
         {
-            if (known.TryGetValue(listing, out var saved)) saved.Update(provider, rating.Value, rating.Count, observedAt);
+            if (known.TryGetValue(listing, out var saved))
+                saved.Update(provider, rating.Value, rating.Count, observedAt);
             else db.Add(new ListingRating(listing, provider, rating.Value, rating.Count, observedAt));
         }
     }
 
-    private MerchantListing Track(MerchantListing listing) => db.Add(listing).Entity;
+    private static MerchantListing? Find(List<MerchantListing> known, StoreLink link) =>
+        known.SingleOrDefault(l => l.MerchantId == link.Store.Id && l.ExternalId == link.ExternalId);
+
+    private MerchantListing Track(FoundListing found, long variantId) => db.Add(new MerchantListing(
+        found.Link.Store.Id, variantId, found.Link.ExternalId, found.Link.Url, found.Title)).Entity;
 }

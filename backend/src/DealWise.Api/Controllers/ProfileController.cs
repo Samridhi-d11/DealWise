@@ -1,5 +1,4 @@
-using System.Globalization;
-using System.Security.Claims;
+using DealWise.Api.Authentication;
 using DealWise.Application.Accounts;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
@@ -20,7 +19,7 @@ public sealed class ProfileController(IValidator<UpdateProfileRequest> validator
     {
         if (store is null) return StatusCode(503);
         await validator.ValidateAndThrowAsync(request, token);
-        var id = long.Parse(User.FindFirstValue("sub")!, CultureInfo.InvariantCulture);
+        var id = User.GetUserId();
         var updated = await store.UpdateAsync(id, request, token);
         return updated is null ? Problem(statusCode: 409, title: "Reload your profile and retry.") : Ok(updated);
     }

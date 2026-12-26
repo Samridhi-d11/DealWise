@@ -15,13 +15,9 @@ public sealed class SerpApiSource(HttpClient client, IOptionsMonitor<ProviderOpt
     public async Task<FoundListing[]> SearchAsync(string query, IReadOnlyList<Store> stores, CancellationToken token)
     {
         var sites = string.Join(" OR ", stores.Select(s => $"site:{s.Hostname}{s.PathPrefix.TrimEnd('/')}"));
-        var parameters = new Dictionary<string, string>
-        {
-            ["engine"] = "google", ["q"] = $"{query} ({sites})", ["google_domain"] = "google.co.in",
-            ["gl"] = "in", ["hl"] = "en", ["num"] = "20", ["api_key"] = options.Get(Name).ApiKey
-        };
-        var address = "search.json?" + string.Join('&',
-            parameters.Select(p => $"{p.Key}={Uri.EscapeDataString(p.Value)}"));
+        var address = SerpApiAddress.Search(options.Get(Name).ApiKey,
+            ("engine", "google"), ("q", $"{query} ({sites})"), ("google_domain", "google.co.in"),
+            ("gl", "in"), ("hl", "en"), ("num", "20"));
         try
         {
             using var response = await client.GetAsync(address, token);

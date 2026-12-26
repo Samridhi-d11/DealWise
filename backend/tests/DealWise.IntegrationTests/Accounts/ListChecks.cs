@@ -21,7 +21,8 @@ internal static class ListChecks
         Assert.Empty((await client.GetFromJsonAsync<ListSummary[]>(Route))!);
         foreach (var bad in new[]
         {
-            new ListInput("  ", null), new ListInput("A", 0), new ListInput("A", 0.6m), new ListInput("A", 1.234m), new ListInput("--", null), new ListInput(new string('a', 81), null)
+            new ListInput("  ", null), new ListInput("A", 0), new ListInput("A", 0.6m), new ListInput("A", 1.234m),
+            new ListInput("--", null), new ListInput(new string('a', 81), null)
         })
             Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(Route, bad)).StatusCode);
         using var created = await client.PostAsJsonAsync(Route, new ListInput(" Festival ", 50000));
@@ -44,11 +45,16 @@ internal static class ListChecks
     private static async Task VerifyItemsAsync(HttpClient client, string route, Guid phone)
     {
         var items = route + "/items";
-        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsJsonAsync(items, new ItemInput(phone, 1))).StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync(items, new ItemInput(phone, 1))).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(items, new ItemInput(Guid.NewGuid(), 1))).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync($"{items}/{phone}", new QuantityInput(11))).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsJsonAsync($"{items}/{phone}", new QuantityInput(2))).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await client.PostAsJsonAsync(items, new ItemInput(phone, 1))).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict,
+            (await client.PostAsJsonAsync(items, new ItemInput(phone, 1))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await client.PostAsJsonAsync(items, new ItemInput(Guid.NewGuid(), 1))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await client.PutAsJsonAsync($"{items}/{phone}", new QuantityInput(11))).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await client.PutAsJsonAsync($"{items}/{phone}", new QuantityInput(2))).StatusCode);
         Assert.Equal(2, Assert.Single((await client.GetFromJsonAsync<ListDetails>(route))!.Items).Quantity);
     }
 
@@ -79,7 +85,11 @@ internal static class ListChecks
         Assert.Equal(ListResult.Missing, await store.AddItemAsync(other, list, new ItemInput(phone, 1), default));
         Assert.Equal(ListResult.Missing, await store.ChangeItemAsync(other, list, phone, 3, default));
         var db = scope.ServiceProvider.GetRequiredService<DealWiseDbContext>();
-        foreach (var sql in new[] { "UPDATE shopping_list_items SET quantity=0", "UPDATE shopping_lists SET budget_amount=0" })
-            Assert.Equal(3819, (await Assert.ThrowsAsync<MySqlException>(() => db.Database.ExecuteSqlRawAsync(sql))).Number);
+        foreach (var sql in new[]
+        {
+            "UPDATE shopping_list_items SET quantity=0", "UPDATE shopping_lists SET budget_amount=0"
+        })
+            Assert.Equal(3819, (await Assert.ThrowsAsync<MySqlException>(
+                () => db.Database.ExecuteSqlRawAsync(sql))).Number);
     }
 }

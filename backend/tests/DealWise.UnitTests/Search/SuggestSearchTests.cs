@@ -15,7 +15,8 @@ public sealed class SuggestSearchTests
         }
     }
 
-    private static Task<string?> Ask(string input, Helper helper) => new SuggestSearch([helper]).ExecuteAsync(input, default);
+    private static Task<string?> Ask(string input, Helper helper) =>
+        new SuggestSearch([helper]).ExecuteAsync(input, default);
 
     [Fact]
     public async Task Suggests_a_different_product_name() =>
@@ -44,5 +45,6 @@ public sealed class SuggestSearchTests
     }
 
     [Fact]
-    public async Task Works_without_a_helper() => Assert.Null(await new SuggestSearch([]).ExecuteAsync("galxy", default));
+    public async Task Works_without_a_helper() =>
+        Assert.Null(await new SuggestSearch([]).ExecuteAsync("galxy", default));
 }

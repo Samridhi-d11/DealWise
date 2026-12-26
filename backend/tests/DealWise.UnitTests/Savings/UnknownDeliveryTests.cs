@@ -19,7 +19,8 @@ public sealed class UnknownDeliveryTests
     ];
 
     private static CurrentPrice Price(Guid variant, long store, decimal amount, decimal? delivery) =>
-        new(variant, variant == Phone ? 10 : 11, store, "Store " + store, "https://example.invalid", amount, delivery, DateTime.UtcNow);
+        new(variant, variant == Phone ? 10 : 11, store, "Store " + store, "https://example.invalid", amount, delivery,
+            DateTime.UtcNow);
 
     [Fact]
     public async Task Savings_list_complete_prices_first()
@@ -37,7 +38,8 @@ public sealed class UnknownDeliveryTests
             .ExecuteAsync(1, Guid.NewGuid(), default))!;
         Assert.Empty(plan.Unpriced);
         Assert.Equal((1490m, false), (plan.Best!.Payable, plan.Best.DeliveryConfirmed));
-        Assert.Equal([("Store 1", true), ("Store 2", false)], plan.Orders.Select(o => (o.Merchant, o.DeliveryConfirmed)));
+        Assert.Equal([("Store 1", true), ("Store 2", false)],
+            plan.Orders.Select(o => (o.Merchant, o.DeliveryConfirmed)));
     }
 
     [Fact]
@@ -50,16 +52,19 @@ public sealed class UnknownDeliveryTests
 
     private sealed class Reader : ISavingsReader
     {
-        public Task<CurrentPrice[]> PricesAsync(IReadOnlyCollection<Guid> variants, DateTime since, CancellationToken token) =>
+        public Task<CurrentPrice[]> PricesAsync(IReadOnlyCollection<Guid> variants, DateTime since,
+            CancellationToken token) =>
             Task.FromResult(Prices.Where(p => variants.Contains(p.VariantId)).ToArray());
 
-        public Task<OfferBook> OffersAsync(IReadOnlyCollection<long> merchants, DateTime instant, CancellationToken token) =>
+        public Task<OfferBook> OffersAsync(IReadOnlyCollection<long> merchants, DateTime instant,
+            CancellationToken token) =>
             Task.FromResult(new OfferBook([], [], [], []));
     }
 
     private sealed class Wallets : IWalletReader
     {
-        public Task<Wallet> ReadAsync(long owner, CancellationToken token) => Task.FromResult(new Wallet([], new HashSet<long>(),
+        public Task<Wallet> ReadAsync(long owner, CancellationToken token) =>
+            Task.FromResult(new Wallet([], new HashSet<long>(),
             new Dictionary<long, RewardProgram>(), new Dictionary<long, WalletPlan>()));
 
         public Task<long?> FindMerchantAsync(string code, CancellationToken token) => throw new NotSupportedException();
@@ -67,24 +72,34 @@ public sealed class UnknownDeliveryTests
 
     private sealed class Wishes : IWishlistStore
     {
-        public Task<WishlistProduct[]> ListAsync(long owner, CancellationToken token) => Task.FromResult<WishlistProduct[]>(
+        public Task<WishlistProduct[]> ListAsync(long owner, CancellationToken token) =>
+            Task.FromResult<WishlistProduct[]>(
             [new(Phone, "Phone", "", DateTime.UtcNow), new(Buds, "Buds", "", DateTime.UtcNow)]);
 
-        public Task<WishlistResult> SaveAsync(long owner, Guid variant, CancellationToken token) => throw new NotSupportedException();
-        public Task<bool> RemoveAsync(long owner, Guid variant, CancellationToken token) => throw new NotSupportedException();
+        public Task<WishlistResult> SaveAsync(long owner, Guid variant, CancellationToken token) =>
+            throw new NotSupportedException();
+        public Task<bool> RemoveAsync(long owner, Guid variant, CancellationToken token) =>
+            throw new NotSupportedException();
     }
 
     private sealed class Lists : IListStore
     {
-        public Task<ListDetails?> ReadAsync(long owner, Guid list, CancellationToken token) => Task.FromResult<ListDetails?>(
+        public Task<ListDetails?> ReadAsync(long owner, Guid list, CancellationToken token) =>
+            Task.FromResult<ListDetails?>(
             new(list, "Fixture", null, [new(Phone, "Phone", "", 1), new(Buds, "Buds", "", 1)]));
 
         public Task<ListSummary[]> ListAsync(long owner, CancellationToken token) => throw new NotSupportedException();
-        public Task<Guid?> CreateAsync(long owner, ListInput input, CancellationToken token) => throw new NotSupportedException();
-        public Task<ListResult> UpdateAsync(long owner, Guid list, ListInput input, CancellationToken token) => throw new NotSupportedException();
-        public Task<bool> DeleteAsync(long owner, Guid list, CancellationToken token) => throw new NotSupportedException();
-        public Task<ListResult> AddItemAsync(long owner, Guid list, ItemInput input, CancellationToken token) => throw new NotSupportedException();
-        public Task<ListResult> ChangeItemAsync(long owner, Guid list, Guid variant, int quantity, CancellationToken token) => throw new NotSupportedException();
-        public Task<bool> RemoveItemAsync(long owner, Guid list, Guid variant, CancellationToken token) => throw new NotSupportedException();
+        public Task<Guid?> CreateAsync(long owner, ListInput input, CancellationToken token) =>
+            throw new NotSupportedException();
+        public Task<ListResult> UpdateAsync(long owner, Guid list, ListInput input, CancellationToken token) =>
+            throw new NotSupportedException();
+        public Task<bool> DeleteAsync(long owner, Guid list, CancellationToken token) =>
+            throw new NotSupportedException();
+        public Task<ListResult> AddItemAsync(long owner, Guid list, ItemInput input, CancellationToken token) =>
+            throw new NotSupportedException();
+        public Task<ListResult> ChangeItemAsync(long owner, Guid list, Guid variant, int quantity,
+            CancellationToken token) => throw new NotSupportedException();
+        public Task<bool> RemoveItemAsync(long owner, Guid list, Guid variant, CancellationToken token) =>
+            throw new NotSupportedException();
     }
 }

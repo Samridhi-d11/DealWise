@@ -19,7 +19,8 @@ public sealed record VariantAttributes(IReadOnlyDictionary<string, string> Value
     public string Key => string.Join(';', Values.OrderBy(v => v.Key, StringComparer.Ordinal)
         .Select(v => $"{v.Key}={v.Value}"));
 
-    public string Label => string.Join(" · ", Order.Where(Values.ContainsKey).Select(name => Describe(name, Values[name])));
+    public string Label =>
+        string.Join(" · ", Order.Where(Values.ContainsKey).Select(name => Describe(name, Values[name])));
 
     public VariantAttributes With(IEnumerable<KeyValuePair<string, string>> extra) =>
         new(Values.Concat(extra.Where(e => !Values.ContainsKey(e.Key))).ToDictionary());

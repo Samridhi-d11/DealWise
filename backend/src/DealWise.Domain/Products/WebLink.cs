@@ -12,7 +12,8 @@ public static partial class WebLink
         return "https://" + Scheme().Replace(link, string.Empty);
     }
 
-    [GeneratedRegex(@"\bhttps?://\S+|(?<![\w@.-])(?:www\.\S+|(?:[a-z0-9-]+\.)+(?:in|com)/\S+)", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"\bhttps?://\S+|(?<![\w@.-])(?:www\.\S+|(?:[a-z0-9-]+\.)+(?:in|com)/\S+)",
+        RegexOptions.IgnoreCase)]
     private static partial Regex Address();
 
     [GeneratedRegex("^https?://", RegexOptions.IgnoreCase)]

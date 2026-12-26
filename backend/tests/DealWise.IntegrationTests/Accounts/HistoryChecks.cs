@@ -28,7 +28,10 @@ internal static class HistoryChecks
         using var reader = new StreamReader(stream);
         var sql = await reader.ReadToEndAsync();
         var batch = sql[sql.IndexOf("START TRANSACTION;", StringComparison.Ordinal)..];
-        var settings = new MySqlConnectionStringBuilder(db.Database.GetConnectionString()!) { AllowUserVariables = true };
+        var settings = new MySqlConnectionStringBuilder(db.Database.GetConnectionString()!)
+        {
+            AllowUserVariables = true
+        };
         await using var connection = new MySqlConnection(settings.ConnectionString);
         await connection.OpenAsync();
         for (var pass = 0; pass < 2; pass++)
@@ -41,7 +44,8 @@ internal static class HistoryChecks
         Assert.Equal(first.Days.Length + 69, full.Days.Length);
         Assert.Equal("NearLowest", full.Advice);
         Assert.True(full.Lowest!.Price <= full.Current!.Price && full.Highest!.Price > full.Current.Price);
-        Assert.Empty(await new PriceReader(db, [], new SampleHistorySettings(false), TimeProvider.System).ReadAsync(phone, DateTime.UtcNow.AddYears(-1), default));
+        Assert.Empty(await new PriceReader(db, [], new SampleHistorySettings(false), TimeProvider.System)
+            .ReadAsync(phone, DateTime.UtcNow.AddYears(-1), default));
         var unknown = (await client.GetFromJsonAsync<HistoryView>($"/api/v1/products/{Guid.NewGuid()}/history"))!;
         Assert.Empty(unknown.Days);
         Assert.Null(unknown.Lowest);

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Threading.RateLimiting;
+using DealWise.Api.Authentication;
 using Microsoft.AspNetCore.RateLimiting;
 
 namespace DealWise.Api.Configuration;
@@ -50,8 +51,9 @@ internal static class RequestLimits
     private static void Limit(RateLimiterOptions options, string name, int count) =>
         options.AddPolicy(name, context =>
         {
+            // These also work before sign-in, so the network address stands in for the user.
             var key = name is "postal" or "sign-in" or "session" ? context.Connection.RemoteIpAddress?.ToString()
-                : context.User.FindFirst("sub")?.Value;
+                : context.User.FindFirst(UserClaims.UserId)?.Value;
             return RateLimitPartition.GetFixedWindowLimiter(key ?? "unknown", _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = count, Window = TimeSpan.FromMinutes(1)

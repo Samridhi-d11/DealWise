@@ -1,5 +1,5 @@
-using System.Globalization;
-using System.Security.Claims;
+using DealWise.Api.Authentication;
+using DealWise.Api.Errors;
 using DealWise.Application.Lists;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +11,7 @@ namespace DealWise.Api.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class ListsController(IListStore store) : ControllerBase
 {
-    private long Owner => long.Parse(User.FindFirstValue("sub")!, CultureInfo.InvariantCulture);
+    private long Owner => User.GetUserId();
 
     [HttpGet, EnableRateLimiting("lists-read")]
     public Task<ListSummary[]> List(CancellationToken token) => store.ListAsync(Owner, token);
@@ -21,7 +21,8 @@ public sealed class ListsController(IListStore store) : ControllerBase
         await store.ReadAsync(Owner, id, token) is { } list ? list : NotFound();
 
     [HttpGet("{id:guid}/plan"), EnableRateLimiting("lists-plan")]
-    public async Task<ActionResult<BasketView>> Plan(Guid id, [FromServices] PlanBasket basket, CancellationToken token) =>
+    public async Task<ActionResult<BasketView>> Plan(Guid id, [FromServices] PlanBasket basket,
+        CancellationToken token) =>
         await basket.ExecuteAsync(Owner, id, token) is { } plan ? plan : NotFound();
 
     [HttpPost, EnableRateLimiting("lists-write")]
@@ -55,10 +56,7 @@ public sealed class ListsController(IListStore store) : ControllerBase
         ListResult.Saved => NoContent(),
         ListResult.Missing => NotFound(),
         ListResult.UnknownProduct => Problem(statusCode: 400, title: "Search for the product again."),
-        ListResult.Duplicate => Fail("list_duplicate", "Already on this list."),
-        _ => Fail("list_full", "A list holds up to 20 products.")
+        ListResult.Duplicate => this.ProblemWithCode(409, "list_duplicate", "Already on this list."),
+        _ => this.ProblemWithCode(409, "list_full", "A list holds up to 20 products.")
     };
-
-    private ObjectResult Fail(string code, string title) =>
-        Problem(statusCode: 409, title: title, extensions: new Dictionary<string, object?> { ["code"] = code });
 }

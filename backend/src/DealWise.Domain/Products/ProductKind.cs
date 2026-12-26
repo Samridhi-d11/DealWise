@@ -25,7 +25,8 @@ public static partial class ProductKinds
         if (ProductText.Parse(title).IsAccessory) return null;
         var kinds = Patterns.Where(p => p.Pattern.IsMatch(title)).Select(p => p.Kind).ToArray();
         // A 5G tablet or a phone sold with a watch is not simply a phone.
-        if (kinds is [ProductKind.Phone, var other]) return other is ProductKind.Tablet or ProductKind.Laptop ? other : null;
+        if (kinds is [ProductKind.Phone, var other])
+            return other is ProductKind.Tablet or ProductKind.Laptop ? other : null;
         return kinds.Length == 1 ? kinds[0] : null;
     }
 
@@ -41,7 +42,8 @@ public static partial class ProductKinds
     [GeneratedRegex(@"\b(?:smart ?phone|mobile phone|iphone|5g|4g)\b", Any)] private static partial Regex Phone();
     [GeneratedRegex(@"\b(?:tablet|tab|ipad)\b", Any)] private static partial Regex Tablet();
     [GeneratedRegex(@"\b(?:laptop|notebook|macbook|chromebook)\b", Any)] private static partial Regex Laptop();
-    [GeneratedRegex(@"\b(?:smart tv|television|led tv|oled tv|qled tv)\b", Any)] private static partial Regex Television();
+    [GeneratedRegex(@"\b(?:smart tv|television|led tv|oled tv|qled tv)\b", Any)]
+    private static partial Regex Television();
     [GeneratedRegex(@"\b(?:headphones?|earphones?|earbuds?|headset)\b", Any)] private static partial Regex Headphones();
     [GeneratedRegex(@"\b(?:smart ?watch|watch)\b", Any)] private static partial Regex Watch();
     [GeneratedRegex(@"\b(?:shoes?|sneakers?)\b", Any)] private static partial Regex Shoes();

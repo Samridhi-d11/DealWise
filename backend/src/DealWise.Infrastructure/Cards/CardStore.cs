@@ -2,7 +2,6 @@ using DealWise.Application.Cards;
 using DealWise.Domain.Cards;
 using DealWise.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using MySql.Data.MySqlClient;
 
 namespace DealWise.Infrastructure.Cards;
 
@@ -44,31 +43,19 @@ internal sealed class CardStore(DealWiseDbContext db) : ICardStore
     {
         var row = id.HasValue ? await Owned(owner).SingleOrDefaultAsync(c => c.PublicId == id, token) : null;
         if (id.HasValue && row is null) return CardResult.Missing;
-        var product = await (from p in db.Set<CardProduct>()
-                             join b in db.Set<Bank>() on p.BankId equals b.Id
-                             where b.IsActive && p.IsActive && b.Code == input.IssuerCode && p.Code == input.ProductCode
-                             select (long?)p.Id).SingleOrDefaultAsync(token);
-        if (product is null) return CardResult.Unsupported;
-
-        long? network = null;
-        if (input.NetworkCode is not null)
-        {
-            network = await (from pair in Pairs
-                             join n in db.Set<CardNetwork>() on pair.CardNetworkId equals n.Id
-                             where pair.CardProductId == product && n.Code == input.NetworkCode && n.IsActive
-                             select (long?)n.Id).SingleOrDefaultAsync(token);
-            if (network is null) return CardResult.Unsupported;
-        }
+        if (await FindProductAsync(input, token) is not { } product) return CardResult.Unsupported;
+        var network = await FindNetworkAsync(product, input.NetworkCode, token);
+        if (input.NetworkCode is not null && network is null) return CardResult.Unsupported;
 
         var nickname = string.IsNullOrWhiteSpace(input.Nickname) ? null : input.Nickname.Trim();
-        if (row is null) db.Add(new UserCard(owner, product.Value, network, nickname));
-        else row.UpdateSelection(product.Value, network, nickname);
+        if (row is null) db.Add(new UserCard(owner, product, network, nickname));
+        else row.UpdateSelection(product, network, nickname);
         try
         {
             await db.SaveChangesAsync(token);
             return CardResult.Saved;
         }
-        catch (DbUpdateException ex) when (ex.GetBaseException() is MySqlException { Number: 1062 })
+        catch (DbUpdateException error) when (error.IsDuplicateKey())
         {
             return CardResult.Duplicate;
         }
@@ -77,6 +64,20 @@ internal sealed class CardStore(DealWiseDbContext db) : ICardStore
             return CardResult.Missing;
         }
     }
+
+    private Task<long?> FindProductAsync(CardInput input, CancellationToken token) =>
+        (from p in db.Set<CardProduct>()
+         join b in db.Set<Bank>() on p.BankId equals b.Id
+         where b.IsActive && p.IsActive && b.Code == input.IssuerCode && p.Code == input.ProductCode
+         select (long?)p.Id).SingleOrDefaultAsync(token);
+
+    // Null when the card does not support the network, or when the shopper named none.
+    private async Task<long?> FindNetworkAsync(long product, string? code, CancellationToken token) =>
+        code is null ? null
+            : await (from pair in Pairs
+                     join n in db.Set<CardNetwork>() on pair.CardNetworkId equals n.Id
+                     where pair.CardProductId == product && n.Code == code && n.IsActive
+                     select (long?)n.Id).SingleOrDefaultAsync(token);
 
     public async Task<bool> RemoveAsync(long owner, Guid id, CancellationToken token) =>
         await Owned(owner).Where(c => c.PublicId == id).ExecuteDeleteAsync(token) == 1;

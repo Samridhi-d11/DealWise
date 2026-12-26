@@ -8,10 +8,3 @@ public sealed record WishlistEntry(Guid VariantId, string Product, string Varian
 public sealed record WishlistProduct(Guid VariantId, string Product, string Variant, DateTime SavedAt);
 
 public sealed record HistoryEntry(Guid Id, string Query, DateTime SearchedAt);
-
-public enum WishlistResult
-{
-    Saved,
-    UnknownProduct,
-    Full
-}

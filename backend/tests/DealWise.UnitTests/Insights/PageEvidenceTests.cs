@@ -11,13 +11,16 @@ public sealed class PageEvidenceTests
         two days. Review: The camera is weak at night.
         """;
 
-    private static PageInsight Check(ClaimedTopic?[]? topics = null, ClaimedOffer?[]? offers = null, string? summary = null) =>
+    private static PageInsight Check(ClaimedTopic?[]? topics = null, ClaimedOffer?[]? offers = null,
+        string? summary = null) =>
         PageEvidence.Check(Page, new PageClaims(summary, topics, offers));
 
     [Fact]
     public void Keeps_topics_whose_quote_is_on_the_page()
     {
-        var reviews = Check([new("Battery", "positive", "battery lasts two days"), new("Camera", "Negative", "The camera is weak at night.")],
+        var reviews = Check(
+            [new("Battery", "positive", "battery lasts two days"),
+                new("Camera", "Negative", "The camera is weak at night.")],
             summary: "Long battery life, weak night photos.").Reviews!;
         Assert.Equal([Sentiment.Positive, Sentiment.Negative], reviews.Topics.Select(t => t.Sentiment));
         Assert.True(reviews.WrittenByAi);
@@ -36,17 +39,20 @@ public sealed class PageEvidenceTests
 
     [Fact]
     public void A_summary_with_a_number_missing_from_the_page_is_dropped() =>
-        Assert.Null(Check([new("Battery", "Positive", "Battery lasts two days")], summary: "Rated 4.9 by buyers.").Reviews!.Summary);
+        Assert.Null(Check([new("Battery", "Positive", "Battery lasts two days")], summary: "Rated 4.9 by buyers.")
+            .Reviews!.Summary);
 
     [Fact]
     public void Offer_amounts_and_codes_must_be_in_the_quote()
     {
         const string quote = "Use code SAVE500 for ₹500 off above ₹9,999.";
         var proven = Assert.Single(Check(offers: [new("Coupon", "₹500 off", "SAVE500", 500, 9999, quote)]).Offers);
-        Assert.Equal((OfferKind.Coupon, "SAVE500", 500m, 9999m), (proven.Kind, proven.Code, proven.Saving, proven.MinimumOrder));
+        Assert.Equal((OfferKind.Coupon, "SAVE500", 500m, 9999m),
+            (proven.Kind, proven.Code, proven.Saving, proven.MinimumOrder));
 
         var invented = Assert.Single(Check(offers: [new("Coupon", "₹5,000 off", "SAVE5000", 5000, 1, quote)]).Offers);
-        Assert.Equal((quote, null, null, null), (invented.Title, invented.Code, invented.Saving, invented.MinimumOrder));
+        Assert.Equal((quote, null, null, null),
+            (invented.Title, invented.Code, invented.Saving, invented.MinimumOrder));
     }
 
     [Fact]

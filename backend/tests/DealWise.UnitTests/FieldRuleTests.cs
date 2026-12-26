@@ -35,7 +35,8 @@ public class FieldRuleTests
     {
         Assert.Equal(valid ? [] : ["FullName"], Problems(Signup(name: name!)));
         if (name is not null)
-            Assert.Equal(valid, new UpdateProfileValidator().Validate(new UpdateProfileRequest { FullName = name }).IsValid);
+            Assert.Equal(valid, new UpdateProfileValidator().Validate(new UpdateProfileRequest { FullName = name })
+                .IsValid);
     }
 
     [Theory]

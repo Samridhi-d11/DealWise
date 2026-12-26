@@ -23,18 +23,20 @@ internal sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger)
             return true;
         }
 
-        var (status, title) = exception switch
-        {
-            TimeoutException => (StatusCodes.Status504GatewayTimeout, "A dependency timed out."),
-            HttpRequestException => (StatusCodes.Status502BadGateway, "An upstream request failed."),
-            _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred.")
-        };
-        // The server rejects some requests before they reach a controller, such as an oversized body.
-        if (exception is BadHttpRequestException rejected)
-            (status, title) = (rejected.StatusCode, "The request could not be accepted.");
-        logger.Log(status < 500 ? LogLevel.Information : LogLevel.Error, "Request {TraceId} failed with {ErrorType} ({StatusCode})",
+        var (status, title) = Describe(exception);
+        var level = status < StatusCodes.Status500InternalServerError ? LogLevel.Information : LogLevel.Error;
+        logger.Log(level, "Request {TraceId} failed with {ErrorType} ({StatusCode})",
             context.TraceIdentifier, exception.GetType().Name, status);
         await Results.Problem(statusCode: status, title: title).ExecuteAsync(context);
         return true;
     }
+
+    private static (int Status, string Title) Describe(Exception exception) => exception switch
+    {
+        // The server rejects some requests before they reach a controller, such as an oversized body.
+        BadHttpRequestException rejected => (rejected.StatusCode, "The request could not be accepted."),
+        TimeoutException => (StatusCodes.Status504GatewayTimeout, "A dependency timed out."),
+        HttpRequestException => (StatusCodes.Status502BadGateway, "An upstream request failed."),
+        _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred.")
+    };
 }

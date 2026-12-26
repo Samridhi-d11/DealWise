@@ -38,6 +38,7 @@ public sealed class Offer : AuditableEntity
     {
         if (amount <= 0 || amount < MinimumOrder) return 0;
         var discount = Calculation == DiscountCalculation.Percentage ? amount * DiscountValue / 100 : DiscountValue;
-        return Math.Round(Math.Min(Math.Min(discount, MaximumDiscount ?? discount), amount), 2, MidpointRounding.ToZero);
+        var limited = Math.Min(discount, MaximumDiscount ?? discount);
+        return Math.Round(Math.Min(limited, amount), 2, MidpointRounding.ToZero);
     }
 }

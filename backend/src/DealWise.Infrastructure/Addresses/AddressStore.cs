@@ -12,7 +12,7 @@ internal sealed class AddressStore(DealWiseDbContext db) : IAddressStore
     {
         await using var transaction = await db.Database.BeginTransactionAsync(token);
         var account = await db.Users.FromSqlInterpolated(
-            $"SELECT * FROM users WHERE id = {owner} AND is_active = 1 FOR UPDATE").ToListAsync(token);
+            $"SELECT * FROM users WHERE id = {owner} AND is_active = 1 FOR UPDATE").AsNoTracking().ToListAsync(token);
         if (account.Count == 0) return AddressChange.Missing;
 
         // Read after the owner lock so concurrent writers always compare against committed addresses.

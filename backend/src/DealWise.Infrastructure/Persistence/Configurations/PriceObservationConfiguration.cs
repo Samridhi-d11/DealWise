@@ -11,7 +11,8 @@ internal sealed class PriceObservationConfiguration : IEntityTypeConfiguration<P
         row.ToTable("listing_price_observations", table =>
         {
             table.HasCheckConstraint("ck_listing_price_observations_price", "listed_price > 0");
-            table.HasCheckConstraint("ck_listing_price_observations_delivery", "delivery_charge IS NULL OR delivery_charge >= 0");
+            table.HasCheckConstraint("ck_listing_price_observations_delivery",
+                "delivery_charge IS NULL OR delivery_charge >= 0");
             table.HasCheckConstraint("ck_listing_price_observations_stock", "availability BETWEEN 0 AND 2");
         });
         row.Property(x => x.Provider).HasMaxLength(32);
@@ -19,6 +20,7 @@ internal sealed class PriceObservationConfiguration : IEntityTypeConfiguration<P
         row.Property(x => x.DeliveryCharge).HasPrecision(18, 2);
         row.Property(x => x.Availability).HasConversion<short>();
         row.HasIndex(x => new { x.MerchantListingId, x.ObservedAt });
-        row.HasOne<MerchantListing>().WithMany().HasForeignKey(x => x.MerchantListingId).OnDelete(DeleteBehavior.Restrict);
+        row.HasOne<MerchantListing>().WithMany().HasForeignKey(x => x.MerchantListingId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -55,8 +55,8 @@ public static class DevelopmentDatabase
 
         var tables = Tables(db);
         foreach (var table in tables) await table.AnyAsync();
-        Console.WriteLine(
-            $"Connected to dealwise_dev. Migration history matches and all {tables.Length} application tables are readable.");
+        Console.WriteLine("Connected to dealwise_dev. Migration history matches and all "
+            + $"{tables.Length} application tables are readable.");
     }
 
     private static IQueryable<object>[] Tables(DealWiseDbContext db) =>

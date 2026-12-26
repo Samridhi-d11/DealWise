@@ -8,8 +8,8 @@ namespace DealWise.Domain.Lists;
 public sealed class BasketOptimizer(SavingsCalculator calculator, Shopper shopper, IReadOnlyList<BasketItem> items,
     decimal? budget, int exactLimit = 20_000)
 {
-    private readonly Dictionary<(long Store, uint Items), StoreOrder[]> options = [];
     private const int MaximumWork = 300_000;
+    private readonly Dictionary<(long Store, uint Items), StoreOrder[]> _options = [];
     private BasketPlan? _best;
     private int _work;
 
@@ -42,12 +42,14 @@ public sealed class BasketOptimizer(SavingsCalculator calculator, Shopper shoppe
             Consider(split);
             return;
         }
-        for (split[index] = 0; split[index] < items[index].Prices.Count; split[index]++) TryAll(split, index + 1, token);
+        for (split[index] = 0; split[index] < items[index].Prices.Count; split[index]++)
+            TryAll(split, index + 1, token);
     }
 
     private void Improve(CancellationToken token)
     {
-        var cheapest = items.Select(i => IndexOf(i, i.Prices.MinBy(p => p.UnitPrice * i.Quantity + p.Delivery)!.MerchantId)).ToArray();
+        var cheapest = items.Select(item =>
+            IndexOf(item, item.Prices.MinBy(p => p.UnitPrice * item.Quantity + p.Delivery)!.MerchantId)).ToArray();
         foreach (var start in OneStoreSplits().Append(cheapest).ToArray())
         {
             var split = start;
@@ -86,6 +88,7 @@ public sealed class BasketOptimizer(SavingsCalculator calculator, Shopper shoppe
         return -1;
     }
 
+    // Prices one split. Each store's basket is a bit mask of item positions.
     private void Consider(int[] split)
     {
         var baskets = new Dictionary<long, uint>();
@@ -118,10 +121,14 @@ public sealed class BasketOptimizer(SavingsCalculator calculator, Shopper shoppe
     // Sharing a reward limit can only raise the cost, so the unshared sums are safe lower bounds.
     private bool CannotImprove(StoreOrder[][] orders, StoreOrder[] chosen, int index)
     {
-        var payable = chosen.Take(index).Sum(o => o.Plan.Payable) + orders.Skip(index).Sum(o => o.Min(x => x.Plan.Payable));
+        var payable = chosen.Take(index).Sum(o => o.Plan.Payable)
+            + orders.Skip(index).Sum(plans => plans.Min(o => o.Plan.Payable));
         if (!Fits(_best!)) return payable > _best!.Payable;
-        return payable > (budget ?? decimal.MaxValue)
-            || chosen.Take(index).Sum(o => o.Plan.Effective) + orders.Skip(index).Sum(o => o[0].Plan.Effective) > _best!.Effective;
+        if (payable > budget) return true;
+        // Useful puts the lowest effective cost first.
+        var effective = chosen.Take(index).Sum(o => o.Plan.Effective)
+            + orders.Skip(index).Sum(plans => plans[0].Plan.Effective);
+        return effective > _best!.Effective;
     }
 
     private bool Fits(BasketPlan plan) => budget is null || plan.Payable <= budget;
@@ -131,19 +138,21 @@ public sealed class BasketOptimizer(SavingsCalculator calculator, Shopper shoppe
     {
         var fits = Fits(plan);
         if (fits != Fits(current)) return fits;
-        return (fits ? (plan.Effective, plan.Payable, plan.Orders.Count) : (plan.Payable, plan.Effective, plan.Orders.Count))
-            .CompareTo(fits ? (current.Effective, current.Payable, current.Orders.Count)
-                : (current.Payable, current.Effective, current.Orders.Count)) < 0;
+        return Rank(plan, fits).CompareTo(Rank(current, fits)) < 0;
     }
+
+    private static (decimal First, decimal Second, int Stores) Rank(BasketPlan plan, bool fits) =>
+        fits ? (plan.Effective, plan.Payable, plan.Orders.Count) : (plan.Payable, plan.Effective, plan.Orders.Count);
 
     private StoreOrder[] Options(long store, uint mask)
     {
-        if (options.TryGetValue((store, mask), out var known)) return known;
+        if (_options.TryGetValue((store, mask), out var known)) return known;
         var chosen = items.Where((_, i) => (mask & 1u << i) != 0).ToArray();
-        var prices = chosen.Select(i => i.Prices[IndexOf(i, store)]).ToArray();
-        var order = new Order(store, chosen.Select((item, i) =>
-            new OrderLine(item.ProductId, prices[i].UnitPrice * item.Quantity, item.Kind)).ToArray(), prices.Sum(p => p.Delivery));
-        return options[(store, mask)] = Useful(calculator.Plans(order))
+        var prices = chosen.Select(item => item.Prices[IndexOf(item, store)]).ToArray();
+        var lines = chosen.Select((item, i) =>
+            new OrderLine(item.ProductId, prices[i].UnitPrice * item.Quantity, item.Kind)).ToArray();
+        var order = new Order(store, lines, prices.Sum(p => p.Delivery));
+        return _options[(store, mask)] = Useful(calculator.Plans(order))
             .Select(plan => new StoreOrder(store, chosen, order, plan)).ToArray();
     }
 
@@ -152,7 +161,8 @@ public sealed class BasketOptimizer(SavingsCalculator calculator, Shopper shoppe
         plans.GroupBy(p => p.Card?.Id).SelectMany(card =>
         {
             var kept = new List<SavingsPlan>();
-            foreach (var plan in card.OrderBy(p => p.Effective).ThenBy(p => p.Payable).ThenBy(Reward).ThenBy(p => p.Steps))
+            var ordered = card.OrderBy(p => p.Effective).ThenBy(p => p.Payable).ThenBy(Reward).ThenBy(p => p.Steps);
+            foreach (var plan in ordered)
                 if (!kept.Any(k => k.Payable <= plan.Payable && Reward(k) <= Reward(plan))) kept.Add(plan);
             return kept;
         }).OrderBy(p => p.Effective).ThenBy(p => p.Payable).ThenByDescending(p => p.UnvaluedPoints);

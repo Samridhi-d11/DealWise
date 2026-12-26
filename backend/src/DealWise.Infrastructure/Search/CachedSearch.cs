@@ -12,7 +12,8 @@ public sealed class CachedSearch(SearchProducts search, SuggestSearch suggest, I
 
     public async Task<SearchResult?> ExecuteAsync(string input, bool isSaved, CancellationToken token)
     {
-        var key = (isSaved ? "saved-search:" : "search:") + string.Join(' ', input.ToLowerInvariant().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        var words = input.ToLowerInvariant().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var key = (isSaved ? "saved-search:" : "search:") + string.Join(' ', words);
         if (cache.TryGetValue(key, out SearchResult? saved)) return saved;
         var result = await search.ExecuteAsync(input, isSaved, token);
         if (result is { Offers.Length: 0, Choices.Length: 0 })

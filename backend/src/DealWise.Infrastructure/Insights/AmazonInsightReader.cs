@@ -1,6 +1,8 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using DealWise.Application.Insights;
+using DealWise.Infrastructure.Search;
+using static DealWise.Infrastructure.Search.UntrustedJson;
 
 namespace DealWise.Infrastructure.Insights;
 
@@ -46,7 +48,7 @@ internal static partial class AmazonInsightReader
     {
         if ((Text(item, "content") ?? Text(item, "title")) is not { } text) return null;
         // "Cashback" and "Bank Offer" are headings, so the detail below them is the title.
-        return new FoundOffer(OfferKind.Bank, text, null, Money(item, "extracted_savings"), null, text);
+        return new FoundOffer(OfferKind.Bank, text, null, Rupees(item, "extracted_savings"), null, text);
     }
 
     private static FoundOffer? Promotion(JsonElement item)
@@ -59,30 +61,14 @@ internal static partial class AmazonInsightReader
             "card" => OfferKind.Bank,
             _ => OfferKind.Promotion
         };
-        return new FoundOffer(kind, text, code, Money(item, "discount"), Money(item, "minimum_purchase"), text);
+        return new FoundOffer(kind, text, code, Rupees(item, "discount"), Rupees(item, "minimum_purchase"), text);
     }
-
-    private static decimal? Money(JsonElement item, string name)
-    {
-        var value = Child(item, name);
-        return value.ValueKind == JsonValueKind.Number && value.TryGetDecimal(out var amount)
-            && amount is > 0 and < 100_000_000 ? decimal.Round(amount, 2) : null;
-    }
-
-    private static IEnumerable<JsonElement> Items(JsonElement parent, string name) =>
-        Child(parent, name) is { ValueKind: JsonValueKind.Array } list ? list.EnumerateArray() : [];
-
-    private static JsonElement Child(JsonElement parent, string name) =>
-        parent.ValueKind == JsonValueKind.Object && parent.TryGetProperty(name, out var value) ? value : default;
 
     private static string? Text(JsonElement parent, string name)
     {
-        var value = Child(parent, name);
-        if (value.ValueKind != JsonValueKind.String) return null;
-        var text = Whitespace().Replace(value.GetString()!, " ").Trim();
-        return text.Length == 0 ? null : text.Length <= LongestText ? text : text[..(LongestText - 1)] + "…";
+        var text = UntrustedJson.Text(parent, name);
+        return text is { Length: > LongestText } ? text[..(LongestText - 1)] + "…" : text;
     }
 
-    [GeneratedRegex(@"[\p{C}\s]+")] private static partial Regex Whitespace();
     [GeneratedRegex(@"^[A-Za-z0-9]{3,20}$")] private static partial Regex Code();
 }

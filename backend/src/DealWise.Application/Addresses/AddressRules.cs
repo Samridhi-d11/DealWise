@@ -33,8 +33,10 @@ public static class AddressRules
     public static void ValidateListedState<T>(this AbstractValidator<T> rules) where T : IAddressFields =>
         rules.RuleFor(x => x.State).Must(IndianStates.Contains).WithMessage("Choose your state or UT.");
 
-    internal static void OptionalText<T>(this AbstractValidator<T> rules, Expression<Func<T, string?>> field, int limit) =>
+    internal static void OptionalText<T>(
+        this AbstractValidator<T> rules, Expression<Func<T, string?>> field, int limit) =>
         rules.RuleFor(field).MaximumLength(limit)
             .Matches(TextPatterns.AddressText).WithMessage(AddressCharacters)
-            .Matches(TextPatterns.BlankOrHasLetterOrNumber).WithMessage("Include letters or numbers, or leave it blank.");
+            .Matches(TextPatterns.BlankOrHasLetterOrNumber)
+            .WithMessage("Include letters or numbers, or leave it blank.");
 }

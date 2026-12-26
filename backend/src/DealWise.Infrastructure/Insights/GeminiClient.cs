@@ -19,7 +19,8 @@ public sealed class GeminiClient(
         var settings = options.Get(Name);
         try
         {
-            using var request = new HttpRequestMessage(HttpMethod.Post, $"v1beta/models/{settings.Model}:generateContent")
+            var address = $"v1beta/models/{settings.Model}:generateContent";
+            using var request = new HttpRequestMessage(HttpMethod.Post, address)
             {
                 Content = JsonContent.Create(Body(instructions, input, schema))
             };
@@ -30,8 +31,7 @@ public sealed class GeminiClient(
             using var document = await JsonDocument.ParseAsync(body, default, token);
             return Answer(document.RootElement) is { } answer ? JsonSerializer.Deserialize<T>(answer, Json) : null;
         }
-        catch (OperationCanceledException error) when (!token.IsCancellationRequested) { return Failed<T>(error); }
-        catch (Exception error) when (error is HttpRequestException or JsonException) { return Failed<T>(error); }
+        catch (Exception error) when (ProviderFailure.IsExpected(error, token)) { return Failed<T>(error); }
     }
 
     private static object Body(string instructions, string input, object schema) => new

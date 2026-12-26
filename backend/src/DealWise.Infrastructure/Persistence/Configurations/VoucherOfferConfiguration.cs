@@ -15,7 +15,8 @@ internal sealed class VoucherOfferConfiguration : IEntityTypeConfiguration<Vouch
             table.HasCheckConstraint("ck_voucher_offers_required",
                 "TRIM(code) <> '' AND TRIM(seller) <> '' AND source_url LIKE 'https://%'");
             table.HasCheckConstraint("ck_voucher_offers_value",
-                "discount_percent > 0 AND discount_percent < 100 AND denomination > 0 AND maximum_face_value >= denomination");
+                "discount_percent > 0 AND discount_percent < 100 AND denomination > 0 " +
+                "AND maximum_face_value >= denomination");
             table.HasCheckConstraint("ck_voucher_offers_limit",
                 "monthly_limit IS NULL OR monthly_limit >= denomination");
             table.HasCheckConstraint("ck_voucher_offers_window", "valid_until IS NULL OR valid_until > valid_from");

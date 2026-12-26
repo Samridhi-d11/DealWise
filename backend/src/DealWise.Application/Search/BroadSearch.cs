@@ -13,7 +13,8 @@ internal static partial class BroadSearch
     {
         if (!wanted.IsBroad) return [];
         var names = titles.Where(title => wanted.Suggests(ProductText.Parse(title)))
-            .Select(title => Shorten(title, stores)).Select(name => (Name: name, Text: ProductText.Parse(name)))
+            .Select(title => Shorten(title, stores))
+            .Select(name => (Name: name, Text: ProductText.Parse(name)))
             .Where(x => x.Text.IsUsable && !x.Text.IsBroad && !x.Text.IsAccessory)
             .DistinctBy(x => x.Text.ProductKey).Take(MaximumChoices)
             .Select(x => new VariantChoice(x.Name, x.Name)).ToArray();
@@ -25,13 +26,15 @@ internal static partial class BroadSearch
     {
         var name = title;
         foreach (var store in stores.Select(s => s.Name).Distinct())
-            name = Regex.Replace(name, $@"\b{Regex.Escape(store)}(?:\.(?:in|com))?(?!\w)", " ", RegexOptions.IgnoreCase);
+            name = Regex.Replace(name, $@"\b{Regex.Escape(store)}(?:\.(?:in|com))?(?!\w)", " ",
+                RegexOptions.IgnoreCase);
         name = SellingWords().Replace(name, " ").Trim(' ', '-', ':', '|', ',', '.');
         return string.Join(' ', Ending().Split(name)[0].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
             .Take(MaximumWords));
     }
 
-    [GeneratedRegex(@"\b(?:buy|shop|online|at best price|best price|lowest price|price in india|in india)\b", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"\b(?:buy|shop|online|at best price|best price|lowest price|price in india|in india)\b",
+        RegexOptions.IgnoreCase)]
     private static partial Regex SellingWords();
     [GeneratedRegex(@"\s[-–—]\s|[,|(\[:;]|\.{2,}|…")] private static partial Regex Ending();
 }

@@ -12,7 +12,8 @@ public sealed class GeminiSpelling(GeminiClient gemini) : ISpellingHelper
 
     private static readonly object Schema = new
     {
-        type = "object", properties = new { query = new { type = new[] { "string", "null" } } }, required = new[] { "query" }
+        type = "object", properties = new { query = new { type = new[] { "string", "null" } } },
+        required = new[] { "query" }
     };
 
     private sealed record Reply(string? Query);

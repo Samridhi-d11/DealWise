@@ -1,5 +1,4 @@
-using System.Globalization;
-using System.Security.Claims;
+using DealWise.Api.Authentication;
 using DealWise.Application.Savings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +10,7 @@ namespace DealWise.Api.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class SavingsController : ControllerBase
 {
-    private long Owner => long.Parse(User.FindFirstValue("sub")!, CultureInfo.InvariantCulture);
+    private long Owner => User.GetUserId();
 
     // An empty list means no store has a complete price from the last 24 hours.
     [HttpGet("{variant:guid}"), EnableRateLimiting("savings-read")]

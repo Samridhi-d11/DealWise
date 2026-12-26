@@ -5,7 +5,7 @@ namespace DealWise.Application.Search;
 public sealed class SearchProducts(IProductCatalog catalog, IEnumerable<IProductSource> sources,
     IEnumerable<IPriceDetails> details, IEnumerable<IStoreQuotes> quotes, TimeProvider clock)
 {
-    private const int MaximumDetailLookups = 5;
+    private const int MaximumDetailLookups = 5, MaximumUnrankedOffers = 10;
 
     public bool IsAvailable => sources.Any();
 
@@ -54,7 +54,8 @@ public sealed class SearchProducts(IProductCatalog catalog, IEnumerable<IProduct
     private static Candidate[] Matching(IEnumerable<Candidate> candidates) =>
         candidates.Where(c => c.Match != VariantMatch.Different).ToArray();
 
-    private static Candidate[] Exact(Candidate[] matched) => matched.Where(c => c.Match == VariantMatch.Exact).ToArray();
+    private static Candidate[] Exact(Candidate[] matched) =>
+        matched.Where(c => c.Match == VariantMatch.Exact).ToArray();
 
     private static VariantAttributes[] Choices(ProductText wanted, Candidate[] matched) =>
         VariantMatcher.Choices(wanted, Exact(matched).Select(c => c.Text));
@@ -75,14 +76,16 @@ public sealed class SearchProducts(IProductCatalog catalog, IEnumerable<IProduct
             ? Complete(c, pages.GetValueOrDefault(c.Listing.Link.Url), offers) : c).ToArray();
     }
 
-    private static Candidate Complete(Candidate c, StorePage? page, StoreQuote[] offers)
+    private static Candidate Complete(Candidate candidate, StorePage? page, StoreQuote[] offers)
     {
+        var (listing, text, wanted) = candidate;
         if (page?.Price is { } price)
-            return new Candidate(c.Listing with { Price = c.Listing.Price ?? price },
-                VariantMatcher.Confirm(c.Wanted, c.Text, page.Lines), c.Wanted);
-        return c.Listing.Price is null && QuoteEvidence.Find(c.Wanted, c.Text,
-            offers.Where(o => o.StoreId == c.Listing.Link.Store.Id), page?.Text) is { } proof
-            ? new Candidate(c.Listing with { Price = proof.Price }, proof.Text, c.Wanted) : c;
+            return new Candidate(listing with { Price = listing.Price ?? price },
+                VariantMatcher.Confirm(wanted, text, page.Lines), wanted);
+        if (listing.Price is not null) return candidate;
+        var ownOffers = offers.Where(o => o.StoreId == listing.Link.Store.Id);
+        return QuoteEvidence.Find(wanted, text, ownOffers, page?.Text) is { } proof
+            ? new Candidate(listing with { Price = proof.Price }, proof.Text, wanted) : candidate;
     }
 
     // One page can appear twice. Its clearest title counts, and conflicting quotes make the price unknown.
@@ -90,7 +93,8 @@ public sealed class SearchProducts(IProductCatalog catalog, IEnumerable<IProduct
     {
         var clearest = page.MaxBy(c => c.Match)!;
         var quotes = page.Where(c => c.Listing.Price is not null).DistinctBy(c => c.Listing.Price).Take(2).ToArray();
-        return clearest with { Listing = quotes.Length == 1 ? quotes[0].Listing : clearest.Listing with { Price = null } };
+        var listing = quotes.Length == 1 ? quotes[0].Listing : clearest.Listing with { Price = null };
+        return clearest with { Listing = listing };
     }
 
     private static SearchResult Compare(SearchResult result, FoundListing[] exact, IEnumerable<FoundListing> uncertain)
@@ -106,15 +110,16 @@ public sealed class SearchProducts(IProductCatalog catalog, IEnumerable<IProduct
             .Where(x => listed.Add(x.Listing.Link.Store.Id) || x.Listing.Price is not null);
         var rest = others.Select(x => Offer(x.Listing, x.Exact, null)).OrderByDescending(o => o.ExactVariant)
             .ThenBy(o => o.Availability == nameof(Availability.OutOfStock)).ThenBy(o => o.Price ?? decimal.MaxValue)
-            .Take(10);
+            .Take(MaximumUnrankedOffers);
         return result with { Offers = [.. compared, .. rest], HasWinner = OfferRanking.HasWinner(ranked.Count) };
     }
 
     private static decimal? Total(FoundListing listing) => listing.Price + listing.DeliveryCharge;
 
-    private static StoreOffer Offer(FoundListing l, bool exact, int? rank) => new(l.Link.Store.Code, l.Link.Store.Name,
-        l.Title, l.Link.Url, l.Price, l.DeliveryCharge, Total(l), l.Availability.ToString(), exact, rank,
-        l.Rating?.Value, l.Rating?.Count);
+    private static StoreOffer Offer(FoundListing listing, bool exact, int? rank) =>
+        new(listing.Link.Store.Code, listing.Link.Store.Name, listing.Title, listing.Link.Url, listing.Price,
+            listing.DeliveryCharge, Total(listing), listing.Availability.ToString(), exact, rank,
+            listing.Rating?.Value, listing.Rating?.Count);
 
     private sealed record Candidate(FoundListing Listing, ProductText Text, ProductText Wanted)
     {

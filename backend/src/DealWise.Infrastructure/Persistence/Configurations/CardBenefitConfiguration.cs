@@ -13,12 +13,15 @@ internal sealed class CardBenefitConfiguration : IEntityTypeConfiguration<CardBe
         row.ToTable("card_benefits", table =>
         {
             // A check that evaluates to NULL passes in MySQL, so optional columns are coalesced.
-            table.HasCheckConstraint("ck_card_benefits_required", "TRIM(benefit_code) <> '' AND TRIM(source_url) <> ''");
+            table.HasCheckConstraint("ck_card_benefits_required",
+                "TRIM(benefit_code) <> '' AND TRIM(source_url) <> ''");
             table.HasCheckConstraint("ck_card_benefits_calculation",
                 "(calculation = 1 AND benefit_value BETWEEN 0 AND 100 AND spend_unit IS NULL) OR " +
-                "(calculation = 2 AND benefit_value >= 0 AND COALESCE(spend_unit, 0) > 0 AND reward_program_id IS NOT NULL)");
+                "(calculation = 2 AND benefit_value >= 0 AND COALESCE(spend_unit, 0) > 0 " +
+                "AND reward_program_id IS NOT NULL)");
             table.HasCheckConstraint("ck_card_benefits_cap",
-                "(maximum_benefit IS NULL AND cap_period IS NULL) OR (COALESCE(maximum_benefit, 0) > 0 AND COALESCE(cap_period, 0) BETWEEN 1 AND 4)");
+                "(maximum_benefit IS NULL AND cap_period IS NULL) OR " +
+                "(COALESCE(maximum_benefit, 0) > 0 AND COALESCE(cap_period, 0) BETWEEN 1 AND 4)");
             table.HasCheckConstraint("ck_card_benefits_channel", "spend_channel BETWEEN 0 AND 2");
             table.HasCheckConstraint("ck_card_benefits_minimum", "minimum_spend IS NULL OR minimum_spend >= 0");
             table.HasCheckConstraint("ck_card_benefits_window", "valid_until IS NULL OR valid_until > valid_from");
@@ -35,7 +38,8 @@ internal sealed class CardBenefitConfiguration : IEntityTypeConfiguration<CardBe
         row.HasIndex(x => new { x.CardProductId, x.BenefitCode, x.ValidFrom }).IsUnique();
         row.HasOne<CardProduct>().WithMany().HasForeignKey(x => x.CardProductId).OnDelete(DeleteBehavior.Restrict);
         row.HasOne<Merchant>().WithMany().HasForeignKey(x => x.MerchantId).OnDelete(DeleteBehavior.Restrict);
-        row.HasOne<MembershipPlan>().WithMany().HasForeignKey(x => x.MembershipPlanId).OnDelete(DeleteBehavior.Restrict);
+        row.HasOne<MembershipPlan>().WithMany().HasForeignKey(x => x.MembershipPlanId)
+            .OnDelete(DeleteBehavior.Restrict);
         row.HasOne<RewardProgram>().WithMany().HasForeignKey(x => x.RewardProgramId).OnDelete(DeleteBehavior.Restrict);
     }
 }

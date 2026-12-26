@@ -2,7 +2,8 @@ using DealWise.Domain.Shared;
 
 namespace DealWise.Domain.Cards;
 
-public sealed class CardProduct(long bankId, string code, string name, CardType cardType, string sourceUrl, DateTime observedUtc) : AuditableEntity
+public sealed class CardProduct(long bankId, string code, string name, CardType cardType,
+    string sourceUrl, DateTime observedUtc) : AuditableEntity
 {
     public long BankId { get; private set; } = bankId;
     public string Code { get; private set; } = code;

@@ -32,10 +32,11 @@ public sealed class BasketOptimizerTests
     private static PaymentCard Card(CardBenefit benefit) => new(Guid.NewGuid(), 1, 1, CardType.Credit, [benefit]);
 
     private static BasketItem Item(int quantity, params (long Store, decimal Price, decimal Delivery)[] prices) =>
-        new(Guid.NewGuid(), prices.Length, quantity, prices.Select(p => new ItemPrice(p.Store, p.Price, p.Delivery)).ToArray());
+        new(Guid.NewGuid(), prices.Length, quantity,
+            prices.Select(p => new ItemPrice(p.Store, p.Price, p.Delivery)).ToArray());
 
-    private static (BasketOptimizer Solver, SavingsCalculator Calculator) Build(BasketItem[] items, decimal? budget = null,
-        Offer[]? offers = null, PaymentCard[]? cards = null, int limit = 20_000)
+    private static (BasketOptimizer Solver, SavingsCalculator Calculator) Build(BasketItem[] items,
+        decimal? budget = null, Offer[]? offers = null, PaymentCard[]? cards = null, int limit = 20_000)
     {
         var shopper = new Shopper(cards ?? [], new HashSet<long>(), NoPrograms);
         var calculator = new SavingsCalculator(new OfferBook(offers ?? [], [], [], []), shopper, Now);
@@ -78,8 +79,8 @@ public sealed class BasketOptimizerTests
         var offers = new[] { Coupon(1, 9, 1, 1) };
         var card = Card(new CardBenefit
         {
-            CardProductId = 1, BenefitCode = "STORE", BenefitValue = 5, MerchantId = 1, ValidFrom = Now, VerifiedAt = Now,
-            Calculation = BenefitCalculation.Percentage, SourceUrl = "https://example.invalid"
+            CardProductId = 1, BenefitCode = "STORE", BenefitValue = 5, MerchantId = 1, ValidFrom = Now,
+            VerifiedAt = Now, Calculation = BenefitCalculation.Percentage, SourceUrl = "https://example.invalid"
         });
         Assert.Equal(950, Build(items, null, offers, [card]).Solver.Solve().Plan.Effective);
         Assert.Equal(960, Build(items, 999, offers, [card]).Solver.Solve().Plan.Payable);
@@ -120,7 +121,8 @@ public sealed class BasketOptimizerTests
     {
         var random = new Random(7);
         var items = Enumerable.Range(0, ShoppingList.MaximumItems).Select(_ => Item(1,
-            Enumerable.Range(1, 9).Select(s => ((long)s, (decimal)random.Next(100, 5000), (decimal)random.Next(0, 80))).ToArray())).ToArray();
+            Enumerable.Range(1, 9).Select(s => ((long)s, (decimal)random.Next(100, 5000), (decimal)random.Next(0, 80)))
+                .ToArray())).ToArray();
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         var cards = Enumerable.Range(1, 8).Select(n => Card(Rate(n, n * 40))).ToArray();
         var result = Build(items, budget, cards: cards).Solver.Solve(limit.Token);
@@ -132,7 +134,8 @@ public sealed class BasketOptimizerTests
     {
         var items = Enumerable.Range(0, random.Next(1, 4)).Select(_ => Item(random.Next(1, 4),
             Enumerable.Range(1, 3).Where(s => s == 1 || random.Next(4) > 0)
-                .Select(s => ((long)s, (decimal)random.Next(50, 900), (decimal)random.Next(0, 3) * 20)).ToArray())).ToArray();
+                .Select(s => ((long)s, (decimal)random.Next(50, 900), (decimal)random.Next(0, 3) * 20))
+                .ToArray())).ToArray();
         var offers = Enumerable.Range(1, 3).Select(s =>
             Coupon(s, s, random.Next(10, 200), random.Next(100, 2000))).ToArray();
         PaymentCard[] cards = [Card(Rate(random.Next(1, 9), random.Next(5, 90))), Card(Rate(random.Next(1, 5), null))];
@@ -140,7 +143,8 @@ public sealed class BasketOptimizerTests
     }
 
     // Deliberately naive: every split, every checkout, and limits added up from first principles.
-    private static (bool, decimal, decimal) Exhaustive(BasketItem[] items, SavingsCalculator calculator, decimal? budget)
+    private static (bool, decimal, decimal) Exhaustive(BasketItem[] items, SavingsCalculator calculator,
+        decimal? budget)
     {
         IEnumerable<ItemPrice[]> splits = [[]];
         foreach (var item in items) splits = splits.SelectMany(s => item.Prices.Select(p => (ItemPrice[])[.. s, p]));
@@ -159,7 +163,8 @@ public sealed class BasketOptimizerTests
             {
                 var payable = plans.Sum(p => p.Payable);
                 var later = plans.Where(p => p.Reward is not null).GroupBy(p => p.Card!.Id).Sum(card =>
-                    Math.Min(card.Sum(p => p.RewardValue!.Value!.Value), card.First().Reward!.MaximumBenefit ?? decimal.MaxValue));
+                    Math.Min(card.Sum(p => p.RewardValue!.Value!.Value),
+                        card.First().Reward!.MaximumBenefit ?? decimal.MaxValue));
                 return (payable - later, payable);
             }));
         }

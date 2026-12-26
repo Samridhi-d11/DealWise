@@ -13,6 +13,7 @@ internal sealed class WishlistItemConfiguration : IEntityTypeConfiguration<Wishl
         row.ToTable("wishlist_items");
         row.HasIndex(x => new { x.UserId, x.ProductVariantId }).IsUnique();
         row.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
-        row.HasOne<ProductVariant>().WithMany().HasForeignKey(x => x.ProductVariantId).OnDelete(DeleteBehavior.Restrict);
+        row.HasOne<ProductVariant>().WithMany().HasForeignKey(x => x.ProductVariantId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

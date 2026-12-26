@@ -7,7 +7,8 @@ public sealed class PriceHistoryTests
     private static readonly DateTime Now = new(2026, 12, 22, 12, 0, 0, DateTimeKind.Utc);
     private static readonly TimeSpan Day = TimeSpan.FromDays(1);
 
-    private static SeenPrice Seen(double daysAgo, decimal price, string store = "Amazon") => new(Now.AddDays(-daysAgo), price, store);
+    private static SeenPrice Seen(double daysAgo, decimal price, string store = "Amazon") =>
+        new(Now.AddDays(-daysAgo), price, store);
 
     private static PriceHistory Read(params SeenPrice[] prices) => PriceHistory.From(prices, Now, Day);
 

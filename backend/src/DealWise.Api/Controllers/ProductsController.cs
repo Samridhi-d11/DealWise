@@ -1,3 +1,4 @@
+using DealWise.Api.Errors;
 using DealWise.Application.Insights;
 using DealWise.Application.Prices;
 using DealWise.Infrastructure.Insights;
@@ -21,7 +22,6 @@ public sealed class ProductsController : ControllerBase
         CancellationToken token)
     {
         if (insights.IsAvailable) return await insights.ExecuteAsync(variant, token);
-        return Problem(statusCode: 503, title: "Reading reviews and offers isn’t set up yet.",
-            extensions: new Dictionary<string, object?> { ["code"] = "insights_disabled" });
+        return this.ProblemWithCode(503, "insights_disabled", "Reading reviews and offers isn’t set up yet.");
     }
 }

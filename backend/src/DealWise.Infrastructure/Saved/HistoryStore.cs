@@ -2,7 +2,6 @@ using DealWise.Application.Saved;
 using DealWise.Domain.Saved;
 using DealWise.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using MySql.Data.MySqlClient;
 
 namespace DealWise.Infrastructure.Saved;
 
@@ -26,8 +25,7 @@ internal sealed class HistoryStore(DealWiseDbContext db, TimeProvider clock) : I
             await db.SaveChangesAsync(token);
         }
         // The same search arrived twice, or the entry was deleted meanwhile. Either way there is nothing to add.
-        catch (DbUpdateException error) when (error is DbUpdateConcurrencyException
-            || error.GetBaseException() is MySqlException { Number: 1062 })
+        catch (DbUpdateException error) when (error is DbUpdateConcurrencyException || error.IsDuplicateKey())
         {
             return;
         }

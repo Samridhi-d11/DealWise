@@ -6,8 +6,8 @@ public sealed record PlannedItem(string Product, string Variant, int Quantity, d
 
 // Without DeliveryConfirmed, Delivery and the amounts to pay hold only the charges that are known.
 public sealed record PlannedOrder(string Merchant, PlannedItem[] Items, decimal Goods, decimal Delivery,
-    decimal Payable, decimal Effective, string? Card, SavingStep[] Steps, StoreMembership[] Memberships, bool DeliveryConfirmed,
-    decimal? UnvaluedPoints);
+    decimal Payable, decimal Effective, string? Card, SavingStep[] Steps, StoreMembership[] Memberships,
+    bool DeliveryConfirmed, decimal? UnvaluedPoints);
 
 public sealed record PlanTotal(string[] Merchants, decimal Payable, decimal Later, decimal Effective, bool WithinBudget,
     bool DeliveryConfirmed);

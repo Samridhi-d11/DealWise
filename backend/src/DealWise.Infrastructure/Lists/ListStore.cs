@@ -3,7 +3,6 @@ using DealWise.Domain.Lists;
 using DealWise.Domain.Products;
 using DealWise.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using MySql.Data.MySqlClient;
 
 namespace DealWise.Infrastructure.Lists;
 
@@ -68,8 +67,7 @@ internal sealed class ListStore(DealWiseDbContext db) : IListStore
             .FromSql($"SELECT * FROM shopping_lists WHERE public_id = {key} AND user_id = {owner} FOR UPDATE")
             .AsNoTracking().SingleOrDefaultAsync(token);
         if (row is null) return ListResult.Missing;
-        var variant = await db.Set<ProductVariant>().Where(v => v.PublicId == input.VariantId)
-            .Select(v => (long?)v.Id).SingleOrDefaultAsync(token);
+        var variant = await db.FindVariantIdAsync(input.VariantId, token);
         if (variant is null) return ListResult.UnknownProduct;
         var saved = await db.Set<ShoppingListItem>().Where(i => i.ShoppingListId == row.Id)
             .Select(i => i.ProductVariantId).ToListAsync(token);
@@ -81,7 +79,8 @@ internal sealed class ListStore(DealWiseDbContext db) : IListStore
         return result;
     }
 
-    public async Task<ListResult> ChangeItemAsync(long owner, Guid list, Guid variant, int quantity, CancellationToken token)
+    public async Task<ListResult> ChangeItemAsync(long owner, Guid list, Guid variant, int quantity,
+        CancellationToken token)
     {
         var item = await Items(owner, list, variant).SingleOrDefaultAsync(token);
         if (item is null) return ListResult.Missing;
@@ -106,7 +105,7 @@ internal sealed class ListStore(DealWiseDbContext db) : IListStore
         {
             return ListResult.Missing;
         }
-        catch (DbUpdateException error) when (error.GetBaseException() is MySqlException { Number: 1452 })
+        catch (DbUpdateException error) when (error.IsMissingParent())
         {
             return ListResult.Missing;
         }

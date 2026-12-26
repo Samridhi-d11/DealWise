@@ -11,7 +11,8 @@ namespace DealWise.IntegrationTests.Search;
 public sealed class InsightTests
 {
     private const string Secret = "fixture-key";
-    private static readonly ListingPage Phone = new("AMAZON", "Amazon", "B0TEST0001", "https://www.amazon.in/dp/B0TEST0001");
+    private static readonly ListingPage Phone = new("AMAZON", "Amazon", "B0TEST0001",
+        "https://www.amazon.in/dp/B0TEST0001");
 
     [Fact]
     public async Task Amazon_reviews_and_offers_are_read_from_one_request()
@@ -32,7 +33,8 @@ public sealed class InsightTests
         Assert.Equal([
             new FoundOffer(OfferKind.Bank, "₹1,500 off on HDFC cards", null, 1500, null, "₹1,500 off on HDFC cards"),
             new FoundOffer(OfferKind.Coupon, "₹200 off with SAVE200", "SAVE200", 200, 999, "₹200 off with SAVE200"),
-            new FoundOffer(OfferKind.Promotion, "Extra for Prime", null, null, null, "Extra for Prime")], insight.Offers);
+            new FoundOffer(OfferKind.Promotion, "Extra for Prime", null, null, null, "Extra for Prime")
+        ], insight.Offers);
         Assert.Contains("asin=B0TEST0001", stub.Address);
         Assert.Equal(1, stub.Count);
     }
@@ -68,7 +70,8 @@ public sealed class InsightTests
         var format = sent.RootElement.GetProperty("generationConfig").GetProperty("responseFormat").GetProperty("text");
         Assert.Equal("APPLICATION_JSON", format.GetProperty("mimeType").GetString());
         Assert.Equal("object", format.GetProperty("schema").GetProperty("type").GetString());
-        Assert.Equal(["Positive", "Mixed", "Negative"], format.GetProperty("schema").GetProperty("properties").GetProperty("topics")
+        Assert.Equal(["Positive", "Mixed", "Negative"], format
+            .GetProperty("schema").GetProperty("properties").GetProperty("topics")
             .GetProperty("items").GetProperty("properties").GetProperty("sentiment").GetProperty("enum")
             .EnumerateArray().Select(e => e.GetString()!));
     }
@@ -87,21 +90,28 @@ public sealed class InsightTests
 
     [Fact]
     public async Task Gemini_returns_a_corrected_search() =>
-        Assert.Equal("Galaxy S25", await new GeminiSpelling(Gemini(new Stub(HttpStatusCode.OK, Reply("""{"query":"Galaxy S25"}"""))))
+        Assert.Equal("Galaxy S25",
+            await new GeminiSpelling(Gemini(new Stub(HttpStatusCode.OK, Reply("""{"query":"Galaxy S25"}"""))))
             .SuggestAsync("galxy s25", default));
 
     private static string Reply(string text) =>
-        JsonSerializer.Serialize(new { candidates = new[] { new { content = new { parts = new[] { new { text } } } } } });
+        JsonSerializer.Serialize(new
+        {
+            candidates = new[] { new { content = new { parts = new[] { new { text } } } } }
+        });
 
-    private static AmazonInsights Amazon(Stub stub) => new(Client(stub), new Settings(), NullLogger<AmazonInsights>.Instance);
+    private static AmazonInsights Amazon(Stub stub) =>
+        new(Client(stub), new Settings(), NullLogger<AmazonInsights>.Instance);
 
-    private static GeminiClient Gemini(Stub stub) => new(Client(stub), new Settings(), NullLogger<GeminiClient>.Instance);
+    private static GeminiClient Gemini(Stub stub) =>
+        new(Client(stub), new Settings(), NullLogger<GeminiClient>.Instance);
 
     private static HttpClient Client(Stub stub) => new(stub) { BaseAddress = new Uri("https://provider.invalid/") };
 
     private sealed class Pages(string text) : IPageText
     {
-        public Task<IReadOnlyDictionary<string, string>> TextAsync(IReadOnlyList<string> urls, CancellationToken token) =>
+        public Task<IReadOnlyDictionary<string, string>> TextAsync(
+            IReadOnlyList<string> urls, CancellationToken token) =>
             Task.FromResult<IReadOnlyDictionary<string, string>>(urls.ToDictionary(u => u, _ => text));
     }
 
@@ -119,7 +129,8 @@ public sealed class InsightTests
         public string Body { get; private set; } = string.Empty;
         public string? Key { get; private set; }
 
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken token)
         {
             Count++;
             Address = request.RequestUri!.AbsoluteUri;

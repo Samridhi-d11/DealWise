@@ -1,3 +1,5 @@
+using DealWise.Domain.Shared;
+
 namespace DealWise.Domain.Prices;
 
 // Sample marks an invented earlier price. It is never the current price.
@@ -23,7 +25,6 @@ public sealed class PriceHistory
     public const int MinimumSpan = 90;
     private const decimal NearLowestPercent = 3;
     private const decimal HighPercent = 15;
-    private static readonly TimeSpan India = new(5, 30, 0);
 
     private PriceHistory(DayPrice[] days, DayPrice? current) => (Days, Current) = (days, current);
 
@@ -34,12 +35,12 @@ public sealed class PriceHistory
     public decimal? PercentAboveLowest =>
         Current is { } now ? decimal.Round((now.Price - Lowest!.Price) / Lowest.Price * 100, 1) : null;
 
-    public static DateTime Start(DateTime now) => (now + India).Date.AddMonths(-Months) - India;
+    public static DateTime Start(DateTime now) => (now + IndiaTime.Offset).Date.AddMonths(-Months) - IndiaTime.Offset;
 
     public static PriceHistory From(IEnumerable<SeenPrice> prices, DateTime now, TimeSpan freshness)
     {
         var seen = prices.Where(p => p.ObservedAt >= Start(now) && p.ObservedAt <= now).ToArray();
-        var days = seen.GroupBy(p => DateOnly.FromDateTime(p.ObservedAt + India))
+        var days = seen.GroupBy(p => IndiaTime.DateOf(p.ObservedAt))
             .Select(day => ToDay(day.MinBy(p => p.Price)!))
             .OrderBy(d => d.Date).ToArray();
         // Each store counts once with its latest price, so a price that already rose is not called current.
@@ -49,7 +50,7 @@ public sealed class PriceHistory
     }
 
     private static DayPrice ToDay(SeenPrice seen) =>
-        new(DateOnly.FromDateTime(seen.ObservedAt + India), seen.Price, seen.Merchant);
+        new(IndiaTime.DateOf(seen.ObservedAt), seen.Price, seen.Merchant);
 
     public PriceAdvice Advice
     {

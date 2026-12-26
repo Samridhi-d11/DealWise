@@ -5,7 +5,8 @@ namespace DealWise.Application.Addresses;
 
 public sealed class UpdateAddress(IAddressStore store, IValidator<UpdateAddressRequest> validator)
 {
-    public async Task<AddressChange> ExecuteAsync(long owner, Guid id, UpdateAddressRequest request, CancellationToken token)
+    public async Task<AddressChange> ExecuteAsync(long owner, Guid id, UpdateAddressRequest request,
+        CancellationToken token)
     {
         await validator.ValidateAndThrowAsync(request, token);
         return await store.WriteAsync(owner, rows =>

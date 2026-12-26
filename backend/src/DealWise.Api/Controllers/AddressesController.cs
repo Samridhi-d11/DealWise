@@ -1,5 +1,5 @@
-using System.Globalization;
-using System.Security.Claims;
+using DealWise.Api.Authentication;
+using DealWise.Api.Errors;
 using DealWise.Application.Addresses;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +11,7 @@ namespace DealWise.Api.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class AddressesController : ControllerBase
 {
-    private long Owner => long.Parse(User.FindFirstValue("sub")!, CultureInfo.InvariantCulture);
+    private long Owner => User.GetUserId();
 
     [HttpGet, EnableRateLimiting("address-read")]
     public async Task<ActionResult<AddressResponse[]>> List([FromServices] IAddressQueries queries,
@@ -52,8 +52,7 @@ public sealed class AddressesController : ControllerBase
                 "LAST_ADDRESS" => (409, "Keep at least one saved address."),
                 _ => (409, "Your addresses changed. Reload and try again.")
             };
-            return Problem(statusCode: status, title: title,
-                extensions: new Dictionary<string, object?> { ["code"] = code });
+            return this.ProblemWithCode(status, code, title);
         }
         if (HttpMethods.IsDelete(Request.Method) || HttpMethods.IsPatch(Request.Method)) return NoContent();
         return StatusCode(change.Add ? 201 : 200, AddressResponse.From(change.Saved!));

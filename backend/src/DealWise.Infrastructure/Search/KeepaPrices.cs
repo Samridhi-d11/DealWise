@@ -1,10 +1,12 @@
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace DealWise.Infrastructure.Search;
 
 // Real earlier Amazon prices from Keepa (paid). Failure only leaves the history shorter.
-public sealed class KeepaPrices(HttpClient client, IOptionsMonitor<ProviderOptions> options)
+public sealed class KeepaPrices(
+    HttpClient client, IOptionsMonitor<ProviderOptions> options, ILogger<KeepaPrices> logger)
 {
     public const string Name = "KEEPA";
     private const int India = 10, AmazonSeries = 0, NewSeries = 1;
@@ -18,13 +20,18 @@ public sealed class KeepaPrices(HttpClient client, IOptionsMonitor<ProviderOptio
         try
         {
             using var response = await client.GetAsync(address, token);
-            if (!response.IsSuccessStatusCode) return [];
+            response.EnsureSuccessStatusCode();
             await using var body = await response.Content.ReadAsStreamAsync(token);
             using var document = await JsonDocument.ParseAsync(body, default, token);
             return Read(document.RootElement, asin);
         }
-        catch (OperationCanceledException) when (!token.IsCancellationRequested) { return []; }
-        catch (Exception error) when (error is HttpRequestException or JsonException) { return []; }
+        catch (Exception error) when (ProviderFailure.IsExpected(error, token)) { return Failed(error); }
+    }
+
+    private (DateTime, decimal?)[] Failed(Exception error)
+    {
+        logger.LogWarning("Price history lookup failed: {Provider} {Reason}", Name, error.GetType().Name);
+        return [];
     }
 
     // Amazon's own price where it sells the item, otherwise the lowest new price on Amazon.
@@ -45,7 +52,7 @@ public sealed class KeepaPrices(HttpClient client, IOptionsMonitor<ProviderOptio
     {
         if (csv.GetArrayLength() <= index || csv[index].ValueKind != JsonValueKind.Array) return [];
         var values = csv[index].EnumerateArray()
-            .Select(v => v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var n) ? n : -1).ToArray();
+            .Select(v => v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var number) ? number : -1).ToArray();
         return values.Chunk(2).Where(pair => pair.Length == 2 && pair[0] > 0)
             .Select(pair => (Epoch.AddMinutes(pair[0]), pair[1] > 0 ? pair[1] / 100m : (decimal?)null)).ToArray();
     }

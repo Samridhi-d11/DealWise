@@ -20,8 +20,8 @@ public sealed class AmazonInsights(
         IReadOnlyList<ListingPage> pages, CancellationToken token)
     {
         var page = pages[0];
-        var address = $"search.json?engine=amazon_product&amazon_domain=amazon.in&asin={Uri.EscapeDataString(page.ExternalId)}"
-            + $"&api_key={Uri.EscapeDataString(options.Get(SerpApiSource.Name).ApiKey)}";
+        var address = SerpApiAddress.Search(options.Get(SerpApiSource.Name).ApiKey,
+            ("engine", "amazon_product"), ("amazon_domain", "amazon.in"), ("asin", page.ExternalId));
         try
         {
             using var response = await client.GetAsync(address, token);
@@ -31,8 +31,7 @@ public sealed class AmazonInsights(
             return AmazonInsightReader.Read(document.RootElement) is { } insight
                 ? new Dictionary<string, PageInsight> { [page.Url] = insight } : Nothing;
         }
-        catch (OperationCanceledException error) when (!token.IsCancellationRequested) { return Failed(error); }
-        catch (Exception error) when (error is HttpRequestException or JsonException) { return Failed(error); }
+        catch (Exception error) when (ProviderFailure.IsExpected(error, token)) { return Failed(error); }
     }
 
     private Dictionary<string, PageInsight> Failed(Exception error)

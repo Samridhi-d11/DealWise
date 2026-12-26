@@ -6,7 +6,8 @@ public sealed class BenefitValueTests
 {
     private static readonly DateTime Now = new(2026, 6, 15, 0, 0, 0, DateTimeKind.Utc);
 
-    private static CardBenefit Rate(decimal value, decimal? cap = null, decimal? unit = null, long? program = null) => new()
+    private static CardBenefit Rate(decimal value, decimal? cap = null, decimal? unit = null,
+        long? program = null) => new()
     {
         CardProductId = 1, BenefitCode = "BASE", BenefitValue = value, MaximumBenefit = cap, SpendUnit = unit,
         CapPeriod = cap is null ? null : CapPeriod.StatementCycle, RewardProgramId = program,

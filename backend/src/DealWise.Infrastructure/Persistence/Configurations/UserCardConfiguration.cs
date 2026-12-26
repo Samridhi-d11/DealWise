@@ -13,7 +13,7 @@ internal sealed class UserCardConfiguration : IEntityTypeConfiguration<UserCard>
         {
             table.HasCheckConstraint("ck_user_cards_active", "is_active IN (0, 1)");
         });
-        row.Property(x => x.Nickname).HasMaxLength(80);
+        row.Property(x => x.Nickname).HasMaxLength(UserCard.MaximumNicknameLength);
         row.HasIndex(x => x.PublicId).IsUnique();
         row.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Cascade);

@@ -13,5 +13,5 @@ public sealed class UserMembership(long userId, long membershipPlanId, DateOnly?
     public bool IsActiveOn(DateOnly today) => ExpiresOn is null || ExpiresOn >= today;
 
     public static DateOnly IndiaDate(DateTimeOffset instant) =>
-        DateOnly.FromDateTime(instant.ToOffset(TimeSpan.FromMinutes(330)).DateTime);
+        IndiaTime.DateOf(instant.UtcDateTime);
 }

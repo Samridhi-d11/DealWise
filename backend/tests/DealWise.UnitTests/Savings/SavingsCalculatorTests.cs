@@ -46,7 +46,8 @@ public sealed class SavingsCalculatorTests
         new SavingsCalculator(new OfferBook(offers, products ?? [], pairs ?? [], vouchers ?? []),
             new Shopper(cards ?? [], plans ?? NoPlans, new Dictionary<long, RewardProgram>()), Now).Best(order);
 
-    private static Order Buy(decimal amount, decimal delivery = 0) => new(Store, [new OrderLine(Phone, amount)], delivery);
+    private static Order Buy(decimal amount, decimal delivery = 0) =>
+        new(Store, [new OrderLine(Phone, amount)], delivery);
 
     [Theory]
     [InlineData(999.99, 999.99)]
@@ -97,8 +98,9 @@ public sealed class SavingsCalculatorTests
         [
             new CardBenefit
             {
-                CardProductId = 1, BenefitCode = "BASE", BenefitValue = rate, SpendUnit = 100, RewardProgramId = 9, ValidFrom = Now,
-                VerifiedAt = Now, Calculation = BenefitCalculation.PointsPerSpendUnit, SourceUrl = "https://example.invalid"
+                CardProductId = 1, BenefitCode = "BASE", BenefitValue = rate, SpendUnit = 100, RewardProgramId = 9,
+                ValidFrom = Now, VerifiedAt = Now, Calculation = BenefitCalculation.PointsPerSpendUnit,
+                SourceUrl = "https://example.invalid"
             }
         ]);
         var most = Points(4);

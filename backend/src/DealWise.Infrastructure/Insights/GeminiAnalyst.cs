@@ -4,7 +4,7 @@ namespace DealWise.Infrastructure.Insights;
 
 public sealed class GeminiAnalyst(GeminiClient gemini) : IPageAnalyst
 {
-    private const int LongestPage = 40_000;
+    private const int LongestPage = 40_000, MaximumItems = 6;
 
     private const string Instructions = """
         You read the text of one Indian shopping page about one product.
@@ -20,15 +20,19 @@ public sealed class GeminiAnalyst(GeminiClient gemini) : IPageAnalyst
     private static readonly object Schema = Object(new
     {
         summary = Text(true),
-        topics = List(Object(new { name = Text(), sentiment = Choice<Sentiment>(), quote = Text() }, "name", "sentiment", "quote")),
+        topics = List(Object(new
+        {
+            name = Text(), sentiment = Choice<Sentiment>(), quote = Text()
+        }, "name", "sentiment", "quote")),
         offers = List(Object(new
         {
-            kind = Choice<OfferKind>(), title = Text(), code = Text(true), saving = Number, minimumOrder = Number, quote = Text()
+            kind = Choice<OfferKind>(), title = Text(), code = Text(true), saving = Number, minimumOrder = Number,
+            quote = Text()
         }, "kind", "title", "code", "saving", "minimumOrder", "quote"))
     }, "summary", "topics", "offers");
 
     public Task<PageClaims?> ReadAsync(string text, CancellationToken token) =>
-        gemini.AskAsync<PageClaims>(Instructions, text.Length <= LongestPage ? text : text[..LongestPage], Schema, token);
+        gemini.AskAsync<PageClaims>(Instructions, text[..Math.Min(text.Length, LongestPage)], Schema, token);
 
     private static object Number => new { type = new[] { "number", "null" } };
 
@@ -37,7 +41,7 @@ public sealed class GeminiAnalyst(GeminiClient gemini) : IPageAnalyst
 
     private static object Choice<T>() where T : struct, Enum => new { type = "string", @enum = Enum.GetNames<T>() };
 
-    private static object List(object items) => new { type = "array", items, maxItems = 6 };
+    private static object List(object items) => new { type = "array", items, maxItems = MaximumItems };
 
     private static object Object(object properties, params string[] required) =>
         new { type = "object", properties, required };

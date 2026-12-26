@@ -22,7 +22,8 @@ internal static class ProductChecks
         var stores = await catalog.StoresAsync(default);
         Assert.Equal(9, stores.Length);
         var link = StoreLink.Read("https://www.amazon.in/Aster-N5/dp/B0TEST0001?tag=private", stores)!;
-        var listing = new FoundListing(link, "Aster N5 Mint 256 GB", 100.5m, null, Availability.Unknown, new FoundRating(4.1m, 12));
+        var listing = new FoundListing(link, "Aster N5 Mint 256 GB", 100.5m, null, Availability.Unknown,
+            new FoundRating(4.1m, 12));
         var time = new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc);
         var text = ProductText.Parse(listing.Title);
 
@@ -41,7 +42,8 @@ internal static class ProductChecks
 
         // The same page later shows another variant. Its price must not enter the first variant's history.
         var other = ProductText.Parse("Aster N5 Mint 128 GB");
-        await catalog.RecordAsync(other, other.Attributes, new([listing with { Price = 50 }], "TEST", time.AddDays(2)), default);
+        await catalog.RecordAsync(other, other.Attributes, new([listing with { Price = 50 }], "TEST", time.AddDays(2)),
+            default);
         Assert.Equal(2, await db.Set<PriceObservation>().CountAsync());
         await VerifySampleHistoryAsync(db, id);
         await KeepaChecks.VerifyStorageAsync(db, id);

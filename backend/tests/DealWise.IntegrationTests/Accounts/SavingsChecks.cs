@@ -91,7 +91,8 @@ internal static class SavingsChecks
         await RejectAsync(db, Row("TWO", kind: OfferKind.BankInstant), 3819);
         await RejectAsync(db, Row("TWO", until: start), 3819);
         await RejectAsync(db, Row("TWO", source: "http://example.invalid"), 3819);
-        await RejectAsync(db, new OfferProduct(await db.Set<Offer>().Select(o => o.Id).SingleAsync(), long.MaxValue, true), 1452);
+        await RejectAsync(db,
+            new OfferProduct(await db.Set<Offer>().Select(o => o.Id).SingleAsync(), long.MaxValue, true), 1452);
     }
 
     internal static async Task VerifyApiAsync(WebApplicationFactory<Program> app, string jwt)
@@ -102,7 +103,8 @@ internal static class SavingsChecks
         client.DefaultRequestHeaders.Authorization = new("Bearer", jwt);
         Assert.Empty((await client.GetFromJsonAsync<StoreSaving[]>(route))!);
 
-        var found = await client.GetFromJsonAsync<SearchResult>("/api/v1/search?q=aster%20n5%20mint%2012gb%20ram%20256gb");
+        var found = await client.GetFromJsonAsync<SearchResult>(
+            "/api/v1/search?q=aster%20n5%20mint%2012gb%20ram%20256gb");
         route = "/api/v1/savings/" + found!.VariantId;
         var guest = (await client.GetFromJsonAsync<StoreSaving[]>(route))!;
         Assert.Equal([42048m, 42499m, 42690m], guest.Select(s => s.Effective));

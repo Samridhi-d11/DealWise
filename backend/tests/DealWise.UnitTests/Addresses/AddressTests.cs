@@ -24,7 +24,8 @@ public sealed class AddressTests
     [Fact]
     public void Editing_keeps_identity_and_default_and_clears_unused_labels()
     {
-        var row = new UserAddress(1, Sample with { AddressType = AddressType.Other, CustomLabel = " My  place " }, true);
+        var row = new UserAddress(1, Sample with { AddressType = AddressType.Other, CustomLabel = " My  place " },
+            true);
         var id = row.PublicId;
         Assert.Equal("My place", row.CustomLabel);
         row.UpdateDetails(Sample with { CustomLabel = "Ignored" });

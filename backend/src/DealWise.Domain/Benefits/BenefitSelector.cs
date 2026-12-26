@@ -26,6 +26,7 @@ public static class BenefitSelector
         && (benefit.SpendChannel == SpendChannel.Any || benefit.SpendChannel == purchase.Channel)
         && (benefit.MinimumSpend is null || purchase.Amount >= benefit.MinimumSpend);
 
+    // A store outranks a membership and a channel together, and a membership outranks a channel.
     private static int Specificity(CardBenefit benefit) =>
         (benefit.MerchantId is null ? 0 : 4)
         + (benefit.MembershipPlanId is null ? 0 : 2)
