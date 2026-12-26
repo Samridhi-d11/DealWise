@@ -12,10 +12,10 @@ export const schema = addressFields
     customLabel: z.string().trim(),
     makeDefault: z.boolean(),
   })
-  .superRefine((v, context) => {
+  .superRefine((values, context) => {
     // Text left behind after switching to Home or Office is not saved, so it is not checked.
-    if (v.addressType !== 'Other') return;
-    const problem = optionalText(50).safeParse(v.customLabel).error?.issues[0];
+    if (values.addressType !== 'Other') return;
+    const problem = optionalText(50).safeParse(values.customLabel).error?.issues[0];
     if (problem)
       context.addIssue({ code: 'custom', path: ['customLabel'], message: problem.message });
   });
@@ -23,8 +23,8 @@ export type Values = z.infer<typeof schema>;
 function text(value?: string | null) {
   return value ?? '';
 }
-export function defaults(a?: Address): Values {
-  if (!a)
+export function defaults(address?: Address): Values {
+  if (!address)
     return {
       addressType: 'Home',
       addressLine1: '',
@@ -39,16 +39,16 @@ export function defaults(a?: Address): Values {
       makeDefault: false,
     };
   return {
-    addressType: types[a.addressType - 1] ?? 'Home',
-    addressLine1: text(a.addressLine1),
-    addressLine2: text(a.addressLine2),
-    addressLine3: text(a.addressLine3),
-    addressLine4: text(a.addressLine4),
-    city: text(a.city),
-    state: text(a.state),
-    district: text(a.district),
-    postalCode: text(a.postalCode),
-    customLabel: text(a.customLabel),
+    addressType: types[address.addressType - 1] ?? 'Home',
+    addressLine1: text(address.addressLine1),
+    addressLine2: text(address.addressLine2),
+    addressLine3: text(address.addressLine3),
+    addressLine4: text(address.addressLine4),
+    city: text(address.city),
+    state: text(address.state),
+    district: text(address.district),
+    postalCode: text(address.postalCode),
+    customLabel: text(address.customLabel),
     makeDefault: false,
   };
 }

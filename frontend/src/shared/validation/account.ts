@@ -34,10 +34,24 @@ export const passwordRules = [
 
 // Compared after digits and symbols are removed, so "Password@123" and "P@ssw0rd1" are caught.
 // The same words are in backend/src/DealWise.Application/Accounts/AccountRules.cs.
-const commonWords =
-  'password|passwrd|pssword|psswrd|qwerty|welcome|admin|abc|abcd|test|user|login|letmein|iloveyou|india|dealwise'.split(
-    '|',
-  );
+const commonWords = [
+  'password',
+  'passwrd',
+  'pssword',
+  'psswrd',
+  'qwerty',
+  'welcome',
+  'admin',
+  'abc',
+  'abcd',
+  'test',
+  'user',
+  'login',
+  'letmein',
+  'iloveyou',
+  'india',
+  'dealwise',
+];
 const isCommon = (value: string) =>
   commonWords.includes(value.replace(/[^a-zA-Z]/g, '').toLowerCase());
 
@@ -51,3 +65,14 @@ export const password = z
     'Include uppercase, lowercase, a number and a symbol.',
   )
   .refine((value) => !isCommon(value), 'This password is easy to guess. Choose a different one.');
+
+export const passwordsMatch = {
+  path: ['confirmPassword'],
+  message: 'Passwords do not match.',
+  // Shown as soon as both are typed, even while other fields still need work.
+  when: ({ value }: { value: unknown }) =>
+    typeof value === 'object' &&
+    value !== null &&
+    'confirmPassword' in value &&
+    Boolean(value.confirmPassword),
+};

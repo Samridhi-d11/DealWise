@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { baseApi } from '@/shared/api/baseApi';
+import { appliedMembership, savingStep } from '@/shared/api/savingSchema';
 
 const store = z.object({
   merchant: z.string(),
@@ -11,17 +12,8 @@ const store = z.object({
   effective: z.number(),
   card: z.string().nullable(),
   unvaluedPoints: z.number().nullable(),
-  memberships: z.object({ name: z.string(), applied: z.boolean() }).array(),
-  steps: z
-    .object({
-      kind: z.string(),
-      title: z.string(),
-      amount: z.number(),
-      later: z.boolean(),
-      couponCode: z.string().nullable(),
-      sourceUrl: z.string().nullable(),
-    })
-    .array(),
+  memberships: appliedMembership.array(),
+  steps: savingStep.array(),
 });
 export type StoreSaving = z.infer<typeof store>;
 

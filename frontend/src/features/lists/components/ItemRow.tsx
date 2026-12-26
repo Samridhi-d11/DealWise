@@ -5,6 +5,9 @@ import { searchLink } from '@/shared/utils/searchLink';
 import { useChangeItemMutation, useRemoveItemMutation, type ListItem } from '../api/listsApi';
 import { listFailure } from '../api/listFailure';
 
+const MAX_QUANTITY = 10;
+const quantities = Array.from({ length: MAX_QUANTITY }, (_, index) => index + 1);
+
 export function ItemRow({ list, item }: { list: string; item: ListItem }) {
   const [change, changing] = useChangeItemMutation();
   const [remove, removing] = useRemoveItemMutation();
@@ -32,8 +35,8 @@ export function ItemRow({ list, item }: { list: string; item: ListItem }) {
             })
           }
         >
-          {Array.from({ length: 10 }, (_, index) => (
-            <option key={index}>{index + 1}</option>
+          {quantities.map((quantity) => (
+            <option key={quantity}>{quantity}</option>
           ))}
         </select>
       </label>

@@ -1,0 +1,84 @@
+/* Drawer forms, and the bank, card and plan pickers inside them. */
+.dw-card-form {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+.dw-card-fields {
+  display: grid;
+  gap: 20px;
+  overflow: auto;
+  padding: 24px;
+  align-content: start;
+  flex: 1;
+}
+.dw-card-fields label,
+.dw-options legend {
+  font-weight: 600;
+}
+.dw-card-fields input:not([type='radio']),
+.dw-card-fields select {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--field);
+  padding: 11px;
+  border-radius: 10px;
+  font-weight: 400;
+  margin-top: 7px;
+  background: white;
+}
+.dw-kinds {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0;
+}
+.dw-kinds button {
+  cursor: pointer;
+  padding: 6px 15px;
+  border-radius: 30px;
+  background: var(--tint);
+}
+.dw-kinds button[aria-pressed='true'] {
+  color: white;
+  background: var(--primary);
+}
+.dw-results {
+  max-height: min(34dvh, 280px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.dw-results label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--tint);
+}
+.dw-results label:has(:checked) {
+  background: var(--tint);
+}
+.dw-results input {
+  accent-color: var(--primary);
+}
+.dw-results small {
+  display: block;
+  font-weight: 400;
+}
+.dw-results p {
+  padding: 14px;
+}
+.dw-card-fields [role='alert'] {
+  color: #a32f31;
+}
+.dw-cards main > form.profile-body {
+  margin-top: 24px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: white;
+}
+.dw-card-fields :is(input:not([type='radio']), select) {
+  min-height: 48px;
+}

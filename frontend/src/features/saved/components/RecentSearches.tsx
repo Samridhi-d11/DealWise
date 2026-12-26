@@ -1,5 +1,6 @@
 import { History } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { queryLink } from '@/shared/utils/searchLink';
 import { useHistoryQuery } from '../api/savedApi';
 
 const SHOWN = 4;
@@ -12,7 +13,7 @@ export function RecentSearches() {
     <ul className="dw-recent" aria-label="Recent searches">
       {recent.map((query) => (
         <li key={query}>
-          <Link to={`/search?q=${encodeURIComponent(query)}`}>
+          <Link to={queryLink(query)}>
             <History size={15} aria-hidden="true" /> {query}
           </Link>
         </li>

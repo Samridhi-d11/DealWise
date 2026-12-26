@@ -1,9 +1,10 @@
 import { LoadState } from '@/shared/components/LoadState';
-import { useState } from 'react';
 import { CreditCard, Plus } from 'lucide-react';
 import { BackLink } from '@/shared/components/shell/BackLink';
 import { Button } from '@/shared/components/ui/button';
-import { type Catalog, type Saved, productKey, useMyCardsQuery } from '../api/cardsApi';
+import { EmptyState } from '@/shared/components/EmptyState';
+import { usePanel } from '@/shared/hooks/usePanel';
+import { type Catalog, type Saved, findProduct, useMyCardsQuery } from '../api/cardsApi';
 import { CardDrawer } from '../components/CardDrawer';
 import { SavedItem } from '../components/SavedItem';
 import { RemoveCardDialog } from '../components/RemoveCardDialog';
@@ -11,19 +12,7 @@ import { RemoveCardDialog } from '../components/RemoveCardDialog';
 type Panel = { mode: 'add' } | { mode: 'edit' | 'remove'; card: Saved };
 export default function CardsPage() {
   const { data, isFetching, isError, refetch } = useMyCardsQuery();
-  const [panel, setPanel] = useState<Panel>();
-  const [message, notify] = useState('');
-  function close() {
-    setPanel(undefined);
-  }
-  function done(text: string) {
-    close();
-    notify(text);
-  }
-  function open(next: Panel) {
-    notify('');
-    setPanel(next);
-  }
+  const { panel, message, open, close, done } = usePanel<Panel>();
   const products = data?.products ?? [];
   return (
     <div className="dw-profile dw-cards">
@@ -49,7 +38,7 @@ export default function CardsPage() {
         )}
         <LoadState name="cards" loading={isFetching} failed={isError} retry={refetch} />
         {data && !isError && <CardList data={data} open={open} busy={isFetching} />}
-        <CardPanel panel={panel} products={products} close={close} done={done} />{' '}
+        <CardPanel panel={panel} products={products} close={close} done={done} />
       </main>
     </div>
   );
@@ -68,11 +57,11 @@ function CardList({
     return <p role="status">The card catalog is unavailable.</p>;
   if (!data.saved.length)
     return (
-      <section className="profile-body text-center">
-        <CreditCard className="mx-auto mb-3 text-emerald-700" size={36} />
-        <h2>No saved cards yet</h2>
-        <p>Add your first card by choosing a bank and card name.</p>
-      </section>
+      <EmptyState
+        icon={CreditCard}
+        title="No saved cards yet"
+        hint="Add your first card by choosing a bank and card name."
+      />
     );
   return (
     <div className="dw-card-grid dw-shelf">
@@ -81,7 +70,7 @@ function CardList({
           key={card.publicId}
           card={card}
           busy={busy}
-          product={data.products.find((p) => productKey(p) === productKey(card))}
+          product={findProduct(data.products, card)}
           edit={() => open({ mode: 'edit', card })}
           remove={() => open({ mode: 'remove', card })}
         />
@@ -106,7 +95,7 @@ function CardPanel({
 }) {
   if (!panel) return null;
   const card = panel.mode === 'add' ? undefined : panel.card;
-  const product = card ? products.find((p) => productKey(p) === productKey(card)) : undefined;
+  const product = card ? findProduct(products, card) : undefined;
   if (panel.mode === 'remove')
     return <RemoveCardDialog card={panel.card} product={product} close={close} done={done} />;
   return <CardDrawer products={products} card={card} initial={product} close={close} done={done} />;

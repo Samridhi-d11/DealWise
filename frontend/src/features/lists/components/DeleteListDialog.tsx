@@ -1,5 +1,4 @@
-import { Button } from '@/shared/components/ui/button';
-import { Dialog } from '@/shared/components/ui/Dialog';
+import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog';
 import { useDeleteListMutation } from '../api/listsApi';
 import { listFailure } from '../api/listFailure';
 
@@ -12,19 +11,15 @@ export function DeleteListDialog({ id, name, close, done }: Props) {
     if (!result.error) done();
   }
   return (
-    <Dialog title="Delete list?" close={close} busy={isLoading}>
-      <div className="modal-body wrap-anywhere">
-        Delete {name} and everything on it? This can’t be undone.
-        {error && <p role="alert">{listFailure(error)}</p>}
-      </div>
-      <div className="modal-actions">
-        <Button variant="outline" onClick={close} disabled={isLoading}>
-          Cancel
-        </Button>
-        <Button className="danger" onClick={() => void confirm()} disabled={isLoading}>
-          Delete list
-        </Button>
-      </div>
-    </Dialog>
+    <ConfirmDialog
+      title="Delete list?"
+      action="Delete list"
+      busy={isLoading}
+      problem={error && listFailure(error)}
+      close={close}
+      confirm={confirm}
+    >
+      Delete {name} and everything on it? This can’t be undone.
+    </ConfirmDialog>
   );
 }

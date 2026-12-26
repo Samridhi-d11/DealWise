@@ -3,13 +3,13 @@ import { type Product, productKey } from '../api/cardsApi';
 type Props = {
   products: Product[];
   selected: Product | undefined;
-  choose: (p: Product | undefined) => void;
+  choose: (product: Product | undefined) => void;
 };
 export function ProductPicker({ products, selected, choose }: Props) {
-  const [query, search] = useState('');
-  const [kind, filter] = useState('All');
-  const [bank, pick] = useState('');
-  const matches = find(products, query, kind, bank);
+  const [query, setQuery] = useState('');
+  const [kind, setKind] = useState('All');
+  const [bank, setBank] = useState('');
+  const matches = findProducts(products, query, kind, bank);
   return (
     <fieldset className="dw-options">
       <legend>Choose your card</legend>
@@ -18,21 +18,21 @@ export function ProductPicker({ products, selected, choose }: Props) {
         aria-label="Search by bank or card"
         placeholder="Search by bank or card"
         value={query}
-        onChange={(e) => {
-          search(e.target.value);
+        onChange={(event) => {
+          setQuery(event.target.value);
           choose(undefined);
         }}
       />
       <select
         aria-label="Bank"
         value={bank}
-        onChange={(e) => {
-          pick(e.target.value);
+        onChange={(event) => {
+          setBank(event.target.value);
           choose(undefined);
         }}
       >
         <option value="">All banks</option>
-        {[...new Set(products.map((p) => p.issuer))].map((name) => (
+        {[...new Set(products.map((product) => product.issuer))].map((name) => (
           <option key={name}>{name}</option>
         ))}
       </select>
@@ -43,7 +43,7 @@ export function ProductPicker({ products, selected, choose }: Props) {
             key={type}
             aria-pressed={type === kind}
             onClick={() => {
-              filter(type);
+              setKind(type);
               choose(undefined);
             }}
           >
@@ -55,18 +55,18 @@ export function ProductPicker({ products, selected, choose }: Props) {
         {matches.length} {matches.length === 1 ? 'card' : 'cards'}
       </p>
       <div className="dw-results">
-        {matches.map((p) => (
-          <label key={productKey(p)}>
+        {matches.map((product) => (
+          <label key={productKey(product)}>
             <input
               type="radio"
               name="product"
-              checked={p === selected}
-              onChange={() => choose(p)}
+              checked={product === selected}
+              onChange={() => choose(product)}
             />
             <span>
-              <strong>{p.name}</strong>
+              <strong>{product.name}</strong>
               <small>
-                {p.issuer} · {p.type}
+                {product.issuer} · {product.type}
               </small>
             </span>
           </label>
@@ -77,14 +77,15 @@ export function ProductPicker({ products, selected, choose }: Props) {
   );
 }
 
-// Every typed word must appear in the bank or card name, so "hdfc swiggy" finds the HDFC Swiggy card.
-function find(products: Product[], query: string, kind: string, bank: string) {
+// Every typed word must appear in the bank or card name, so "hdfc swiggy" finds the HDFC
+// Swiggy card.
+function findProducts(products: Product[], query: string, kind: string, bank: string) {
   const words = query.toLowerCase().split(/\s+/);
-  return products.filter((p) => {
-    const text = (p.issuer + ' ' + p.name).toLowerCase();
+  return products.filter((product) => {
+    const text = (product.issuer + ' ' + product.name).toLowerCase();
     return (
-      (kind === 'All' || kind === p.type) &&
-      (!bank || bank === p.issuer) &&
+      (kind === 'All' || kind === product.type) &&
+      (!bank || bank === product.issuer) &&
       words.every((word) => text.includes(word))
     );
   });

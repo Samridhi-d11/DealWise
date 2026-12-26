@@ -1,6 +1,7 @@
 import * as Modal from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { focusHeading } from '@/shared/utils/focusHeading';
 import './dialog.css';
 
 export interface DialogProps {
@@ -38,7 +39,7 @@ export function Dialog({
             event.preventDefault();
             if (origin instanceof HTMLElement && origin.isConnected && !origin.matches(':disabled'))
               origin.focus();
-            else document.querySelector<HTMLElement>('main h1')?.focus();
+            else focusHeading();
           }}
         >
           <div className="modal-title">

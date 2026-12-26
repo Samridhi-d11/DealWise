@@ -6,18 +6,22 @@ import { GiftCardOffer } from './GiftCardOffer';
 
 type Props = { options: GiftCardOption[]; search: string; amount: number };
 
-const PAGE = 24;
+const PAGE_SIZE = 24;
+
+function summary(count: number, search: string) {
+  if (count) return `${count} ${count === 1 ? 'store' : 'stores'} with a gift card discount`;
+  const missing = `No gift card discount found for “${search.trim()}”.`;
+  return `${missing} Check the spelling or try another store.`;
+}
 
 export function StoreGiftCards({ options, search, amount }: Props) {
-  const [shown, setShown] = useState(PAGE);
+  const [shown, setShown] = useState(PAGE_SIZE);
   if (!options.length) return <p role="status">No gift card offers are saved right now.</p>;
   const stores = findStores(options, search);
   return (
     <>
       <p role="status" className="mt-6 text-muted-foreground">
-        {stores.length
-          ? `${stores.length} ${stores.length === 1 ? 'store' : 'stores'} with a gift card discount`
-          : `No gift card discount found for “${search.trim()}”. Check the spelling or try another store.`}
+        {summary(stores.length, search)}
       </p>
       <ul className="dw-card-grid">
         {stores.slice(0, shown).map(([store, offers]) => (
@@ -32,7 +36,7 @@ export function StoreGiftCards({ options, search, amount }: Props) {
         ))}
       </ul>
       {stores.length > shown && (
-        <Button className="mt-6" variant="outline" onClick={() => setShown(shown + PAGE)}>
+        <Button className="mt-6" variant="outline" onClick={() => setShown(shown + PAGE_SIZE)}>
           Show more stores
         </Button>
       )}

@@ -1,4 +1,9 @@
+/* The later files refine the card styles in catalog.css, so keep this order. */
 @import './catalog.css';
+@import './cardForm.css';
+@import './search.css';
+@import './prices.css';
+@import './savedItems.css';
 
 .dw-shell {
   display: grid;
@@ -80,6 +85,19 @@
 }
 .dw-shell > header :focus-visible {
   outline-offset: 2px;
+}
+.dw-skip {
+  position: absolute;
+  left: 12px;
+  top: -80px;
+  z-index: 10;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: white;
+}
+.dw-skip:focus {
+  top: 12px;
 }
 .dw-back {
   display: inline-flex;

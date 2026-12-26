@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Button } from '@/shared/components/ui/button';
+import { RetryNotice } from '@/shared/components/RetryNotice';
 import { formatMoney } from '@/shared/utils/money';
 import { searchLink } from '@/shared/utils/searchLink';
 import { usePlanQuery, type Plan, type PlanTotal } from '../api/planApi';
@@ -14,12 +14,7 @@ export function BasketPlan({ list, budget }: { list: string; budget: number | nu
       </h2>
       {isFetching && <p role="status">Comparing store combinations…</p>}
       {!isFetching && isError && (
-        <div role="alert" className="mt-3">
-          Couldn’t work out a plan.{' '}
-          <Button variant="outline" onClick={() => void refetch()}>
-            Retry plan
-          </Button>
-        </div>
+        <RetryNotice message="Couldn’t work out a plan." action="Retry plan" retry={refetch} />
       )}
       {!isFetching && data && <Result plan={data} budget={budget} />}
     </div>
@@ -56,7 +51,8 @@ function splitNote(best: PlanTotal, oneStore: PlanTotal | null) {
   if (!oneStore)
     return 'No single store has a complete price for everything, so this is a split order.';
   const saving = formatMoney(oneStore.effective - best.effective);
-  return `Splitting the order saves ${saving} compared with buying everything at ${oneStore.merchants[0]}.`;
+  const store = oneStore.merchants[0];
+  return `Splitting the order saves ${saving} compared with buying everything at ${store}.`;
 }
 
 function Summary({ best, oneStore }: { best: PlanTotal; oneStore: PlanTotal | null }) {
@@ -77,22 +73,29 @@ function Summary({ best, oneStore }: { best: PlanTotal; oneStore: PlanTotal | nu
   );
 }
 
-function Budget({ best, budget, partial }: { best: PlanTotal; budget: number; partial: boolean }) {
+type BudgetProps = { best: PlanTotal; budget: number; partial: boolean };
+
+function budgetNote({ best, budget, partial }: BudgetProps) {
   const difference = formatMoney(Math.abs(budget - best.payable));
+  const limit = `your ${formatMoney(budget)} budget`;
+  if (!best.withinBudget)
+    return `${difference} over ${limit}. This is the lowest payment we found.`;
   const missing = [
     !best.deliveryConfirmed && 'delivery that isn’t confirmed',
     partial && 'the products without a price',
   ].filter(Boolean);
+  const exceptions = missing.length ? `, before ${missing.join(' and ')}` : '';
+  return `${difference} left in ${limit}${exceptions}.`;
+}
+
+function Budget(props: BudgetProps) {
+  const { best, budget } = props;
   return (
     <div className="dw-budget" data-over={!best.withinBudget}>
       <div className="dw-meter" aria-hidden="true">
         <i style={{ width: `${Math.min(100, (best.payable / budget) * 100)}%` }} />
       </div>
-      <p>
-        {best.withinBudget
-          ? `${difference} left in your ${formatMoney(budget)} budget${missing.length ? `, before ${missing.join(' and ')}` : ''}.`
-          : `${difference} over your ${formatMoney(budget)} budget. This is the lowest payment we found.`}
-      </p>
+      <p>{budgetNote(props)}</p>
     </div>
   );
 }

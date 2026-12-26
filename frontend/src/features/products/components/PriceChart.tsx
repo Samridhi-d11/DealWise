@@ -1,8 +1,8 @@
 import { useState, type PointerEvent } from 'react';
+import { formatDay } from '@/shared/utils/dates';
 import { formatMoney } from '@/shared/utils/money';
 import type { PriceHistory } from '../api/historyApi';
 import { buildScale, monthTicks, segments, type Point } from './chartScale';
-import { formatDay } from './formatDay';
 import './priceChart.css';
 
 const month = new Intl.DateTimeFormat('en-IN', {
@@ -14,6 +14,8 @@ const month = new Intl.DateTimeFormat('en-IN', {
 export function PriceChart({ history }: { history: PriceHistory }) {
   const [active, setActive] = useState<Point>();
   const { points, ticks, x } = buildScale(history);
+  const lines = segments(points);
+  const latest = points.at(-1);
   function follow(event: PointerEvent<HTMLDivElement>) {
     const box = event.currentTarget.getBoundingClientRect();
     const at = ((event.clientX - box.left) / box.width) * 100;
@@ -41,17 +43,17 @@ export function PriceChart({ history }: { history: PriceHistory }) {
           {ticks.map((tick) => (
             <line key={tick.price} className="grid-line" x1="0" x2="100" y1={tick.y} y2={tick.y} />
           ))}
-          {segments(points).map((group) => (
+          {lines.map((group) => (
             <polyline
               key={group[0]?.date}
               points={group.map((point) => `${point.x},${point.y}`).join(' ')}
             />
           ))}
         </svg>
-        {segments(points)
+        {lines
           .filter((group) => group.length === 1)
           .map(([point]) => point && <Dot key={point.date} point={point} />)}
-        {points.length > 0 && <Dot point={points[points.length - 1]!} />}
+        {latest && <Dot point={latest} />}
         {active && <Readout point={active} />}
       </div>
       <div className="dw-chart-months">

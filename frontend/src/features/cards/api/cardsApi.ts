@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { baseApi } from '@/shared/api/baseApi';
+import { invalidateOnSuccess } from '@/shared/api/invalidateOnSuccess';
 
 const keys = { issuerCode: z.string(), productCode: z.string() };
 const product = z.object({
@@ -20,12 +21,10 @@ export type Catalog = z.infer<typeof catalog>;
 export type Saved = z.infer<typeof saved>;
 type Save = { id: string | undefined; data: Omit<Saved, 'publicId'> };
 const tags = ['MyCards'] as const;
-function invalidate(_: unknown, error: unknown) {
-  return error ? [] : tags;
-}
+const invalidate = invalidateOnSuccess(tags);
 const cardsApi = baseApi.enhanceEndpoints({ addTagTypes: tags }).injectEndpoints({
   endpoints: (build) => ({
-    myCards: build.query<z.infer<typeof catalog>, void>({
+    myCards: build.query<Catalog, void>({
       query: () => ({ url: 'cards', authenticated: true }),
       transformResponse: (value: unknown) => catalog.parse(value),
       providesTags: tags,
@@ -49,6 +48,9 @@ const cardsApi = baseApi.enhanceEndpoints({ addTagTypes: tags }).injectEndpoints
 export const { useMyCardsQuery, useSaveCardMutation, useRemoveCardMutation } = cardsApi;
 export function productKey(item: Product | Saved) {
   return item.issuerCode + '/' + item.productCode;
+}
+export function findProduct(products: Product[], card: Saved) {
+  return products.find((item) => productKey(item) === productKey(card));
 }
 const NETWORK_NAMES = new Map([
   ['RUPAY', 'RuPay'],

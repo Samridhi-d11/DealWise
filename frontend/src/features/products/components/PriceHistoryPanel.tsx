@@ -1,7 +1,7 @@
-import { Button } from '@/shared/components/ui/button';
+import { RetryNotice } from '@/shared/components/RetryNotice';
+import { formatDay } from '@/shared/utils/dates';
 import { formatMoney } from '@/shared/utils/money';
 import { usePriceHistoryQuery, type DayPrice, type PriceHistory } from '../api/historyApi';
-import { formatDay } from './formatDay';
 import { PriceChart } from './PriceChart';
 import { PriceRange } from './PriceRange';
 
@@ -22,12 +22,11 @@ export function PriceHistoryPanel({ variant }: { variant: string }) {
       </h3>
       {isLoading && <p role="status">Loading price history…</p>}
       {isError && (
-        <div role="alert" className="mt-3">
-          Couldn’t load price history.{' '}
-          <Button variant="outline" onClick={() => void refetch()}>
-            Retry history
-          </Button>
-        </div>
+        <RetryNotice
+          message="Couldn’t load price history."
+          action="Retry history"
+          retry={refetch}
+        />
       )}
       {data && !isError && <History history={data} />}
     </div>
@@ -71,12 +70,12 @@ function History({ history }: { history: PriceHistory }) {
 }
 
 function Coverage({ sample, days, since }: { sample: boolean; days: number; since: string }) {
+  const seen = `${days} ${days === 1 ? 'day' : 'days'} since ${formatDay(since)}`;
   return (
     <p className="mt-3 text-sm text-muted-foreground">
       Lowest listed price {sample ? 'for each sample day' : 'DealWise saw each day'}, before
       delivery and offers.
-      {!sample &&
-        ` Prices were seen on ${days} ${days === 1 ? 'day' : 'days'} since ${formatDay(since)}. Other days are unknown.`}
+      {!sample && ` Prices were seen on ${seen}. Other days are unknown.`}
     </p>
   );
 }

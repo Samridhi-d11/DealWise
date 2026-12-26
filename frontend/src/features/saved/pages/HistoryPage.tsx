@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/shared/components/ui/button';
-import { Dialog } from '@/shared/components/ui/Dialog';
+import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog';
 import { formatMoment } from '@/shared/utils/dates';
+import { queryLink } from '@/shared/utils/searchLink';
 import { useHistoryQuery, useRemoveHistoryMutation, type HistoryEntry } from '../api/savedApi';
 import { LoadState } from '@/shared/components/LoadState';
 
@@ -45,7 +46,7 @@ function Entries({ entries }: { entries: HistoryEntry[] }) {
         {entries.map((entry) => (
           <li key={entry.id} className="dw-row dw-tap">
             <div className="min-w-0 flex-1 wrap-anywhere">
-              <Link className="dw-cover" to={`/search?q=${encodeURIComponent(entry.query)}`}>
+              <Link className="dw-cover" to={queryLink(entry.query)}>
                 {entry.query}
               </Link>
               <p className="text-sm">{formatMoment(entry.searchedAt)}</p>
@@ -72,19 +73,15 @@ function ClearHistory({ close }: { close: () => void }) {
     if (!result.error) close();
   }
   return (
-    <Dialog title="Clear search history?" close={close} busy={isLoading}>
-      <div className="modal-body">
-        This removes every saved search. Your lists and wishlist stay as they are.
-        {isError && <p role="alert">Couldn’t clear your history. Please try again.</p>}
-      </div>
-      <div className="modal-actions">
-        <Button variant="outline" onClick={close} disabled={isLoading}>
-          Cancel
-        </Button>
-        <Button className="danger" onClick={() => void confirm()} disabled={isLoading}>
-          Clear all searches
-        </Button>
-      </div>
-    </Dialog>
+    <ConfirmDialog
+      title="Clear search history?"
+      action="Clear all searches"
+      busy={isLoading}
+      problem={isError && 'Couldn’t clear your history. Please try again.'}
+      close={close}
+      confirm={confirm}
+    >
+      This removes every saved search. Your lists and wishlist stay as they are.
+    </ConfirmDialog>
   );
 }

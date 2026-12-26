@@ -1,31 +1,29 @@
 import { BadgeCheck, Pencil, Trash2 } from 'lucide-react';
+import { EmptyState } from '@/shared/components/EmptyState';
 import { Button } from '@/shared/components/ui/button';
+import { formatDay } from '@/shared/utils/dates';
 import { keyOf, type Membership } from '../api/membershipsApi';
 export type Panel = { mode: 'add' } | { mode: 'edit' | 'remove'; item: Membership };
 type Props = { items: Membership[]; busy: boolean; open: (value: Panel) => void };
-const formatter = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'UTC' });
 function period(item: Membership) {
   if (!item.expiresOn) return 'No expiry date set';
-  return (
-    (item.active ? 'Active through ' : 'Ended ') +
-    formatter.format(new Date(item.expiresOn + 'T00:00:00Z'))
-  );
+  return (item.active ? 'Active through ' : 'Ended ') + formatDay(item.expiresOn);
 }
 function status(item: Membership) {
   if (!item.available) return 'Unavailable';
   return item.active ? 'Active' : 'Expired';
 }
 export function MembershipList({ items, busy, open }: Props) {
-  const saved = items.filter((p) => p.saved);
+  const saved = items.filter((item) => item.saved);
   if (!items.length && busy) return null;
   if (!items.length) return <p role="status">The membership catalog is unavailable.</p>;
   if (!saved.length)
     return (
-      <section className="profile-body text-center">
-        <BadgeCheck className="mx-auto mb-3 text-emerald-700" size={36} />
-        <h2>No saved memberships yet</h2>
-        <p>Choose a store and plan to add your first membership.</p>
-      </section>
+      <EmptyState
+        icon={BadgeCheck}
+        title="No saved memberships yet"
+        hint="Choose a store and plan to add your first membership."
+      />
     );
   return (
     <div className="dw-card-grid dw-shelf">

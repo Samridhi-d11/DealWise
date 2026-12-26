@@ -3,8 +3,8 @@ import { isAxiosError } from 'axios';
 import { httpClient } from '@/shared/api/httpClient';
 import type { Registration } from '../validation/registration';
 
-export async function registerAccount(data: Registration) {
-  const { confirmPassword, addressType, ...fields } = data;
+export async function registerAccount(registration: Registration) {
+  const { confirmPassword, addressType, ...fields } = registration;
   if (confirmPassword !== fields.password) return 'invalid';
   try {
     const result = await httpClient.post('auth/register', {

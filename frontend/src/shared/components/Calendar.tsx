@@ -5,6 +5,10 @@ import { formatDay } from '@/shared/utils/dates';
 
 const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 const weekdays = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+const MONTHS_IN_YEAR = 12;
+// The years on offer around today.
+const YEARS_BACK = 5;
+const YEARS_AHEAD = 10;
 
 type Props = { value: string; pick: (day: string) => void };
 
@@ -58,8 +62,10 @@ type BarProps = { cursor: string; today: string; move: (day: string) => void };
 function MonthBar({ cursor, today, move }: BarProps) {
   const year = Number(cursor.slice(0, 4));
   const month = Number(cursor.slice(5, 7)) - 1;
-  const from = Math.min(year, Number(today.slice(0, 4)) - 5);
-  const to = Math.max(year, Number(today.slice(0, 4)) + 10);
+  const thisYear = Number(today.slice(0, 4));
+  const from = Math.min(year, thisYear - YEARS_BACK);
+  const to = Math.max(year, thisYear + YEARS_AHEAD);
+  const years = Array.from({ length: to - from + 1 }, (_, index) => from + index);
   return (
     <div className="dw-month">
       <button type="button" aria-label="Previous month" onClick={() => move(addMonths(cursor, -1))}>
@@ -79,10 +85,12 @@ function MonthBar({ cursor, today, move }: BarProps) {
       <select
         aria-label="Year"
         value={year}
-        onChange={(event) => move(addMonths(cursor, (Number(event.target.value) - year) * 12))}
+        onChange={(event) =>
+          move(addMonths(cursor, (Number(event.target.value) - year) * MONTHS_IN_YEAR))
+        }
       >
-        {Array.from({ length: to - from + 1 }, (_, index) => (
-          <option key={index}>{from + index}</option>
+        {years.map((option) => (
+          <option key={option}>{option}</option>
         ))}
       </select>
       <button type="button" aria-label="Next month" onClick={() => move(addMonths(cursor, 1))}>

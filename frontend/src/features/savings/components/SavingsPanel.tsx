@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Button } from '@/shared/components/ui/button';
-import { useSavingsQuery } from '../api/savingsApi';
+import { RetryNotice } from '@/shared/components/RetryNotice';
+import { useSavingsQuery, type StoreSaving } from '../api/savingsApi';
 import { StoreSavingCard } from './StoreSavingCard';
 
 export function SavingsPanel({ variant }: { variant: string }) {
@@ -16,31 +16,37 @@ export function SavingsPanel({ variant }: { variant: string }) {
       </p>
       {isFetching && <p role="status">Working out your savings…</p>}
       {!isFetching && isError && (
-        <div role="alert" className="mt-3">
-          Couldn’t work out your savings.{' '}
-          <Button variant="outline" onClick={() => void refetch()}>
-            Retry savings
-          </Button>
-        </div>
+        <RetryNotice
+          message="Couldn’t work out your savings."
+          action="Retry savings"
+          retry={refetch}
+        />
       )}
-      {!isFetching && data && (
-        <>
-          <ol className="dw-card-grid">
-            {data.map((store, index) => (
-              <StoreSavingCard
-                key={store.url}
-                store={store}
-                best={index === 0 && data.filter((other) => other.delivery !== null).length > 1}
-              />
-            ))}
-          </ol>
-          <p className="mt-4 text-sm text-muted-foreground">
-            {data.length
-              ? 'Card rewards are estimates. They assume your full reward limit is still available and that the product isn’t excluded by your bank.'
-              : 'No store has a recent price, so there’s nothing to work out yet.'}
-          </p>
-        </>
-      )}
+      {!isFetching && data && <Stores stores={data} />}
     </div>
+  );
+}
+
+function Stores({ stores }: { stores: StoreSaving[] }) {
+  // One known total has nothing to be lower than, so it is not called the lowest.
+  const canRank = stores.filter((store) => store.delivery !== null).length > 1;
+  return (
+    <>
+      <ol className="dw-card-grid">
+        {stores.map((store, index) => (
+          <StoreSavingCard key={store.url} store={store} best={index === 0 && canRank} />
+        ))}
+      </ol>
+      <p className="mt-4 text-sm text-muted-foreground">
+        {stores.length ? (
+          <>
+            Card rewards are estimates. They assume your full reward limit is still available and
+            that the product isn’t excluded by your bank.
+          </>
+        ) : (
+          'No store has a recent price, so there’s nothing to work out yet.'
+        )}
+      </p>
+    </>
   );
 }

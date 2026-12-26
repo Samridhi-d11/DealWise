@@ -1,12 +1,47 @@
 import { z } from 'zod';
 import { addressText, hasLetter, hasLetterOrNumber, placeName } from './text';
+
 export const types = ['Home', 'Office', 'Other'] as const;
 export const typeIds = { Home: 1, Office: 2, Other: 3 } as const;
-export const states =
-  'Andaman and Nicobar Islands|Andhra Pradesh|Arunachal Pradesh|Assam|Bihar|Chandigarh|Chhattisgarh|Dadra and Nagar Haveli and Daman and Diu|Delhi|Goa|Gujarat|Haryana|Himachal Pradesh|Jammu and Kashmir|Jharkhand|Karnataka|Kerala|Ladakh|Lakshadweep|Madhya Pradesh|Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Puducherry|Punjab|Rajasthan|Sikkim|Tamil Nadu|Telangana|Tripura|Uttar Pradesh|Uttarakhand|West Bengal'.split(
-    '|',
-  );
-// Postal data can spell a state another way. An unrecognised name returns '' so the shopper chooses.
+export const states = [
+  'Andaman and Nicobar Islands',
+  'Andhra Pradesh',
+  'Arunachal Pradesh',
+  'Assam',
+  'Bihar',
+  'Chandigarh',
+  'Chhattisgarh',
+  'Dadra and Nagar Haveli and Daman and Diu',
+  'Delhi',
+  'Goa',
+  'Gujarat',
+  'Haryana',
+  'Himachal Pradesh',
+  'Jammu and Kashmir',
+  'Jharkhand',
+  'Karnataka',
+  'Kerala',
+  'Ladakh',
+  'Lakshadweep',
+  'Madhya Pradesh',
+  'Maharashtra',
+  'Manipur',
+  'Meghalaya',
+  'Mizoram',
+  'Nagaland',
+  'Odisha',
+  'Puducherry',
+  'Punjab',
+  'Rajasthan',
+  'Sikkim',
+  'Tamil Nadu',
+  'Telangana',
+  'Tripura',
+  'Uttar Pradesh',
+  'Uttarakhand',
+  'West Bengal',
+];
+// Postal data can spell a state another way.
 const renamed: Record<string, string> = {
   pondicherry: 'puducherry',
   orissa: 'odisha',
@@ -16,6 +51,7 @@ const renamed: Record<string, string> = {
   'dadra and nagar haveli': 'dadra and nagar haveli and daman and diu',
   'daman and diu': 'dadra and nagar haveli and daman and diu',
 };
+// An unrecognised name returns '' so the shopper chooses.
 export function matchState(name: string) {
   const plain = name.trim().toLowerCase().replaceAll('&', 'and').replace(/^the /, '');
   return states.find((state) => state.toLowerCase() === (renamed[plain] ?? plain)) ?? '';

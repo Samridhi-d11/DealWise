@@ -1,12 +1,13 @@
 import axios, { isAxiosError } from 'axios';
-import { httpClient } from '@/shared/api/httpClient';
+import { httpClient, REQUEST_TIMEOUT_MS } from '@/shared/api/httpClient';
 import type { Profile } from '../sessionSlice';
 import type { Credentials } from '../validation/login';
 
-const options = { headers: { 'X-DealWise': '1' } };
+// The server requires this header, which another site cannot add without permission.
+export const sessionRequest = { headers: { 'X-DealWise': '1' } };
 export const protectedApi = axios.create({
   baseURL: httpClient.defaults.baseURL ?? '/',
-  timeout: httpClient.defaults.timeout ?? 10000,
+  timeout: REQUEST_TIMEOUT_MS,
 });
 // Session binding only. The server authenticates and validates the JWT.
 function sessionId(bearer: unknown): unknown {
@@ -14,20 +15,28 @@ function sessionId(bearer: unknown): unknown {
   const part = bearer.split('.')[1];
   if (!part) return;
   try {
-    const data: unknown = JSON.parse(atob(part.replaceAll('-', '+').replaceAll('_', '/')));
-    if (data && typeof data === 'object' && 'sid' in data) return data.sid;
-    return undefined;
+    const claims: unknown = JSON.parse(atob(part.replaceAll('-', '+').replaceAll('_', '/')));
+    if (claims && typeof claims === 'object' && 'sid' in claims) return claims.sid;
+    return;
   } catch {
+    // An unreadable token has no session id, and matchesSession then refuses to repeat a write.
     return;
   }
 }
+// Tells the other tabs that this browser logged out.
+export const SESSION_CHANNEL = 'dealwise-auth';
+
 let generation = 0;
 let access: string | undefined;
 let renewal: Promise<void> | undefined;
 
-async function issue(path: 'login' | 'refresh', data?: Credentials) {
+async function issue(path: 'login' | 'refresh', credentials?: Credentials) {
   const started = generation;
-  const response = await httpClient.post<{ accessToken: string }>('auth/' + path, data, options);
+  const response = await httpClient.post<{ accessToken: string }>(
+    'auth/' + path,
+    credentials,
+    sessionRequest,
+  );
   if (started !== generation) throw new axios.CanceledError();
   access = response.data.accessToken;
 }
@@ -94,6 +103,6 @@ export function forget() {
 
 export async function logout() {
   if (renewal) await renewal.catch(forget);
-  await httpClient.post('auth/logout', null, options);
+  await httpClient.post('auth/logout', null, sessionRequest);
   forget();
 }

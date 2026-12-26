@@ -22,10 +22,10 @@ export function EditDetails({ user, cancel, saved }: Props) {
   const { isSubmitting, errors } = form.formState;
   const [name, mobile] = useWatch({ control: form.control, name: ['fullName', 'mobile'] });
   const unchanged = name.trim() === user.fullName && mobile.trim() === user.mobile;
-  async function submit(data: Details) {
+  async function submit(details: Details) {
     if (unchanged || isSubmitting) return;
     try {
-      const updated = await saveDetails(data, user);
+      const updated = await saveDetails(details, user);
       dispatch(signedIn(updated));
       saved();
     } catch (error) {

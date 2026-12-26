@@ -1,5 +1,7 @@
 // Dates travel as "YYYY-MM-DD" text, so no time zone can move them to another day.
-const DAY = 86_400_000;
+export const DAY_MS = 86_400_000;
+const DAYS_IN_WEEK = 7;
+const MOST_WEEKS = 6;
 const parse = (iso: string) => new Date(`${iso}T00:00:00Z`);
 const print = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -14,7 +16,7 @@ export function todayInIndia() {
 }
 
 export function addDays(iso: string, count: number) {
-  return print(new Date(parse(iso).getTime() + count * DAY));
+  return print(new Date(parse(iso).getTime() + count * DAY_MS));
 }
 
 // Keeps the day where it can, so 31 January plus one month is the last day of February.
@@ -28,8 +30,14 @@ export function addMonths(iso: string, count: number) {
 
 // Whole weeks from Monday that cover the month of the given day.
 export function monthGrid(iso: string) {
-  const first = `${iso.slice(0, 7)}-01`;
-  const start = addDays(first, -((parse(first).getUTCDay() + 6) % 7));
-  const days = Array.from({ length: 42 }, (_, index) => addDays(start, index));
-  return days.slice(35).some((day) => day.startsWith(iso.slice(0, 7))) ? days : days.slice(0, 35);
+  const month = iso.slice(0, 7);
+  const first = `${month}-01`;
+  // Sunday is day 0, so it counts as the last day of the week before.
+  const start = addDays(first, -((parse(first).getUTCDay() + DAYS_IN_WEEK - 1) % DAYS_IN_WEEK));
+  const days = Array.from({ length: MOST_WEEKS * DAYS_IN_WEEK }, (_, index) =>
+    addDays(start, index),
+  );
+  const fiveWeeks = days.slice(0, -DAYS_IN_WEEK);
+  const lastWeek = days.slice(-DAYS_IN_WEEK);
+  return lastWeek.some((day) => day.startsWith(month)) ? days : fiveWeeks;
 }

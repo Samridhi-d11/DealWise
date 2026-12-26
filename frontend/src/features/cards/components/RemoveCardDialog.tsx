@@ -1,5 +1,4 @@
-import { Button } from '@/shared/components/ui/button';
-import { Dialog } from '@/shared/components/ui/Dialog';
+import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog';
 import { failure, type Product, type Saved, useRemoveCardMutation } from '../api/cardsApi';
 type Props = {
   card: Saved;
@@ -19,19 +18,15 @@ export function RemoveCardDialog({ card, product, close, done }: Props) {
     if (!result.error) done('Card removed.');
   }
   return (
-    <Dialog title="Remove card?" busy={isLoading} close={close}>
-      <div className="modal-body">
-        Remove {cardName(card, product)} from your cards?
-        {error && <p role="alert">{failure(error)}</p>}
-      </div>
-      <div className="modal-actions">
-        <Button variant="outline" onClick={close} disabled={isLoading}>
-          Cancel
-        </Button>
-        <Button className="danger" onClick={() => void confirm()} disabled={isLoading}>
-          Remove card
-        </Button>
-      </div>
-    </Dialog>
+    <ConfirmDialog
+      title="Remove card?"
+      action="Remove card"
+      busy={isLoading}
+      problem={error && failure(error)}
+      close={close}
+      confirm={confirm}
+    >
+      Remove {cardName(card, product)} from your cards?
+    </ConfirmDialog>
   );
 }

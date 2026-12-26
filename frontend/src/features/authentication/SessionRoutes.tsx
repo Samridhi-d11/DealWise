@@ -1,12 +1,11 @@
-import { lazy, useEffect, useState, type ReactNode } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { lazy, useState, type ReactNode } from 'react';
+import { useSelector } from 'react-redux';
 import { Navigate, useLocation } from 'react-router-dom';
-import { isAxiosError } from 'axios';
 import type { RootState } from '@/app/store/store';
 import { AppShell } from '@/shared/components/shell/AppShell';
 import { Button } from '@/shared/components/ui/button';
-import { profile, forget } from './api/session';
-import { signedIn, signedOut } from './sessionSlice';
+import type { Profile } from './sessionSlice';
+import { useRestoreSession } from './useRestoreSession';
 import { ProfilePage } from '@/features/profile/pages/ProfilePage';
 import { HomePage } from '@/features/home/pages/HomePage';
 import { LogoutButton } from './components/LogoutButton';
@@ -22,38 +21,6 @@ const ListsPage = lazy(() => import('@/features/lists/pages/ListsPage'));
 const WishlistPage = lazy(() => import('@/features/saved/pages/WishlistPage'));
 const HistoryPage = lazy(() => import('@/features/saved/pages/HistoryPage'));
 
-function useRestore() {
-  const dispatch = useDispatch();
-  const [state, setState] = useState<'checking' | 'ready' | 'guest' | 'failed'>('checking');
-  useEffect(() => {
-    let current = true;
-    const channel = new BroadcastChannel('dealwise-auth');
-    channel.onmessage = () => {
-      current = false;
-      forget();
-      dispatch(signedOut());
-      setState('ready');
-    };
-    void profile()
-      .then((user) => {
-        if (current) {
-          dispatch(signedIn(user));
-          setState('ready');
-        }
-      })
-      .catch((error: unknown) => {
-        if (!current) return;
-        dispatch(signedOut());
-        setState(isAxiosError(error) && error.response?.status === 401 ? 'guest' : 'failed');
-      });
-    return () => {
-      current = false;
-      channel.close();
-    };
-  }, [dispatch]);
-  return state;
-}
-
 const pages: Record<string, ReactNode> = {
   '/addresses': <AddressesPage />,
   '/cards': <CardsPage />,
@@ -66,17 +33,13 @@ const pages: Record<string, ReactNode> = {
   '/history': <HistoryPage />,
 };
 
-function arrival(changed: boolean | undefined, back: string | boolean, entry: string) {
-  if (changed) return 'password-changed';
-  if (!back) return null;
-  return { from: back === true ? entry : back };
+// What the login page needs to know: why it opened, or where to go afterwards.
+function loginState(isPasswordChanged: boolean | undefined, from: string | undefined) {
+  if (isPasswordChanged) return 'password-changed';
+  return from ? { from } : null;
 }
 
-function memberPage(
-  pathname: string,
-  user: NonNullable<RootState['session']['profile']>,
-  from = '/home',
-) {
+function memberPage(pathname: string, user: Profile, from = '/home') {
   if (pathname === '/login') return <Navigate to={from} replace />;
   if (pathname === '/profile') return <ProfilePage user={user} />;
   if (pathname === '/home') return <HomePage user={user} />;
@@ -97,7 +60,7 @@ export default function SessionRoutes() {
   const expired = useSelector((state: RootState) => state.session.expired);
   // The page a signed-out visitor asked for, so that logging in can return there.
   const [entry] = useState(() => ({ pathname, from: pathname + search }));
-  const state = useRestore();
+  const state = useRestoreSession();
   if (state === 'checking')
     return (
       <p className="p-10" role="status">
@@ -121,6 +84,7 @@ export default function SessionRoutes() {
     );
   if (pathname === '/login') return <LoginPage />;
   // Remember the page when the session ended, or when a signed-out visitor asked for it.
-  const back = expired ? pathname + search : state === 'guest' && pathname === entry.pathname;
-  return <Navigate to="/login" replace state={arrival(changed, back, entry.from)} />;
+  const asked = state === 'guest' && pathname === entry.pathname ? entry.from : undefined;
+  const back = expired ? pathname + search : asked;
+  return <Navigate to="/login" replace state={loginState(changed, back)} />;
 }

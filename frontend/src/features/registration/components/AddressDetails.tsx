@@ -5,7 +5,7 @@ import { Field } from '@/shared/components/Field';
 export function AddressDetails() {
   return (
     <div className="dw-fields">
-      <AddressLines />{' '}
+      <AddressLines />
       <Field
         name="city"
         label="City"

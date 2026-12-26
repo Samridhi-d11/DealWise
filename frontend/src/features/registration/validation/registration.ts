@@ -1,5 +1,5 @@
 import { addressFields } from '@/shared/validation/address';
-import { email, fullName, mobile, password } from '@/shared/validation/account';
+import { email, fullName, mobile, password, passwordsMatch } from '@/shared/validation/account';
 import { z } from 'zod';
 
 export const personalFields = [
@@ -17,11 +17,6 @@ const personal = z
     password,
     confirmPassword: z.string().min(1, 'Confirm your password.'),
   })
-  .refine((v) => v.password === v.confirmPassword, {
-    path: ['confirmPassword'],
-    message: 'Passwords do not match.',
-    // Shown as soon as both are typed, even while other fields still need work.
-    when: ({ value }) => Boolean((value as { confirmPassword?: string }).confirmPassword),
-  });
+  .refine((fields) => fields.password === fields.confirmPassword, passwordsMatch);
 export const schema = personal.and(addressFields);
 export type Registration = z.infer<typeof schema>;

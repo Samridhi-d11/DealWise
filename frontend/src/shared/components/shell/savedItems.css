@@ -1,0 +1,77 @@
+/* Saved lists, bank cards, memberships and wishlist entries. */
+.dw-list-card svg {
+  color: var(--primary);
+}
+.dw-card-item .dw-list-budget {
+  margin-top: 18px;
+  color: var(--foreground);
+  font-weight: 650;
+}
+.dw-saved-card {
+  padding: 12px;
+}
+.dw-saved-card footer {
+  padding: 14px 6px 4px;
+}
+.dw-card-item .dw-bank h2 {
+  margin: 0;
+}
+.dw-card-item .dw-bank p {
+  color: inherit;
+}
+.dw-card-item.dw-pass {
+  overflow: hidden;
+}
+.dw-pass h2 {
+  padding-bottom: 4px;
+}
+.dw-pass footer {
+  position: relative;
+  margin-top: 26px;
+  border-top: 2px dashed var(--field);
+}
+.dw-pass footer::before,
+.dw-pass footer::after {
+  position: absolute;
+  top: -14px;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--background);
+  content: '';
+}
+.dw-pass footer::before {
+  left: -38px;
+}
+.dw-pass footer::after {
+  right: -38px;
+}
+.dw-pass[data-active='false'] .dw-badge {
+  background: #fbe3d2;
+  color: #7c3a0b;
+}
+.dw-wish > div {
+  flex: 1;
+}
+.dw-wish svg {
+  color: #c4472f;
+}
+.dw-wish a {
+  display: block;
+  margin-top: 12px;
+  font-size: 21px;
+  font-weight: 700;
+}
+.dw-card-item .dw-wish-price {
+  margin-top: 14px;
+  color: var(--foreground);
+  font-weight: 600;
+}
+.dw-wish > button {
+  align-self: start;
+  margin-top: 18px;
+}
+.dw-wish button svg {
+  color: inherit;
+}

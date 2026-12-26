@@ -15,10 +15,10 @@ export function ChangePassword({ cancel }: { cancel: () => void }) {
     resolver: zodResolver(passwordSchema),
   });
   const { errors, isSubmitting } = form.formState;
-  async function submit(data: PasswordFields) {
+  async function submit(fields: PasswordFields) {
     if (isSubmitting) return;
     try {
-      await changePassword(data);
+      await changePassword(fields);
       form.reset();
       endSession(true);
     } catch (error) {

@@ -1,4 +1,5 @@
-// The same patterns are in backend/src/DealWise.Application/Validation/TextPatterns.cs. Change both together.
+// The same patterns are in backend/src/DealWise.Application/Validation/TextPatterns.cs.
+// Change both together.
 // The two joiners (200C and 200D) are invisible characters that Indian scripts need inside words.
 export const personName = /^(?:[\p{L}\p{M} .'’-]|\u200C|\u200D)*$/u;
 export const placeName = /^(?:[\p{L}\p{M} .,'’&()/-]|\u200C|\u200D)*$/u;
@@ -15,4 +16,6 @@ export function mobileDigits(text: string) {
     .slice(0, 10);
 }
 export const pinDigits = (text: string) => text.replace(/\D/g, '').slice(0, 6);
-export const searchable = (query: string) => query.length >= 3 && hasLetterOrNumber.test(query);
+export const MIN_QUERY_LENGTH = 3;
+export const isSearchable = (query: string) =>
+  query.length >= MIN_QUERY_LENGTH && hasLetterOrNumber.test(query);

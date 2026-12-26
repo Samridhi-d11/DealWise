@@ -1,7 +1,8 @@
 import { useForm } from 'react-hook-form';
-import { Button } from '@/shared/components/ui/button';
 import { hasLetterOrNumber, singleLine } from '@/shared/validation/text';
 import { Drawer } from '@/shared/components/ui/Drawer';
+import { DrawerActions } from '@/shared/components/ui/DrawerActions';
+import { MAX_RUPEES } from '@/shared/utils/money';
 import { useListsQuery, useSaveListMutation, type ListInput } from '../api/listsApi';
 import { listFailure } from '../api/listFailure';
 
@@ -18,7 +19,7 @@ const initial = (list: Props['list']) => ({
 
 // The server keeps paise, so a third decimal would be rounded without saying so.
 const validBudget = (value: string) =>
-  /^\d+(\.\d{1,2})?$/.test(value) && Number(value) >= 1 && Number(value) <= 10_000_000;
+  /^\d+(\.\d{1,2})?$/.test(value) && Number(value) >= 1 && Number(value) <= MAX_RUPEES;
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
@@ -77,14 +78,7 @@ export function ListDrawer({ list, close, done }: Props) {
           <p>The budget covers what you pay today. Later rewards don’t count towards it.</p>
           {error && <p role="alert">{listFailure(error)}</p>}
         </div>
-        <div className="modal-actions">
-          <Button type="button" variant="outline" disabled={isLoading} onClick={close}>
-            Cancel
-          </Button>
-          <Button type="submit" disabled={isLoading}>
-            {isLoading ? 'Saving…' : 'Save list'}
-          </Button>
-        </div>
+        <DrawerActions label="Save list" busy={isLoading} cancel={close} />
       </form>
     </Drawer>
   );

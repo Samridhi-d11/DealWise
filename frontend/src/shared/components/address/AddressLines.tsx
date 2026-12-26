@@ -2,7 +2,6 @@ import { Field } from '@/shared/components/Field';
 export function AddressLines() {
   return (
     <>
-      {' '}
       <Field
         name="addressLine1"
         label="Address line 1"

@@ -26,9 +26,9 @@ export function LoginPage() {
     register,
     formState: { errors, isSubmitting },
   } = form;
-  async function submit(data: Credentials) {
+  async function submit(credentials: Credentials) {
     try {
-      dispatch(signedIn(await login(data)));
+      dispatch(signedIn(await login(credentials)));
     } catch (error) {
       form.setError('root', { message: failure(error) });
     }
@@ -91,7 +91,10 @@ export function LoginPage() {
 function failure(error: unknown) {
   const status = isAxiosError(error) ? error.response?.status : undefined;
   if (status === 401)
-    return 'Invalid email or password. After five failed attempts, wait 15 minutes before trying again.';
+    return (
+      'Invalid email or password. ' +
+      'After five failed attempts, wait 15 minutes before trying again.'
+    );
   if (status === 429) return 'Too many attempts. Wait a minute and try again.';
   return 'Unable to log in. Please try again.';
 }

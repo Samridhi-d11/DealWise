@@ -38,8 +38,8 @@ function Options({ values, prompt }: { values: readonly string[]; prompt: string
   return (
     <>
       {prompt && <option value="">{prompt}</option>}
-      {values.map((x) => (
-        <option key={x}>{x}</option>
+      {values.map((option) => (
+        <option key={option}>{option}</option>
       ))}
     </>
   );

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { BackLink } from '@/shared/components/shell/BackLink';
-import { Button } from '@/shared/components/ui/button';
+import { RetryNotice } from '@/shared/components/RetryNotice';
 import { useLazyBenefitsQuery, useMerchantsQuery, type CardEstimate } from '../api/benefitsApi';
 import { BenefitForm } from '../components/BenefitForm';
 import { EstimateCard } from '../components/EstimateCard';
@@ -19,12 +19,11 @@ export default function BenefitsPage() {
         </p>
         {stores.isLoading && <p role="status">Loading stores…</p>}
         {stores.isError && (
-          <div role="alert" className="profile-body">
-            Couldn’t load stores.{' '}
-            <Button variant="outline" onClick={() => void stores.refetch()}>
-              Retry
-            </Button>
-          </div>
+          <RetryNotice
+            message="Couldn’t load stores."
+            retry={stores.refetch}
+            className="profile-body"
+          />
         )}
         {stores.data && (
           <BenefitForm
