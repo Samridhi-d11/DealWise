@@ -49,6 +49,6 @@ public sealed class PlanBasket(IListStore lists, ISavingsReader reader, IWalletR
             lines.Select(l => new PlannedItem(l.item.Product, l.item.Variant, l.Quantity, l.price.Price, l.price.Url)).ToArray(),
             order.Order.Goods, order.Order.Delivery, order.Plan.Payable, order.Plan.Effective,
             view.CardFor(order.Plan), PlanSteps.Describe(order.Plan), view.MembershipsFor(order.MerchantId, order.Plan),
-            lines.All(l => l.price.IsComplete));
+            lines.All(l => l.price.IsComplete), PlanSteps.UnvaluedPoints(order.Plan));
     }
 }

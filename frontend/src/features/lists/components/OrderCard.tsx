@@ -1,5 +1,6 @@
 import { GiftCardLink } from '@/shared/components/GiftCardLink';
 import { MembershipNote } from '@/shared/components/MembershipNote';
+import { UnvaluedPoints } from '@/shared/components/UnvaluedPoints';
 import { formatMoney } from '@/shared/utils/money';
 import type { PlannedOrder } from '../api/planApi';
 
@@ -63,6 +64,7 @@ export function OrderCard({ order }: { order: PlannedOrder }) {
           Enter coupon <strong>{code}</strong> at checkout.
         </p>
       )}
+      <UnvaluedPoints points={order.unvaluedPoints} />
     </li>
   );
 }

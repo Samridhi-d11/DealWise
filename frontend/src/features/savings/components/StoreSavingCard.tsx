@@ -1,6 +1,7 @@
 import { GiftCardLink } from '@/shared/components/GiftCardLink';
 import { MembershipNote } from '@/shared/components/MembershipNote';
 import { PriceSplit } from '@/shared/components/PriceSplit';
+import { UnvaluedPoints } from '@/shared/components/UnvaluedPoints';
 import { formatMoney } from '@/shared/utils/money';
 import type { StoreSaving } from '../api/savingsApi';
 
@@ -67,11 +68,7 @@ export function StoreSavingCard({ store, best }: { store: StoreSaving; best: boo
           Enter coupon <strong>{code}</strong> at checkout.
         </p>
       )}
-      {store.unvaluedPoints !== null && (
-        <p className="mt-1 text-sm">
-          You could also earn {store.unvaluedPoints} points. Their value isn’t confirmed.
-        </p>
-      )}
+      <UnvaluedPoints points={store.unvaluedPoints} />
     </li>
   );
 }

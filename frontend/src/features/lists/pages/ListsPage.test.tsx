@@ -20,6 +20,7 @@ const order = {
   deliveryConfirmed: true,
   memberships: [{ name: 'Amazon Prime', applied: true }],
   card: 'Daily',
+  unvaluedPoints: 1200,
   items: [{ ...phone, unitPrice: 42999, url: 'https://www.amazon.in/dp/B0TEST0001' }],
   steps: [
     { ...step, kind: 'Coupon', title: '₹500 off', amount: 500, couponCode: 'SAVE500' },
@@ -91,6 +92,7 @@ test('Shows a split plan with today’s payment apart from later rewards', async
   const amazon = within(screen.getByRole('heading', { name: 'Amazon' }).closest('li')!);
   expect(amazon.getByText('Pay today').nextSibling).toHaveTextContent('₹42,499');
   expect(amazon.getByText('SAVE500')).toBeVisible();
+  expect(amazon.getByText(/earn 1,200 points\. Their value isn’t confirmed/)).toBeVisible();
   expect(amazon.getByText('Amazon Prime')).toBeVisible();
   expect(amazon.getByText('Effective price').nextSibling).toHaveTextContent('₹40,499');
   expect(screen.queryByText(/a cheaper one may exist/)).not.toBeInTheDocument();

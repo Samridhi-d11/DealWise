@@ -17,6 +17,7 @@ const order = z.object({
   effective: z.number(),
   memberships: z.object({ name: z.string(), applied: z.boolean() }).array(),
   card: z.string().nullable(),
+  unvaluedPoints: z.number().nullable(),
   deliveryConfirmed: z.boolean(),
   items: z
     .object({
