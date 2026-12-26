@@ -79,6 +79,16 @@ public sealed class VariantMatcherTests
     [InlineData("OnePlus Nord 4", "OnePlus Nord CE 4")]
     [InlineData("Redmi 13", "Redmi Note 13")]
     [InlineData("Realme GT 6", "Realme GT Neo 6")]
+    [InlineData("Moto G85", "Motorola Moto G85 Power 5G")]
+    [InlineData("Galaxy Watch 8", "Samsung Galaxy Watch 8 Classic")]
+    [InlineData("Vivo V50", "Vivo V50 e")]
+    [InlineData("Nothing Phone 3", "Nothing Phone (3) a")]
+    [InlineData("OnePlus 13", "OnePlus 13 R")]
+    [InlineData("AirPods Pro", "Charging Case for Apple AirPods Pro")]
+    [InlineData("AirPods Pro", "Silicone Cover for AirPods Pro with Charging Case")]
+    [InlineData("iPhone 16", "Matte Skin for iPhone 16")]
+    [InlineData("iPhone 16 128GB Ultramarine", "Apple iPhone 16 (Teal, 128 GB)")]
+    [InlineData("Dove Soap 100g pack of 2", "Dove Soap 100g x 4")]
     public void Accessories_and_sibling_models_are_other_products(string query, string title) =>
         Assert.Equal(VariantMatch.Different, VariantMatcher.Compare(ProductText.Parse(query), ProductText.Parse(title)));
 
@@ -88,6 +98,16 @@ public sealed class VariantMatcherTests
     [InlineData("Samsung Galaxy S25", "Samsung Galaxy S25 for Gaming, Samsung Galaxy AI S25")]
     [InlineData("Samsung Galaxy S25 cover", "Samsung Galaxy S25 Covers")]
     [InlineData("Adidas Tee XL", "Adidas Tee XL")]
+    [InlineData("iPhone 16 128GB", "Apple iPhone 16 128GB (Without Charger)")]
+    [InlineData("Galaxy S25", "Samsung Galaxy S25 without Adapter and Cable, 50MP Camera")]
+    [InlineData("AirPods Pro", "Apple AirPods Pro with MagSafe Charging Case (USB-C)")]
+    [InlineData("AirPods Pro", "Apple AirPods Pro with MagSafe Case")]
+    [InlineData("boAt Airdopes 141", "boAt Airdopes 141 Earbuds with 42H Playtime, Charging Case")]
+    [InlineData("Minimalist Serum 30ml", "Minimalist Serum for Oily Skin 30 ml")]
+    [InlineData("Vivo V50e", "Vivo V50 e")]
+    [InlineData("Moto G85 Power", "Motorola Moto G85 Power")]
+    [InlineData("Orbit X2", "Orbit X2 Power Bank")]
+    [InlineData("Galaxy S25 Black", "Samsung Galaxy S25 Midnight Black")]
     public void The_named_product_still_matches(string query, string title) =>
         Assert.Equal(VariantMatch.Exact, VariantMatcher.Compare(ProductText.Parse(query), ProductText.Parse(title)));
 
@@ -128,8 +148,29 @@ public sealed class VariantMatcherTests
     [InlineData("Kesar Almonds 1000 gm", "1 kg")]
     [InlineData("Kesar Almonds 0.25 kg", "250 g")]
     [InlineData("Kesar Almonds 200 grams", "200 g")]
+    [InlineData("Orbit Water Bottle 1,500 ml", "1.5 l")]
+    [InlineData("Dell Laptop 32 GB DDR5 RAM 1 TB SSD", "32 GB RAM · 1 TB")]
+    [InlineData("Dell Laptop 32GB LPDDR5X 1TB SSD", "32 GB RAM · 1 TB")]
+    [InlineData("Nike Shoes 9 UK", "Size 9")]
+    [InlineData("Nike Shoes India 10 UK 9", "Size 9")]
+    [InlineData("Colgate Toothpaste 200g x 2", "200 g · Pack of 2")]
+    [InlineData("Colgate Toothpaste 2 x 200 g", "200 g · Pack of 2")]
+    [InlineData("Colgate Toothpaste (Pack of 2 x 200 g)", "200 g · Pack of 2")]
+    [InlineData("Colgate Toothpaste 200g, Twin Pack", "200 g · Pack of 2")]
+    [InlineData("Dove Soap 100g (Buy 4 Get 1 Free)", "100 g · Pack of 5")]
+    [InlineData("Orbit X2 Mint", "Mint")]
+    [InlineData("iPhone 16 128 GB, Ultramarine", "Ultramarine · 128 GB")]
+    [InlineData("iPhone 16 Pro Natural Titanium", "Natural Titanium")]
+    [InlineData("iPhone 6 Rose Gold", "Rose Gold")]
     public void Sizes_read_the_same_in_every_spelling(string title, string label) =>
         Assert.Equal(label, ProductText.Parse(title).Attributes.Label);
+
+    [Fact]
+    public void Named_colours_are_offered_as_a_choice()
+    {
+        ProductText[] titles = [ProductText.Parse("iPhone 16 Ultramarine"), ProductText.Parse("iPhone 16 Teal")];
+        Assert.Equal(["Teal", "Ultramarine"], VariantMatcher.Choices(ProductText.Parse("iPhone 16"), titles).Select(c => c.Label));
+    }
 
     [Fact]
     public void A_plus_in_the_model_name_is_kept()

@@ -34,7 +34,7 @@ public sealed record VariantAttributes(IReadOnlyDictionary<string, string> Value
         Memory => value + " RAM",
         Size => "Size " + value,
         Pack => "Pack of " + value,
-        Colour => string.Join(' ', value.Split(' ').Select(word => char.ToUpperInvariant(word[0]) + word[1..])),
+        Colour => string.Join(' ', value.Split(' ', '-').Select(word => char.ToUpperInvariant(word[0]) + word[1..])),
         _ => value
     };
 }

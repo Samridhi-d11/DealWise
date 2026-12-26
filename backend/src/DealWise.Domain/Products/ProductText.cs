@@ -14,7 +14,11 @@ public sealed partial class ProductText
         "case cover protector charger cable strap skin adapter holder stand tempered compatible replacement bundle combo " +
         "pouch guard bumper bands");
     private static readonly FrozenSet<string> Colours = Words(
-        "black white blue navy icyblue mint silver grey green red pink gold purple yellow orange beige brown violet lavender cream teal maroon olive coral graphite");
+        "black white blue navy icyblue mint silver grey green red pink gold purple yellow orange beige brown violet lavender cream teal maroon olive coral graphite rose-gold");
+    // Colours with their own name. Next to a plain colour, as in "Midnight Black", the plain one counts.
+    private static readonly FrozenSet<string> Shades = Words(
+        "ultramarine midnight starlight obsidian porcelain cyan turquoise magenta indigo burgundy khaki champagne bronze " +
+        "ivory natural-titanium desert-titanium");
     // Kinds of product, not names. More can be added as shoppers need them.
     private static readonly FrozenSet<string> Kinds = Words(
         "lipstick lipsticks lipbalm lip lips balm gloss liner kajal eyeliner mascara foundation concealer compact makeup " +
@@ -94,7 +98,9 @@ public sealed partial class ProductText
     {
         var lower = text.ToLowerInvariant().Replace("gray", "grey", StringComparison.Ordinal);
         var found = new Dictionary<string, string>();
-        var remaining = " " + Separators().Replace(ShortMemory().Replace(lower, "$1 gb "), " ") + " ";
+        var remaining = " " + Separators().Replace(
+            ThousandsComma().Replace(ShortMemory().Replace(lower, "$1 gb "), "$1"), " ") + " ";
+        remaining = TitlePhrases.Simplify(remaining);
         // "5G" is a mobile network. "5 g" with a space is a weight. A 5G phone also lists the older networks.
         var networks = MobileNetwork().Matches(remaining).Select(m => m.Groups[1].Value).ToArray();
         if (networks.Contains("5")) found[VariantAttributes.Network] = "5G";
@@ -105,18 +111,22 @@ public sealed partial class ProductText
         remaining = PlusSuffix().Replace(remaining, "$1 plus ");
         remaining = Take(remaining, PackSize(), found, VariantAttributes.Pack, m => Number(Group(m)));
         remaining = Take(remaining, ShoeSize(), found, VariantAttributes.Size, m => Number(Group(m)));
+        if (!found.ContainsKey(VariantAttributes.Size))
+            remaining = Take(remaining, SizeBeforeUk(), found, VariantAttributes.Size, m => Number(Group(m)));
         remaining = Take(remaining, MemorySize(), found, VariantAttributes.Memory, m => Group(m) + " GB");
         remaining = TakeLargeMemory(remaining, found);
         remaining = Take(remaining, Capacity(), found, null, m => CapacityOf(Group(m), m.Groups[2].Value));
         remaining = Take(remaining, Volume(), found, VariantAttributes.Quantity, m => Amount(Group(m), m.Groups[2].Value));
 
         var words = Edges().Replace(remaining, " ").Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        var colours = words.Where(Colours.Contains).Distinct().Order(StringComparer.Ordinal).ToArray();
+        var plain = words.Any(Colours.Contains) ? Colours : Shades;
+        var colours = words.Where(plain.Contains).Distinct().Order(StringComparer.Ordinal).ToArray();
         if (colours.Length > 0) found[VariantAttributes.Colour] = string.Join(' ', colours);
-        // XL is a phone edition only next to Pro. Elsewhere it is a clothing size.
-        var isPro = words.Contains("pro");
-        words = words.Select(w => Marker(w, isPro) ?? w).ToArray();
-        var markers = words.Where(w => Marker(w, isPro) is not null).ToFrozenSet();
+        // Some words are an edition only in one place: "Power" after a model number, and XL next to "Pro".
+        var editions = Siblings().Matches(remaining).Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
+        if (words.Contains("pro")) editions.Add("xl");
+        words = words.Select(w => Marker(w, editions) ?? w).ToArray();
+        var markers = words.Where(w => Marker(w, editions) is not null).ToFrozenSet();
         var split = Array.IndexOf(words, "for");
         var fitting = split < 0 ? Fitting.None : new Fitting(ModelWords(words[..split]), ModelWords(words[split..]));
         return new ProductText(words.Where(w => markers.Contains(w) || IsName(w)).Distinct().ToArray(), markers, fitting,
@@ -125,12 +135,12 @@ public sealed partial class ProductText
         string[] ModelWords(string[] part) => part.Where(w => !markers.Contains(w) && IsName(w)).ToArray();
     }
 
-    private static bool IsName(string word) => !Colours.Contains(word) && !Noise.Contains(word);
+    private static bool IsName(string word) => !Colours.Contains(word) && !Shades.Contains(word) && !Noise.Contains(word);
 
     // Accessories count in the plural too, so "covers" is read as "cover".
-    private static string? Marker(string word, bool isPro)
+    private static string? Marker(string word, HashSet<string> editions)
     {
-        if (Editions.Contains(word) || (isPro && word == "xl")) return word;
+        if (Editions.Contains(word) || editions.Contains(word)) return word;
         string[] forms = [word, word.EndsWith('s') ? word[..^1] : word, word.EndsWith("es", StringComparison.Ordinal) ? word[..^2] : word];
         return forms.FirstOrDefault(Accessories.Contains);
     }
@@ -197,7 +207,11 @@ public sealed partial class ProductText
     [GeneratedRegex(@"(?<=\s)([a-z]*\d+[a-z]*)\s?\+(?=\s)")] private static partial Regex PlusSuffix();
     [GeneratedRegex(@"(?<=\s)(?:(?:pack|set)\sof\s(\d{1,3})|(\d{1,3})\s?(?:pack|pcs|pieces))(?=\s)")] private static partial Regex PackSize();
     [GeneratedRegex(@"(?<=\s)(?:uk|size)\s?(?:uk\s?)?(\d{1,2}(?:\.5)?)(?=\s)")] private static partial Regex ShoeSize();
-    [GeneratedRegex(@"(?<=\s)(\d{1,2})\s?gb\sram(?=\s)")] private static partial Regex MemorySize();
+    [GeneratedRegex(@"(?<=\s)(\d{1,2}(?:\.5)?)\s?uk(?=\s)")] private static partial Regex SizeBeforeUk();
+    [GeneratedRegex(@"(?<![\w.,])(\d{1,2}),(?=\d{3}\s?(?:ml|g|gms?|grams?)\b)")] private static partial Regex ThousandsComma();
+    // A product code has letters and digits. "5000mah" and "30w" are measurements.
+    [GeneratedRegex(@"(?<=\s(?:[a-z]+\d+[a-z]*|\d{1,3})\s)(power|prime|stylus|classic)(?=\s)(?!\s(?:bank|adapter|cable|supply|delivery|saving|button))")] private static partial Regex Siblings();
+    [GeneratedRegex(@"(?<=\s)(\d{1,2})\s?gb\s(?:ram|(?:lp)?ddr\w*(?:\sram)?)(?=\s)")] private static partial Regex MemorySize();
     [GeneratedRegex(@"(?<=\s)(32|36|48|64|96)\s?gb\s(\d{1,4})\s?(gb|tb)(?=\s)")] private static partial Regex LargeMemory();
     [GeneratedRegex(@"(?<=\s)(\d{1,4})\s?(gb|tb)(?=\s)")] private static partial Regex Capacity();
     [GeneratedRegex(@"(?<=\s)(\d{1,5}(?:\.\d{1,3})?)\s?(ml|l|ltrs?|lit(?:re|er)s?|g|gms?|grams?|kgs?)(?=\s)")] private static partial Regex Volume();
