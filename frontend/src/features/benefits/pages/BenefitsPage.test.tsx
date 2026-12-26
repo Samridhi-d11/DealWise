@@ -74,7 +74,7 @@ test('Profile links to card benefits', async () => {
 test('Shows the current rate and suggests Prime separately', async () => {
   const { api } = await check([card]);
   expect(await screen.findByRole('heading', { name: '₹300' })).toBeVisible();
-  expect(screen.getByText(/₹500 with Amazon Prime/)).toBeVisible();
+  expect(screen.getByText(/₹500 with Amazon Prime\. Add it under Memberships/)).toBeVisible();
   expect(api.mock.calls[1]?.[0]).toMatchObject({
     url: 'benefits',
     params: { merchant: 'AMAZON', amount: 10000 },
@@ -93,13 +93,20 @@ test('Shows caps, unvalued points and missing evidence without inventing money',
     {
       ...card,
       publicId: 'two',
-      estimate: { ...standard, value: null, points: 50 },
+      estimate: {
+        ...standard,
+        value: null,
+        points: 50,
+        maximum: 10000,
+        capPeriod: 'CalendarMonth',
+      },
       withMembership: null,
     },
     { ...card, publicId: 'three', status: 'NoVerifiedRate', estimate: null, withMembership: null },
   ]);
   expect(await find(/₹2,000 per statement cycle\. This purchase reaches the limit/)).toBeVisible();
   expect(screen.getByRole('heading', { name: '50 points, value unconfirmed' })).toBeVisible();
+  expect(screen.getByText('Limited to 10,000 points per calendar month.')).toBeVisible();
   expect(screen.getByText(/don’t have a verified rate/)).toBeVisible();
 });
 test('Rejects invalid amounts without a request', async () => {

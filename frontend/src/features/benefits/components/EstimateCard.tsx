@@ -10,9 +10,14 @@ const periods: Record<string, string> = {
   CalendarQuarter: 'calendar quarter',
 };
 
+// The limit of a points rate is a number of points, not rupees.
+function limit(rate: Rate, maximum: number) {
+  return rate.points === null ? formatMoney(maximum) : `${maximum.toLocaleString('en-IN')} points`;
+}
+
 function worth(rate: Rate) {
   if (rate.value !== null) return formatMoney(rate.value);
-  return `${rate.points ?? 0} points, value unconfirmed`;
+  return `${(rate.points ?? 0).toLocaleString('en-IN')} points, value unconfirmed`;
 }
 
 function RateDetails({ rate }: { rate: Rate }) {
@@ -24,7 +29,7 @@ function RateDetails({ rate }: { rate: Rate }) {
       </p>
       {rate.maximum !== null && rate.capPeriod !== null && (
         <p>
-          Limited to {formatMoney(rate.maximum)} per {periods[rate.capPeriod] ?? rate.capPeriod}
+          Limited to {limit(rate, rate.maximum)} per {periods[rate.capPeriod] ?? rate.capPeriod}
           {rate.capped && '. This purchase reaches the limit'}.
         </p>
       )}
@@ -75,8 +80,8 @@ export function EstimateCard({ card, most }: Props) {
       )}
       {card.withMembership && (
         <p className="dw-notice text-sm">
-          {worth(card.withMembership)} with {card.withMembership.membership}. Add it under My
-          memberships if you already have it.
+          {worth(card.withMembership)} with {card.withMembership.membership}. Add it under
+          Memberships if you already have it.
         </p>
       )}
     </article>
