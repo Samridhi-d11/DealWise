@@ -58,7 +58,7 @@ test('Reads store pages only when asked and marks offers as unchecked', async ()
   expect(amazon.getByText('Camera').closest('li')).toHaveTextContent('Camera: Disliked');
   expect(amazon.getByText('SAVE250').closest('li')).toHaveTextContent('On orders from ₹5,000.');
   expect(screen.getByText(/hasn’t checked the terms of these offers/)).toBeVisible();
-  expect(screen.getByText('No reviews on this page.')).toBeVisible();
+  expect(screen.getByText('Couldn’t read reviews here.')).toBeVisible();
   expect(screen.getByText('Couldn’t read: Myntra.')).toBeVisible();
   expect(asked()).toBe(1);
 });
@@ -77,7 +77,7 @@ test('Shows buyer reviews when the store has no summary', async () => {
   await user.click(button('Check reviews and offers'));
   expect((await find('Clear sound')).closest('li')).toHaveTextContent('5 out of 5 stars');
   expect(screen.getByText('Stopped working').closest('li')).not.toHaveTextContent('stars');
-  expect(screen.queryByText('No reviews on this page.')).not.toBeInTheDocument();
+  expect(screen.queryByText('Couldn’t read reviews here.')).not.toBeInTheDocument();
 });
 test('Explains missing setup and allows another try', async () => {
   const { user } = start(failed(503, 'insights_disabled'), { ...insights, stores: [] });

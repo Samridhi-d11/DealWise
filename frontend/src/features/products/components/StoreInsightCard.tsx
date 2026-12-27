@@ -11,7 +11,7 @@ export function StoreInsightCard({ store }: { store: StoreInsight }) {
       {reviews ? (
         <Reviews reviews={reviews} />
       ) : (
-        <p className="mt-3 text-sm">No reviews on this page.</p>
+        <p className="mt-3 text-sm">Couldn’t read reviews here.</p>
       )}
       <h5 className="mt-4 text-sm font-semibold">Offers on the page</h5>
       {offers.length ? (
