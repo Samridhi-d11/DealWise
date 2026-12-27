@@ -36,6 +36,17 @@ public sealed class SearchProductsTests
             new Pages(new StorePage(42000, ["Aster N5 5G (Black, 256 GB) (12 GB RAM)"], string.Empty)),
             CutShort))!.Offers);
 
+    // A search for the Airdopes 141 once took the price of the 141 ANC.
+    [Fact]
+    public async Task A_sibling_model_never_gives_its_price()
+    {
+        var source = new Source(1599, "boAt Airdopes 141 ANC TWS in Ear Earbuds with 32 dB ANC, Gunmetal Black");
+        var result = await new SearchProducts(new Catalog(), [source], [], [], TimeProvider.System)
+            .ExecuteAsync("boAt Airdopes 141 black", false, default);
+        Assert.Empty(result!.Offers);
+        Assert.Null(result.VariantId);
+    }
+
     [Fact]
     public async Task Complete_listings_and_open_choices_cost_no_page_read()
     {
