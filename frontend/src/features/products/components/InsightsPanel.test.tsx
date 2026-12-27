@@ -23,6 +23,7 @@ const insights: Insights = {
           { name: 'Battery', sentiment: 'Positive', mentions: 1200, quote: 'Lasts all day' },
           { name: 'Camera', sentiment: 'Negative', mentions: null, quote: null },
         ],
+        buyerReviews: [],
       },
       offers: [
         {
@@ -60,6 +61,23 @@ test('Reads store pages only when asked and marks offers as unchecked', async ()
   expect(screen.getByText('No reviews on this page.')).toBeVisible();
   expect(screen.getByText('Couldn’t read: Myntra.')).toBeVisible();
   expect(asked()).toBe(1);
+});
+test('Shows buyer reviews when the store has no summary', async () => {
+  const reviews = {
+    summary: null,
+    writtenByAi: false,
+    topics: [],
+    buyerReviews: [
+      { stars: 5, text: 'Clear sound' },
+      { stars: null, text: 'Stopped working' },
+    ],
+  };
+  const { user } = start({ ...insights, stores: [{ ...page, merchant: 'Amazon', reviews }] });
+  await find('Reviews and store offers');
+  await user.click(button('Check reviews and offers'));
+  expect((await find('Clear sound')).closest('li')).toHaveTextContent('5 out of 5 stars');
+  expect(screen.getByText('Stopped working').closest('li')).not.toHaveTextContent('stars');
+  expect(screen.queryByText('No reviews on this page.')).not.toBeInTheDocument();
 });
 test('Explains missing setup and allows another try', async () => {
   const { user } = start(failed(503, 'insights_disabled'), { ...insights, stores: [] });

@@ -124,6 +124,9 @@ Only the typed product text is sent to a provider. Accounts, addresses and PIN c
 **Check reviews and offers** runs only when the shopper presses it. It uses one SerpApi credit for the Amazon page,
 one Tavily extraction for up to four other stores and one Gemini request for each of those pages. The answer stays in
 memory for 24 hours, or 15 minutes when a store could not be read. Each account can check five times a minute.
+Up to four buyer reviews from the Amazon page are shown without names, with or without Amazon's summary. The default
+model is `gemini-3.5-flash-lite`, because `gemini-3.8-flash` was often overloaded (503) or too slow on 27 December 2026.
+Some store pages, such as Reliance Digital, load reviews and offers separately, so their text holds none.
 Gemini receives public page text and the typed product name, never links, email addresses or long numbers. Google may
 use free-tier requests to improve its products.
 

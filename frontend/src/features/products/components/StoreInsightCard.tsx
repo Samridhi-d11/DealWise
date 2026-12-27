@@ -1,5 +1,5 @@
 import { formatMoney } from '@/shared/utils/money';
-import type { FoundOffer, ReviewTopic, StoreInsight } from '../api/insightsApi';
+import type { BuyerReview, FoundOffer, ReviewTopic, StoreInsight } from '../api/insightsApi';
 
 const feeling = { Positive: 'Liked', Mixed: 'Mixed views', Negative: 'Disliked' } as const;
 
@@ -38,9 +38,28 @@ function Reviews({ reviews }: { reviews: NonNullable<StoreInsight['reviews']> })
           </span>
         </p>
       )}
-      <ul className="mt-3 grid gap-2 text-sm">
-        {reviews.topics.map((topic) => (
-          <Topic key={topic.name} topic={topic} />
+      {reviews.topics.length > 0 && (
+        <ul className="mt-3 grid gap-2 text-sm">
+          {reviews.topics.map((topic) => (
+            <Topic key={topic.name} topic={topic} />
+          ))}
+        </ul>
+      )}
+      {reviews.buyerReviews.length > 0 && <BuyerReviews reviews={reviews.buyerReviews} />}
+    </>
+  );
+}
+
+function BuyerReviews({ reviews }: { reviews: BuyerReview[] }) {
+  return (
+    <>
+      <h5 className="mt-4 text-sm font-semibold">Some buyer reviews</h5>
+      <ul className="mt-2 grid gap-2 text-sm">
+        {reviews.map((review) => (
+          <li key={review.text}>
+            {review.stars !== null && <strong>{review.stars} out of 5 stars</strong>}
+            <q className="block text-muted-foreground">{review.text}</q>
+          </li>
         ))}
       </ul>
     </>
