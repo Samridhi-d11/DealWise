@@ -24,12 +24,18 @@ public sealed partial class ProductText
             new(Item.Union(other.Item).ToArray(), Host.Union(other.Host).ToArray());
     }
 
+    // A word such as ANC right after a model number names another model there: "Airdopes 141 ANC".
+    // Anywhere else in a title it is only a feature.
+    private sealed record Suffix(string ModelNumber, string Word);
+
     private readonly Fitting _fitting;
     private readonly string[] _named;
+    private readonly Suffix[] _suffixes;
 
-    private ProductText(string[] named, FrozenSet<string> markers, Fitting fitting, VariantAttributes attributes)
+    private ProductText(string[] named, FrozenSet<string> markers, Fitting fitting, Suffix[] suffixes,
+        VariantAttributes attributes)
     {
-        (_named, _fitting, Markers, Attributes) = (named, fitting, markers, attributes);
+        (_named, _fitting, _suffixes, Markers, Attributes) = (named, fitting, suffixes, markers, attributes);
         Model = named.Where(word => !markers.Contains(word)).ToArray();
     }
 
@@ -60,9 +66,15 @@ public sealed partial class ProductText
 
     public string Name => string.Join(' ', _named.Select(DisplayWord));
 
-    // The title is this product, in this edition, and not something made for it.
+    // The title is this product, in this edition, and not a sibling model or something made for it.
     public bool IsNamedBy(ProductText title) =>
-        Model.All(title.Model.Contains) && Markers.SetEquals(title.Markers) && !title.IsMadeFor(this);
+        Model.All(title.Model.Contains) && Markers.SetEquals(title.Markers)
+        && !title.IsSiblingOf(this) && !title.IsMadeFor(this);
+
+    // A search may name the suffix in another place, as in "Airdopes ANC 141".
+    private bool IsSiblingOf(ProductText product) => product._suffixes.Except(_suffixes).Any()
+        || _suffixes.Any(suffix =>
+            product.Model.Contains(suffix.ModelNumber) && !product.Model.Contains(suffix.Word));
 
     private bool IsMadeFor(ProductText product) => _fitting.Item.Length > 0
         && product.Model.All(_fitting.Host.Contains) && !product.Model.All(_fitting.Item.Contains);
@@ -73,10 +85,12 @@ public sealed partial class ProductText
         var agreed = Attributes.Values.Where(v => other.Attributes.Values.GetValueOrDefault(v.Key, v.Value) == v.Value);
         var extra = other.Attributes.Values.Where(v => !Attributes.Values.ContainsKey(v.Key));
         return new ProductText(_named.Union(other._named).ToArray(), Markers.Union(other.Markers).ToFrozenSet(),
-            _fitting.Union(other._fitting), new VariantAttributes(agreed.Concat(extra).ToDictionary()));
+            _fitting.Union(other._fitting), _suffixes.Union(other._suffixes).ToArray(),
+            new VariantAttributes(agreed.Concat(extra).ToDictionary()));
     }
 
-    public ProductText WithAttributes(VariantAttributes attributes) => new(_named, Markers, _fitting, attributes);
+    public ProductText WithAttributes(VariantAttributes attributes) =>
+        new(_named, Markers, _fitting, _suffixes, attributes);
 
     // The order matters: each step sees only what the earlier ones left.
     public static ProductText Parse(string text)
@@ -87,12 +101,17 @@ public sealed partial class ProductText
         var colours = string.Join(' ', ProductWords.ColoursIn(words));
         if (colours.Length > 0) attributes.Found[VariantAttributes.Colour] = colours;
 
-        var editions = EditionsOf(remaining, words);
+        // XL is a size, except next to "Pro".
+        HashSet<string> editions = words.Contains("pro") ? ["xl"] : [];
         words = words.Select(word => ProductWords.Marker(word, editions) ?? word).ToArray();
         var markers = words.Where(word => ProductWords.Marker(word, editions) is not null).ToFrozenSet();
         var named = words.Where(word => markers.Contains(word) || ProductWords.IsName(word)).Distinct().ToArray();
-        return new ProductText(named, markers, Fitting.Read(words, markers), new VariantAttributes(attributes.Found));
+        return new ProductText(named, markers, Fitting.Read(words, markers), SuffixesIn(remaining),
+            new VariantAttributes(attributes.Found));
     }
+
+    private static Suffix[] SuffixesIn(string title) => ModelSuffix().Matches(title)
+        .Select(match => new Suffix(match.Groups["number"].Value, match.Groups["suffix"].Value)).Distinct().ToArray();
 
     // Lower case words between single spaces, which is what the patterns of every later step expect.
     private static string Normalize(string text)
@@ -101,14 +120,6 @@ public sealed partial class ProductText
         lower = ShortMemory().Replace(lower, "$1 gb ");
         lower = ThousandsComma().Replace(lower, "$1");
         return " " + Separators().Replace(lower, " ") + " ";
-    }
-
-    // Some words are an edition only in one place: "Power" after a model number, and XL next to "Pro".
-    private static HashSet<string> EditionsOf(string title, string[] words)
-    {
-        var editions = Siblings().Matches(title).Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
-        if (words.Contains("pro")) editions.Add("xl");
-        return editions;
     }
 
     private static readonly FrozenDictionary<string, string> Spellings = new Dictionary<string, string>
@@ -127,9 +138,11 @@ public sealed partial class ProductText
     [GeneratedRegex(@"(?<![\w.,])(\d{1,2}),(?=\d{3}\s?(?:ml|g|gms?|grams?)\b)")]
     private static partial Regex ThousandsComma();
     // A product code has letters and digits. "5000mah" and "30w" are measurements.
-    [GeneratedRegex(@"(?<=\s(?:[a-z]+\d+[a-z]*|\d{1,3})\s)(power|prime|stylus|classic)(?=\s)"
+    // Spaces are also left where a size or network was taken out, as in "M15 5G Prime".
+    [GeneratedRegex(@"(?<=\s)(?<number>[a-z]+\d+[a-z]*|\d{1,3})\s+"
+        + @"(?<suffix>power|prime|stylus|classic|fusion|elite|anc|gen(?=\s[2-9]\s))(?=\s)"
         + @"(?!\s(?:bank|adapter|cable|supply|delivery|saving|button))")]
-    private static partial Regex Siblings();
+    private static partial Regex ModelSuffix();
     [GeneratedRegex(@"(?<=\s)[.+]+|[.+]+(?=\s)")]
     private static partial Regex Edges();
 }

@@ -17,7 +17,7 @@ public static partial class PageEvidence
         var offers = (claims.Offers ?? []).Select(o => Offer(text, o)).OfType<FoundOffer>()
             .DistinctBy(o => (o.Code, o.Evidence)).Take(MaximumOffers).ToArray();
         // A summary without a single proven topic has nothing behind it.
-        var reviews = topics.Length == 0 ? null : new ReviewSummary(Summary(text, claims.Summary), true, topics);
+        var reviews = topics.Length == 0 ? null : new ReviewSummary(Summary(text, claims.Summary), true, topics, []);
         return new PageInsight(reviews, offers);
     }
 

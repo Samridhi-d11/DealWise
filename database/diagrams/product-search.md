@@ -45,6 +45,8 @@ erDiagram
 
 - Identity comes from the model words, edition words such as Plus or Pro, and colour, RAM, storage, size,
   quantity and pack. Accessories, refurbished items and other editions are rejected.
+- A word such as ANC, Gen 2, Fusion or Prime right after the model number names a sibling model, so "Airdopes 141"
+  never matches "Airdopes 141 ANC". Elsewhere in a title, as in "with 32 dB ANC", it is only a feature.
 - A requested attribute missing from a title makes the listing uncertain. It is shown but never compared.
 - When matches disagree on something the search left open, the user picks a variant first.
 - An offer is ranked only with a known price and delivery charge and when it is not sold out. One offer per

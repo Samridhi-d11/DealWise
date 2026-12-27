@@ -9,7 +9,8 @@ namespace DealWise.Infrastructure.Insights;
 // Treats the response as untrusted. Missing or malformed parts are skipped, because every part is optional.
 internal static partial class AmazonInsightReader
 {
-    private const int MaximumTopics = 6, MaximumOffers = 6, LongestText = 400;
+    private const int MaximumTopics = 6, MaximumOffers = 6, MaximumBuyerReviews = 4,
+        LongestText = 400, HighestStars = 5;
 
     // Null means the response has no product, so the page counts as unread.
     internal static PageInsight? Read(JsonElement root)
@@ -29,8 +30,19 @@ internal static partial class AmazonInsightReader
         var topics = Items(summary, "insights").Concat(Items(reviews, "insights")).Select(Topic).OfType<ReviewTopic>()
             .DistinctBy(t => t.Name).Take(MaximumTopics).ToArray();
         var text = Text(summary, "text");
-        return text is null && topics.Length == 0 ? null : new ReviewSummary(text, false, topics);
+        // Amazon writes a summary only for some products, but most pages show a few reviews.
+        var buyerReviews = Items(reviews, "authors_reviews").Select(BuyerReview).OfType<BuyerReview>()
+            .DistinctBy(r => r.Text).Take(MaximumBuyerReviews).ToArray();
+        return text is null && topics.Length == 0 && buyerReviews.Length == 0
+            ? null : new ReviewSummary(text, false, topics, buyerReviews);
     }
+
+    private static BuyerReview? BuyerReview(JsonElement item) =>
+        (Text(item, "text") ?? Text(item, "title")) is { } text ? new BuyerReview(Stars(item), text) : null;
+
+    private static int? Stars(JsonElement item) =>
+        Child(item, "rating") is { ValueKind: JsonValueKind.Number } rating && rating.TryGetDecimal(out var stars)
+        && stars is >= 1 and <= HighestStars ? (int)stars : null;
 
     private static ReviewTopic? Topic(JsonElement item) =>
         Text(item, "title") is { } name && Enum.TryParse<Sentiment>(Text(item, "sentiment"), true, out var sentiment)

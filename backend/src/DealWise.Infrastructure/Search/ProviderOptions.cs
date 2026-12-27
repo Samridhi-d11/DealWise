@@ -9,7 +9,7 @@ public sealed partial class ProviderOptions
     public int TimeoutSeconds { get; init; } = 8;
 
     // Only AI providers use a model.
-    public string Model { get; init; } = "gemini-3.8-flash";
+    public string Model { get; init; } = "gemini-3.5-flash-lite";
 
     public bool IsValid => !Enabled || (!string.IsNullOrWhiteSpace(ApiKey) && TimeoutSeconds is > 0 and <= 20
         && ModelName().IsMatch(Model));

@@ -39,6 +39,34 @@ public sealed class InsightTests
         Assert.Equal(1, stub.Count);
     }
 
+    // The shape of a live reply for a product that Amazon has not summarised.
+    [Fact]
+    public async Task Amazon_buyer_reviews_are_read_when_there_is_no_summary()
+    {
+        var longReview = new string('a', 500);
+        var stub = new Stub(HttpStatusCode.OK, $$$"""
+            {"product_results":{"rating":4.2,"reviews":14632},
+             "reviews_information":{"summary":{"customer_reviews":{"5 star":62,"1 star":10}},"authors_reviews":[
+               {"title":"Good","text":"Clear sound","rating":5,"author":"Private Name"},
+               {"title":"Title only","rating":1.0},{"text":"Clear sound","rating":5},"broken",{"rating":4},
+               {"text":"Odd stars","rating":9},{"text":"{{{longReview}}}"},{"text":"One too many","rating":3}]}}
+            """);
+        var reviews = (await Amazon(stub).ReadAsync([Phone], default))[Phone.Url].Reviews!;
+        Assert.Equal([new BuyerReview(5, "Clear sound"), new BuyerReview(1, "Title only"),
+            new BuyerReview(null, "Odd stars"), new BuyerReview(null, longReview[..399] + "…")], reviews.BuyerReviews);
+        Assert.Null(reviews.Summary);
+        Assert.Empty(reviews.Topics);
+    }
+
+    [Fact]
+    public async Task An_amazon_page_without_any_review_has_no_reviews()
+    {
+        var stub = new Stub(HttpStatusCode.OK, """
+            {"product_results":{},"reviews_information":{"summary":{"customer_reviews":{}},"authors_reviews":[]}}
+            """);
+        Assert.Null((await Amazon(stub).ReadAsync([Phone], default))[Phone.Url].Reviews);
+    }
+
     [Theory]
     [InlineData(HttpStatusCode.TooManyRequests, "{}")]
     [InlineData(HttpStatusCode.OK, "broken")]
