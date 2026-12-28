@@ -27,11 +27,11 @@ export function AddressDrawer({ address, close, done }: Props) {
   }
   async function submit(values: Values) {
     if (isSubmitting) return;
-    const data = payload(values);
+    const details = payload(values);
     const result = await save(
       address
-        ? { id: address.publicId, data }
-        : { data: { ...data, makeDefault: values.makeDefault } },
+        ? { id: address.publicId, data: details }
+        : { data: { ...details, makeDefault: values.makeDefault } },
     );
     if (result.error) {
       form.setError('root', { message: feedback(result.error) });

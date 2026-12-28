@@ -1,4 +1,6 @@
+using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace DealWise.IntegrationTests;
@@ -28,8 +30,25 @@ public sealed class RequestDiagnosticsTests
         Assert.DoesNotContain("private-marker", string.Join(" ", entry.Values));
     }
 
+    [Fact]
+    public async Task A_server_error_logs_the_failing_line_without_its_message()
+    {
+        var logs = new RequestLogCollector();
+        await using var factory = new TestApiFactory();
+        using var app = factory.WithWebHostBuilder(host => host
+            .ConfigureLogging(logging => logging.AddProvider(logs))
+            .ConfigureServices(services => services.AddControllers()
+                .AddApplicationPart(typeof(TestErrorsController).Assembly)));
+        using var client = app.CreateClient();
+        using var response = await client.GetAsync("/test-errors/failure");
+        var error = Assert.Single(logs.Messages, message => message.Contains("InvalidOperationException"));
+        Assert.Contains(nameof(TestErrorsController), error);
+        Assert.DoesNotContain(logs.Messages, message => message.Contains("private diagnostic"));
+    }
+
     private sealed class RequestLogCollector : ILoggerProvider, ILogger
     {
+        public ConcurrentQueue<string> Messages { get; } = [];
         public TaskCompletionSource<Dictionary<string, object?>> Entry { get; } =
             new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -41,6 +60,7 @@ public sealed class RequestDiagnosticsTests
         public void Log<TState>(LogLevel level, EventId id, TState state, Exception? exception,
             Func<TState, Exception?, string> formatter)
         {
+            Messages.Enqueue(formatter(state, exception) + exception);
             if (state is IEnumerable<KeyValuePair<string, object?>> fields &&
                 fields.Any(pair => pair.Key == "ElapsedMs"))
             {

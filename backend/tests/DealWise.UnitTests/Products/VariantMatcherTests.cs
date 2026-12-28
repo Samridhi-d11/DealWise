@@ -210,6 +210,19 @@ public sealed class VariantMatcherTests
         Assert.False(ProductText.Parse("256gb mint for the").IsUsable);
     }
 
+    [Theory]
+    [InlineData("Stride Dash UK 9", "Stride Dash Running Shoes UK 9", true)]
+    [InlineData("Airdopes 141", "boAt Airdopes 141 Earbuds", true)]
+    [InlineData("Galaxy Buds 3", "Galaxy Buds", false)]
+    [InlineData("Galaxy Buds Core", "Galaxy Buds", false)]
+    [InlineData("Aster N5", "Aster N5 X2", false)]
+    public void A_reworded_search_is_told_from_another_product(string search, string saved, bool expected)
+    {
+        var (one, two) = (ProductText.Parse(search), ProductText.Parse(saved));
+        Assert.Equal(expected, one.IsRewordingOf(two.ProductKey));
+        Assert.Equal(expected, two.IsRewordingOf(one.ProductKey));
+    }
+
     [Fact]
     public void Ranking_skips_unknown_totals_and_repeated_stores()
     {

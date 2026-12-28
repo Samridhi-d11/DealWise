@@ -48,6 +48,8 @@ erDiagram
 - A word such as ANC, Gen 2, Fusion or Prime right after the model number names a sibling model, so "Airdopes 141"
   never matches "Airdopes 141 ANC". Elsewhere in a title, as in "with 32 dB ANC", it is only a feature.
 - A requested attribute missing from a title makes the listing uncertain. It is shown but never compared.
+- The variant is named only from what the priced listings state. A listing that doesn't state the named colour,
+  size or storage is uncertain too, because it may be another variant.
 - When matches disagree on something the search left open, the user picks a variant first.
 - An offer is ranked only with a known price and delivery charge and when it is not sold out. One offer per
   store, three stores at most, and a winner only when two or more stores are ranked.
@@ -55,6 +57,9 @@ erDiagram
 - Links must be HTTPS product pages on an approved domain. Query strings are removed. The API never opens a
   pasted link. It only reads the product name from its address.
 - Observations are append-only. A listing keeps its first matched variant so histories never mix.
+- A search that finds a saved store page with the same attributes, and differs only in general words such as "shoes"
+  or, for a numbered model, in words without a number, is the same product. Its prices
+  join the saved variant.
 
 ## Differences from the logical dictionary
 

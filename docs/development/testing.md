@@ -101,7 +101,7 @@ The Phase 0.4 local review approved the connection overview. The tooling smoke t
 | DW-023-AC08 | My Cards · One saved card | Cancel removal then confirm | Only confirmed DELETE targets the saved ID | Phase 3.2 user acceptance | [My Cards tests][cards-tests] |
 | DW-023-AC09 | My Cards · Pending save | Attempt another submit | Save button stays disabled until completion | Phase 3.2 user acceptance | [My Cards tests][cards-tests] |
 
-[cards-tests]: ../../frontend/src/features/cards/pages/MyCardsPage.test.tsx
+[cards-tests]: ../../frontend/src/features/cards/pages/CardsPage.test.tsx
 
 Run `./scripts/test-mysql.ps1 -Accounts` for the authenticated API, ownership isolation,
 duplicate protection, network validation and repeatable catalog import.

@@ -50,9 +50,14 @@ function splitNote(best: PlanTotal, oneStore: PlanTotal | null) {
   if (!best.deliveryConfirmed) return 'This order is split between stores.';
   if (!oneStore)
     return 'No single store has a complete price for everything, so this is a split order.';
-  const saving = formatMoney(oneStore.effective - best.effective);
-  const store = oneStore.merchants[0];
-  return `Splitting the order saves ${saving} compared with buying everything at ${store}.`;
+  const saving = oneStore.effective - best.effective;
+  const comparison = `compared with buying everything at ${oneStore.merchants[0]}`;
+  if (saving > 0) return `Splitting the order saves ${formatMoney(saving)} ${comparison}.`;
+  // A budget can favour a split that costs more once later rewards are counted.
+  const lessToday = oneStore.payable - best.payable;
+  if (lessToday <= 0) return 'This order is split between stores.';
+  const extra = saving < 0 ? `, but costs ${formatMoney(-saving)} more after later rewards` : '';
+  return `Splitting the order lowers today’s payment by ${formatMoney(lessToday)} ${comparison}${extra}.`;
 }
 
 function Summary({ best, oneStore }: { best: PlanTotal; oneStore: PlanTotal | null }) {

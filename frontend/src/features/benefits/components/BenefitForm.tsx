@@ -1,6 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { Button } from '@/shared/components/ui/button';
 import { MAX_RUPEES } from '@/shared/utils/money';
+import { cn } from '@/shared/utils/cn';
 import type { BenefitQuery, Merchant } from '../api/benefitsApi';
 
 type Props = { merchants: Merchant[]; busy: boolean; check: (query: BenefitQuery) => void };
@@ -19,7 +20,10 @@ export function BenefitForm({ merchants, busy, check }: Props) {
   );
   return (
     <form
-      className="dw-card-fields profile-body sm:grid-cols-[minmax(0,300px)_minmax(0,300px)_auto] sm:justify-start sm:items-end"
+      className={cn(
+        'dw-card-fields profile-body sm:items-end sm:justify-start',
+        'sm:grid-cols-[minmax(0,300px)_minmax(0,300px)_auto]',
+      )}
       noValidate
       onSubmit={(event) => void submit(event)}
     >

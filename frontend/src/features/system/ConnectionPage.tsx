@@ -1,5 +1,6 @@
 import { Activity, CircleCheck, CircleX, LoaderCircle, RefreshCw } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
+import { cn } from '@/shared/utils/cn';
 import { ConnectionDiagram, type ConnectionState } from './ConnectionDiagram';
 import { useHealthQuery } from './healthApi';
 
@@ -44,7 +45,12 @@ export default function ConnectionPage() {
       <h1 className="mb-7 text-4xl font-semibold tracking-[-0.045em] sm:text-5xl">
         Connection overview
       </h1>
-      <section className="grid overflow-hidden rounded-3xl border border-border bg-card shadow-sm md:grid-cols-[1.12fr_1fr]">
+      <section
+        className={cn(
+          'grid overflow-hidden rounded-3xl border border-border bg-card shadow-sm',
+          'md:grid-cols-[1.12fr_1fr]',
+        )}
+      >
         <div className="p-7 sm:p-10">
           <div role="status" aria-live="polite">
             <Icon size={32} className={isError ? 'text-red-700' : 'text-primary'} />
@@ -66,7 +72,12 @@ export default function ConnectionPage() {
           <Activity size={19} />
           Request details
         </h2>
-        <dl className="grid grid-cols-2 gap-6 rounded-2xl border border-border bg-card p-6 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+        <dl
+          className={cn(
+            'grid grid-cols-2 gap-6 rounded-2xl border border-border bg-card p-6',
+            'lg:grid-cols-[1.5fr_1fr_1fr_1fr]',
+          )}
+        >
           <Metric label="Endpoint" value="GET /api/v1/health" wide />
           <Metric
             label="Response"

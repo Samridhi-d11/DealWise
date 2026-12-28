@@ -34,7 +34,12 @@ export function ConnectionDiagram({ state }: { state: ConnectionState }) {
 
 function Node({ icon: Icon, label }: { icon: typeof Monitor; label: string }) {
   return (
-    <div className="relative grid size-16 place-items-center rounded-2xl border border-black/5 bg-white shadow-md shadow-black/5 sm:size-20">
+    <div
+      className={cn(
+        'relative grid size-16 place-items-center rounded-2xl border border-black/5',
+        'bg-white shadow-md shadow-black/5 sm:size-20',
+      )}
+    >
       <Icon size={32} strokeWidth={1.8} />
       <span className="absolute -bottom-8 text-sm font-semibold whitespace-nowrap text-foreground">
         {label}

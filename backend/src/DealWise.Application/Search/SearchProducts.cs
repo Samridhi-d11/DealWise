@@ -32,13 +32,28 @@ public sealed class SearchProducts(IProductCatalog catalog, IEnumerable<IProduct
         if (Choices(wanted, matched) is { Length: > 0 } choices)
             return Empty(wanted, source, observed) with { Choices = choices.Select(c => Choice(wanted, c)).ToArray() };
 
-        var exact = Exact(matched);
-        var priced = exact.Select(c => c.Listing).ToArray();
-        var attributes = VariantMatcher.Resolve(wanted, exact.Select(c => c.Text));
-        var id = priced.Any(p => p.Price is not null)
-            ? await catalog.RecordAsync(wanted, attributes, new(priced, source.Code, observed), token) : (Guid?)null;
-        return Compare(Empty(wanted, source, observed) with { Variant = attributes.Label, VariantId = id }, priced,
+        var attributes = Named(wanted, Exact(matched));
+        var exact = Stating(attributes, wanted, Exact(matched));
+        var listings = exact.Select(c => c.Listing).ToArray();
+        var id = listings.Any(l => l.Price is not null)
+            ? await catalog.RecordAsync(wanted, attributes, new(listings, source.Code, observed), token)
+            : await catalog.FindAsync(wanted, attributes, token);
+        return Compare(Empty(wanted, source, observed) with { Variant = attributes.Label, VariantId = id }, listings,
             matched.Except(exact).Select(c => c.Listing));
+    }
+
+    // The priced listings name the variant, so a price is never shown under a colour that only an unpriced one gave.
+    private static VariantAttributes Named(ProductText wanted, Candidate[] exact)
+    {
+        var priced = exact.Where(c => c.Listing.Price is not null).ToArray();
+        return VariantMatcher.Resolve(wanted, (priced.Length > 0 ? priced : exact).Select(c => c.Text));
+    }
+
+    // A listing that doesn't give the named colour, size or storage may be another variant, so it is not compared.
+    private static Candidate[] Stating(VariantAttributes attributes, ProductText wanted, Candidate[] exact)
+    {
+        var variant = wanted.WithAttributes(attributes);
+        return exact.Where(c => VariantMatcher.Compare(variant, c.Text) == VariantMatch.Exact).ToArray();
     }
 
     private static SearchResult Empty(ProductText wanted, IProductSource source, DateTime observed) =>

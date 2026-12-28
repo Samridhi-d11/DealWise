@@ -40,7 +40,7 @@ The verification baseline has 4 architecture tests, 18 backend integration cases
 
 ## Local review
 
-1. Open [DealWise](http://localhost:5173/). Expect API connected and a healthy JSON response.
+1. Open the [connection page](http://localhost:5173/system). Expect API connected and a healthy JSON response.
 2. Select **Check again**. Confirm the last success time refreshes.
 3. Open [Swagger](http://localhost:5173/swagger/index.html) and execute GET /api/v1/health. Expect 200 and a correlation header.
 4. For manual recovery testing, stop the API, select **Check again**, restart the API and select **Retry connection**. The automated UI suite covers failure and recovery with controlled responses.

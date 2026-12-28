@@ -43,11 +43,10 @@ public sealed partial class ProductText
     public FrozenSet<string> Markers { get; }
     public VariantAttributes Attributes { get; }
     public bool IsAccessory => Markers.Any(ProductWords.IsAccessory);
-    public bool IsUsed => Markers.Overlaps(ProductWords.Used);
     public bool IsUsable => Model.Count > 0 && Model.Any(word => word.Length > 1);
 
     // Only a kind of product, or a single name with or without its kind. Many products fit such words.
-    public bool IsBroad => Markers.Count == 0 && !Model.Any(word => word.Any(char.IsDigit))
+    public bool IsBroad => Markers.Count == 0 && !Model.Any(HasDigit)
         && Model.Count(word => !ProductWords.Kinds.Contains(word)) <= 1;
 
     // A broad search fits a title with the same name and, when it gives any, one of the same kinds.
@@ -63,6 +62,18 @@ public sealed partial class ProductText
 
     // Word order in titles is not meaningful, so the key is sorted.
     public string ProductKey => string.Join(' ', Model.Concat(Markers).Distinct().Order(StringComparer.Ordinal));
+
+    // Another wording of the same product, for two searches that found the same page. "Dash" and "Dash running shoes"
+    // are one product. A number is never only wording, because "Buds" also finds the page of the "Buds 3".
+    public bool IsRewordingOf(string productKey)
+    {
+        var (own, other) = (ProductKey.Split(' '), productKey.Split(' '));
+        var differing = own.Except(other).Concat(other.Except(own)).ToArray();
+        return differing.All(ProductWords.Kinds.Contains)
+            || (own.Intersect(other).Any(HasDigit) && !differing.Any(HasDigit));
+    }
+
+    private static bool HasDigit(string word) => word.Any(char.IsDigit);
 
     public string Name => string.Join(' ', _named.Select(DisplayWord));
 
@@ -129,7 +140,7 @@ public sealed partial class ProductText
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     private static string DisplayWord(string word) => Spellings.GetValueOrDefault(word)
-        ?? (word.Any(char.IsDigit) ? word.ToUpperInvariant() : char.ToUpperInvariant(word[0]) + word[1..]);
+        ?? (HasDigit(word) ? word.ToUpperInvariant() : char.ToUpperInvariant(word[0]) + word[1..]);
 
     [GeneratedRegex(@"[^\p{L}\p{M}\p{N}.+]+")]
     private static partial Regex Separators();

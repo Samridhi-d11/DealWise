@@ -97,6 +97,24 @@ test('Shows a split plan with today’s payment apart from later rewards', async
   expect(amazon.getByText('Effective price').nextSibling).toHaveTextContent('₹40,499');
   expect(screen.queryByText(/a cheaper one may exist/)).not.toBeInTheDocument();
 });
+test('Never calls a split that costs more a saving', async () => {
+  open({
+    ...plan,
+    oneStore: {
+      ...best,
+      merchants: ['Amazon'],
+      payable: 52000,
+      effective: 41244,
+      withinBudget: false,
+    },
+  });
+  expect(
+    await find(
+      /lowers today’s payment by ₹8,501 .* Amazon, but costs ₹255 more after later rewards/,
+    ),
+  ).toBeVisible();
+  expect(screen.queryByText(/Splitting the order saves/)).not.toBeInTheDocument();
+});
 test('States missing prices, a blown budget and an approximate plan', async () => {
   open({
     ...plan,

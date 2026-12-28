@@ -47,6 +47,35 @@ public sealed class SearchProductsTests
         Assert.Null(result.VariantId);
     }
 
+    // Black came from an unpriced store, while the priced page sold another colour.
+    [Fact]
+    public async Task A_colour_from_an_unpriced_store_never_names_the_priced_one()
+    {
+        var result = await PricedAsync((1199, "Aster N5 Earbuds"), (null, "Aster N5 Earbuds (Black)"));
+        Assert.Equal(string.Empty, result.Variant);
+        Assert.NotNull(result.VariantId);
+        Assert.Equal((1199m, true), (result.Offers[0].Price, result.Offers[0].ExactVariant));
+    }
+
+    [Fact]
+    public async Task A_priced_store_that_gives_no_colour_is_not_compared_with_one_that_does()
+    {
+        var result = await PricedAsync((1199, "Aster N5 Earbuds"), (1299, "Aster N5 Earbuds (Black)"));
+        Assert.Equal("Black", result.Variant);
+        Assert.Equal([(1299m, true), (1199m, false)], result.Offers.Select(o => (o.Price!.Value, o.ExactVariant)));
+        Assert.False(result.HasWinner);
+    }
+
+    [Fact]
+    public async Task A_saved_product_stays_usable_when_no_store_gives_a_price()
+    {
+        var saved = Guid.NewGuid();
+        var result = await new SearchProducts(new Catalog(saved), [new Source(null, "Aster N5 Black")], [], [],
+            TimeProvider.System).ExecuteAsync("Aster N5 Black", false, default);
+        Assert.Equal(saved, result!.VariantId);
+        Assert.Null(Assert.Single(result.Offers).Price);
+    }
+
     [Fact]
     public async Task Complete_listings_and_open_choices_cost_no_page_read()
     {
@@ -115,6 +144,10 @@ public sealed class SearchProductsTests
         Assert.Equal(0, pages.Calls);
     }
 
+    private static async Task<SearchResult> PricedAsync(params (decimal? Price, string Title)[] listings) =>
+        (await new SearchProducts(new Catalog(), [new Source(listings)], [], [], TimeProvider.System)
+            .ExecuteAsync("Aster N5 Earbuds", false, default))!;
+
     private static Task<SearchResult?> SearchAsync(Pages pages, string title, decimal? price = null) =>
         new SearchProducts(new Catalog(), [new Source(price, title)], [pages], [], TimeProvider.System)
             .ExecuteAsync(Query, false, default);
@@ -132,8 +165,10 @@ public sealed class SearchProductsTests
         }
     }
 
-    private sealed class Source(decimal? price, params string[] titles) : IProductSource
+    private sealed class Source(params (decimal? Price, string Title)[] listings) : IProductSource
     {
+        public Source(decimal? price, params string[] titles) : this(titles.Select(t => (price, t)).ToArray()) { }
+
         public string Code => "TEST";
         public bool IsSample => false;
         public string? Asked { get; private set; }
@@ -141,15 +176,18 @@ public sealed class SearchProductsTests
         public Task<FoundListing[]> SearchAsync(string query, IReadOnlyList<Store> stores, CancellationToken token)
         {
             Asked = query;
-            return Task.FromResult(titles.Select((title, i) => new FoundListing(
-                StoreLink.Read($"https://www.amazon.in/dp/B0TEST000{i}", stores)!, title, price, 0,
+            return Task.FromResult(listings.Select((listing, i) => new FoundListing(
+                StoreLink.Read($"https://www.amazon.in/dp/B0TEST000{i}", stores)!, listing.Title, listing.Price, 0,
                 Availability.InStock)).ToArray());
         }
     }
 
-    private sealed class Catalog : IProductCatalog
+    private sealed class Catalog(Guid? saved = null) : IProductCatalog
     {
         public Task<Store[]> StoresAsync(CancellationToken token) => Task.FromResult<Store[]>([Shop]);
+
+        public Task<Guid?> FindAsync(ProductText product, VariantAttributes attributes, CancellationToken token) =>
+            Task.FromResult(saved);
 
         public Task<Guid> RecordAsync(ProductText product, VariantAttributes attributes, PriceSnapshot snapshot,
             CancellationToken token) => Task.FromResult(Guid.NewGuid());

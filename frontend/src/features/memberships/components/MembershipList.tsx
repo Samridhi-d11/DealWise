@@ -26,7 +26,7 @@ export function MembershipList({ items, busy, open }: Props) {
       />
     );
   return (
-    <div className="dw-card-grid dw-shelf">
+    <div className="dw-card-grid">
       {saved.map((item) => (
         <article className="dw-card-item dw-pass" data-active={item.active} key={keyOf(item)}>
           <div className="profile-row">
