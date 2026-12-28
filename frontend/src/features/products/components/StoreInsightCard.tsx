@@ -8,6 +8,11 @@ export function StoreInsightCard({ store }: { store: StoreInsight }) {
   return (
     <li className="dw-card-item">
       <h4 className="text-lg font-semibold">{store.merchant}</h4>
+      {!store.exactVariant && (
+        <p className="text-sm text-muted-foreground">
+          This page may be for another colour, size or storage.
+        </p>
+      )}
       {reviews ? (
         <Reviews reviews={reviews} />
       ) : (

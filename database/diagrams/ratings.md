@@ -25,8 +25,10 @@ erDiagram
 
 ## Review topics and offers on store pages
 
-`GET /api/v1/products/{variantId}/insights` reads the matched store pages when the shopper asks.
+`GET /api/v1/products/{variantId}/insights` reads the store pages when the shopper asks.
 
+- It reads up to six stores: those the last search showed, then those saved for the variant. A shown page whose variant
+  isn't confirmed is read too and labelled. Shown pages are kept in memory for 24 hours.
 - Amazon topics, counts and offers come from SerpApi. Other pages are read by Tavily and then by Gemini.
 - Gemini only points at text. C# drops every topic or offer whose quote is not on the page, and every amount or
   coupon code that is not inside its quote. An AI summary is labelled and needs at least one proven topic.

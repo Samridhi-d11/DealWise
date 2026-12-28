@@ -12,7 +12,7 @@ public sealed class InsightTests
 {
     private const string Secret = "fixture-key";
     private static readonly ListingPage Phone = new("AMAZON", "Amazon", "B0TEST0001",
-        "https://www.amazon.in/dp/B0TEST0001");
+        "https://www.amazon.in/dp/B0TEST0001", true);
 
     [Fact]
     public async Task Amazon_reviews_and_offers_are_read_from_one_request()

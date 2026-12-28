@@ -5,6 +5,7 @@ import type { Insights } from '../api/insightsApi';
 
 const page = {
   url: 'https://www.amazon.in/dp/B0TEST0001',
+  exactVariant: true,
   wasRead: true,
   reviews: null,
   offers: [],
@@ -36,7 +37,7 @@ const insights: Insights = {
         },
       ],
     },
-    { ...page, merchant: 'Croma', url: 'https://www.croma.com/a/p/1' },
+    { ...page, exactVariant: false, merchant: 'Croma', url: 'https://www.croma.com/a/p/1' },
     { ...page, merchant: 'Myntra', url: 'https://www.myntra.com/a/1/buy', wasRead: false },
   ],
 };
@@ -58,7 +59,10 @@ test('Reads store pages only when asked and marks offers as unchecked', async ()
   expect(amazon.getByText('Camera').closest('li')).toHaveTextContent('Camera: Disliked');
   expect(amazon.getByText('SAVE250').closest('li')).toHaveTextContent('On orders from ₹5,000.');
   expect(screen.getByText(/hasn’t checked the terms of these offers/)).toBeVisible();
-  expect(screen.getByText('Couldn’t read reviews here.')).toBeVisible();
+  const croma = within(screen.getByRole('heading', { name: 'Croma' }).closest('li')!);
+  expect(croma.getByText('Couldn’t read reviews here.')).toBeVisible();
+  expect(croma.getByText(/may be for another colour/)).toBeVisible();
+  expect(amazon.queryByText(/may be for another colour/)).not.toBeInTheDocument();
   expect(screen.getByText('Couldn’t read: Myntra.')).toBeVisible();
   expect(asked()).toBe(1);
 });

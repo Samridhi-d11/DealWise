@@ -106,6 +106,9 @@ internal static class ProductChecks
         Assert.Equal([Sentiment.Positive, Sentiment.Negative], amazon.Reviews!.Topics.Select(t => t.Sentiment));
         Assert.Equal(("SAMPLE250", 250m), (amazon.Offers[0].Code, amazon.Offers[0].Saving));
         Assert.False(insights.Stores.Single(s => s.Merchant == "Croma").WasRead);
+        // Its variant isn't confirmed, so it is never saved, but the shopper sees it in the comparison.
+        Assert.False(insights.Stores.Single(s => s.Merchant == "Tata CLiQ").ExactVariant);
+        Assert.True(amazon.ExactVariant);
         var unknown = await client.GetFromJsonAsync<ProductInsights>($"/api/v1/products/{Guid.NewGuid()}/insights");
         Assert.Empty(unknown!.Stores);
     }

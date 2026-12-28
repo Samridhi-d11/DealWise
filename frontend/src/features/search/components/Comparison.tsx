@@ -102,9 +102,9 @@ function VariantActions({ variant, offers }: { variant: string; offers: StoreOff
         <WishlistButton variant={variant} />
         <AddToList variant={variant} />
       </div>
+      <InsightsPanel variant={variant} />
       <SavingsPanel variant={variant} />
       <GiftCardTips bills={bills} />
-      <InsightsPanel variant={variant} />
       <PriceHistoryPanel variant={variant} />
     </>
   );
