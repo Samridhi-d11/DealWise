@@ -24,11 +24,20 @@ internal sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger)
         }
 
         var (status, title) = Describe(exception);
-        var level = status < StatusCodes.Status500InternalServerError ? LogLevel.Information : LogLevel.Error;
-        logger.Log(level, "Request {TraceId} failed with {ErrorType} ({StatusCode})",
-            context.TraceIdentifier, exception.GetType().Name, status);
+        Log(context.TraceIdentifier, exception, status);
         await Results.Problem(statusCode: status, title: title).ExecuteAsync(context);
         return true;
+    }
+
+    // Exception messages can hold a shopper's input, so the log gets the failing lines without the message.
+    private void Log(string traceId, Exception exception, int status)
+    {
+        if (status < StatusCodes.Status500InternalServerError)
+            logger.LogInformation("Request {TraceId} failed with {ErrorType} ({StatusCode})",
+                traceId, exception.GetType().Name, status);
+        else
+            logger.LogError("Request {TraceId} failed with {ErrorType} ({StatusCode}){NewLine}{StackTrace}",
+                traceId, exception.GetType().Name, status, Environment.NewLine, exception.StackTrace);
     }
 
     private static (int Status, string Title) Describe(Exception exception) => exception switch
