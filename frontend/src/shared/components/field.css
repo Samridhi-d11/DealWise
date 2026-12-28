@@ -49,6 +49,10 @@
   padding: 0 12px;
   border-right: 1px solid var(--border);
 }
+/* Edge adds its own eye to password fields, beside ours. */
+.dw-input input::-ms-reveal {
+  display: none;
+}
 .dw-eye {
   cursor: pointer;
   color: #547169;
