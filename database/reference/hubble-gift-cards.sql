@@ -1,4 +1,4 @@
--- Hubble's gift card discounts, read on 24 December 2026 from each store's page at https://www.myhubble.money/gift-cards.
+-- Hubble's gift card discounts, read on 28 December 2026 from each store's page at https://www.myhubble.money/gift-cards.
 -- Run in batch mode without --force after gift-cards.sql.
 -- Only cards with a discount that work online are here: DealWise compares online prices, so store-only cards are left out.
 -- Rates change often. Recheck the pages before extending valid_until.
@@ -268,16 +268,16 @@ SELECT store_code, store_name, CONCAT('https://www.myhubble.money/gift-cards/', 
 FROM hubble_cards
 ON DUPLICATE KEY UPDATE merchants.id = merchants.id;
 
--- The rates read on 23 December end where these begin, so no store shows two Hubble rates.
-UPDATE voucher_offers SET valid_until = '2026-12-24', updated_at = UTC_TIMESTAMP(6)
-WHERE seller = 'Hubble' AND valid_from < '2026-12-24' AND valid_until > '2026-12-24';
+-- Earlier rates end where these begin, so no store shows two Hubble rates.
+UPDATE voucher_offers SET valid_until = '2026-12-28', updated_at = UTC_TIMESTAMP(6)
+WHERE seller = 'Hubble' AND valid_from < '2026-12-28' AND valid_until > '2026-12-28';
 
 INSERT INTO voucher_offers (merchant_id, code, seller, discount_percent, denomination, maximum_face_value,
     allows_coupons, valid_from, valid_until, source_url, verified_at, created_at)
 SELECT m.id, CONCAT('HUBBLE_', c.store_code), 'Hubble', c.percent, c.smallest, c.largest, 0,
-    '2026-12-24', '2027-01-24', CONCAT('https://www.myhubble.money/gift-cards/', c.page), '2026-12-24', UTC_TIMESTAMP(6)
+    '2026-12-28', '2027-01-28', CONCAT('https://www.myhubble.money/gift-cards/', c.page), '2026-12-28', UTC_TIMESTAMP(6)
 FROM hubble_cards c JOIN merchants m ON m.code = c.store_code
 ON DUPLICATE KEY UPDATE voucher_offers.id = voucher_offers.id;
 COMMIT;
 DROP TEMPORARY TABLE hubble_cards;
-SELECT COUNT(*) AS hubble_offers FROM voucher_offers WHERE seller = 'Hubble' AND valid_from = '2026-12-24';
+SELECT COUNT(*) AS hubble_offers FROM voucher_offers WHERE seller = 'Hubble' AND valid_from = '2026-12-28';
