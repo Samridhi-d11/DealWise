@@ -119,7 +119,7 @@ public sealed class SearchProducts(IProductCatalog catalog, IEnumerable<IProduct
     private static StoreOffer Offer(FoundListing listing, bool exact, int? rank) =>
         new(listing.Link.Store.Code, listing.Link.Store.Name, listing.Title, listing.Link.Url, listing.Price,
             listing.DeliveryCharge, Total(listing), listing.Availability.ToString(), exact, rank,
-            listing.Rating?.Value, listing.Rating?.Count);
+            listing.Rating?.Value, listing.Rating?.Count, listing.Link.ExternalId);
 
     private sealed record Candidate(FoundListing Listing, ProductText Text, ProductText Wanted)
     {

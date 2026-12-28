@@ -11,6 +11,9 @@ function deferred<T>() {
   return { promise, resolve };
 }
 const pin = () => field('PIN code');
+// The form fills these in just after the lookup message appears, so wait for the value.
+const filled = (name: string, value: string) =>
+  waitFor(() => expect(field(name)).toHaveValue(value));
 const custom = () => screen.getByRole('radio', { name: 'Other' });
 const suggestion = (postalCode: string, state: string) => ({
   data: { postalCode, state, district: 'Test District', suggestions: ['Sample'] },
@@ -115,8 +118,8 @@ test('DW-021-AC21 | Wait for lookup – State and district suggested', async () 
   postal.mockResolvedValueOnce(suggestion('560001', 'Karnataka'));
   await user.type(pin(), '560001');
   await find(/nearby post offices/);
-  expect(field('State')).toHaveValue('Karnataka');
-  expect(field('District')).toHaveValue('Test District');
+  await filled('State', 'Karnataka');
+  await filled('District', 'Test District');
 });
 
 test('DW-021-AC22 | Type state manually and retry – Manual correction preserved', async () => {
@@ -127,6 +130,7 @@ test('DW-021-AC22 | Type state manually and retry – Manual correction preserve
   postal.mockResolvedValueOnce(suggestion('560001', 'Karnataka'));
   await user.click(button('Retry'));
   await find(/nearby post offices/);
+  await filled('District', 'Test District');
   expect(field('State')).toHaveValue('Goa');
 });
 
@@ -139,6 +143,7 @@ test('DW-021-AC23 | Resolve older result last – Latest PIN wins', async () => 
   await user.clear(pin());
   await user.type(pin(), '122001');
   await find(/nearby post offices/);
+  await filled('State', 'Haryana');
   await act(async () => {
     first.resolve(suggestion('560001', 'Karnataka'));
     await first.promise;
@@ -151,7 +156,7 @@ test('Lookup spellings of a state still select it', async () => {
   postal.mockResolvedValueOnce(suggestion('605001', 'Pondicherry'));
   await user.type(pin(), '605001');
   await find(/nearby post offices/);
-  expect(field('State')).toHaveValue('Puducherry');
+  await filled('State', 'Puducherry');
 });
 
 test('DW-021-AC28 | Escape – Focus returns to opener', async () => {

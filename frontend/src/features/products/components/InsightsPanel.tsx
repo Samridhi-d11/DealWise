@@ -54,7 +54,7 @@ function Results({ insights }: { insights: Insights }) {
       </p>
       {stores.some((store) => store.offers.length > 0) && (
         <p className="dw-notice">
-          DealWise hasn’t checked the terms of these offers, so your savings above don’t include
+          DealWise hasn’t checked the terms of these offers, so your savings below don’t include
           them. Confirm the price at the store before you pay.
         </p>
       )}

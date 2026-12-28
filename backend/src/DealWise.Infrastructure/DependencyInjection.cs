@@ -78,6 +78,7 @@ public static class DependencyInjection
         services.AddScoped<CachedSearch>();
         services.AddScoped<ReadInsights>();
         services.AddScoped<CachedInsights>();
+        services.AddSingleton<ShownPages>();
         services.AddScoped<CompareSavings>();
         services.AddScoped<ReadPriceHistory>();
         services.AddScoped<ReadWishlist>();

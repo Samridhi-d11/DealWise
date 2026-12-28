@@ -23,6 +23,7 @@ const offer = z.object({
 const store = z.object({
   merchant: z.string(),
   url: z.url({ protocol: /^https$/ }),
+  exactVariant: z.boolean(),
   wasRead: z.boolean(),
   reviews: z
     .object({

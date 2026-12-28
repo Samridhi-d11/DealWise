@@ -122,8 +122,9 @@ Use `-Provider Tavily` or `-Provider Gemini` for the optional ones.
 Identical searches are served from memory for 15 minutes. Each account can search 15 times a minute.
 Only the typed product text is sent to a provider. Accounts, addresses and PIN codes never are.
 **Check reviews and offers** runs only when the shopper presses it. It uses one SerpApi credit for the Amazon page,
-one Tavily extraction for up to four other stores and one Gemini request for each of those pages. The answer stays in
-memory for 24 hours, or 15 minutes when a store could not be read. Each account can check five times a minute.
+one Tavily extraction for the other stores and one Gemini request for each of those pages, up to six stores in all.
+The answer stays in memory for 24 hours, or 15 minutes when a store could not be read.
+Each account can check five times a minute.
 Up to four buyer reviews from the Amazon page are shown without names, with or without Amazon's summary. The default
 model is `gemini-3.5-flash-lite`, because `gemini-3.8-flash` was often overloaded (503) or too slow on 27 December 2026.
 Some store pages, such as Reliance Digital, load reviews and offers separately, so their text holds none.

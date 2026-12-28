@@ -8,12 +8,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DealWise.Infrastructure.Insights;
 
-internal sealed class ListingPages(DealWiseDbContext db, IEnumerable<IProductSource> sources) : IListingPages
+internal sealed class ListingPages(DealWiseDbContext db, IEnumerable<IProductSource> sources, ShownPages shown)
+    : IListingPages
 {
-    private const int MaximumPages = 5;
+    private const int MaximumPages = 6;
+    private const string BestReviews = "AMAZON";
     private readonly bool _sample = sources.Any(s => s.IsSample);
 
-    // The page seen most recently for each store.
+    // The pages now on screen, then the page saved most recently for each other store.
     public async Task<ListingPage[]> ReadAsync(Guid variant, CancellationToken token)
     {
         var rows = await (from o in db.Set<PriceObservation>().From(_sample)
@@ -23,7 +25,9 @@ internal sealed class ListingPages(DealWiseDbContext db, IEnumerable<IProductSou
                           where v.PublicId == variant && m.IsActive
                           group o.ObservedAt by new { m.Code, m.Name, l.ExternalId, l.ProductUrl } into page
                           select new { page.Key, Seen = page.Max() }).ToArrayAsync(token);
-        return rows.OrderByDescending(r => r.Seen).DistinctBy(r => r.Key.Code).Take(MaximumPages)
-            .Select(r => new ListingPage(r.Key.Code, r.Key.Name, r.Key.ExternalId, r.Key.ProductUrl)).ToArray();
+        var saved = rows.OrderByDescending(r => r.Seen)
+            .Select(r => new ListingPage(r.Key.Code, r.Key.Name, r.Key.ExternalId, r.Key.ProductUrl, true));
+        return shown.For(variant).Concat(saved).DistinctBy(p => p.MerchantCode)
+            .OrderByDescending(p => p.MerchantCode == BestReviews).Take(MaximumPages).ToArray();
     }
 }
