@@ -114,7 +114,7 @@ function Offers({ offers, result }: { offers: StoreOffer[]; result: SearchResult
   if (!offers.length) return null;
   const lowest = offers.find((offer) => offer.rank === 1)?.total ?? null;
   return (
-    <ul className="dw-card-grid dw-offers">
+    <ul className="dw-card-grid">
       {offers.map((offer) => (
         <OfferCard
           key={offer.url}

@@ -20,7 +20,6 @@ using DealWise.Infrastructure.Memberships;
 using DealWise.Infrastructure.Cards;
 using DealWise.Infrastructure.Addresses;
 using DealWise.Application.Accounts;
-using DealWise.Application.Abstractions.Persistence;
 using DealWise.Infrastructure.Persistence;
 using DealWise.Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -99,7 +98,6 @@ public static class DependencyInjection
             configureProvider(options);
             options.AddInterceptors(provider.GetRequiredService<AuditSaveChangesInterceptor>());
         });
-        services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<DealWiseDbContext>());
     }
 
     private static void AddAccountIdentity(this IServiceCollection services) =>

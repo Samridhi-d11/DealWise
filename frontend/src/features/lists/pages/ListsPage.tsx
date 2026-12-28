@@ -77,7 +77,7 @@ function Lists({ lists }: { lists: ListSummary[] }) {
       />
     );
   return (
-    <ul className="dw-card-grid dw-shelf">
+    <ul className="dw-card-grid">
       {lists.map((list) => (
         <li key={list.id} className="dw-card-item dw-list-card dw-tap">
           <ListChecks size={26} aria-hidden="true" />

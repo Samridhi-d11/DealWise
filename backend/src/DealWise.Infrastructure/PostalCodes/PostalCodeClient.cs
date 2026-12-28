@@ -22,8 +22,8 @@ public sealed class PostalCodeClient(
         {
             using var response = await client.GetAsync(pin, token);
             response.EnsureSuccessStatusCode();
-            var data = await response.Content.ReadFromJsonAsync<Reply?[]>(token);
-            if (data is not [{ } reply]) return null;
+            var replies = await response.Content.ReadFromJsonAsync<Reply?[]>(token);
+            if (replies is not [{ } reply]) return null;
             if (reply.Status == "Error" && reply.PostOffice is null)
                 return new PostalCodeResult(pin, null, null, []);
             if (reply.Status != "Success" || reply.PostOffice is not { Length: > 0 } entries) return null;

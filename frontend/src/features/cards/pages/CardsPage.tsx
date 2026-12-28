@@ -64,7 +64,7 @@ function CardList({
       />
     );
   return (
-    <div className="dw-card-grid dw-shelf">
+    <div className="dw-card-grid">
       {data.saved.map((card) => (
         <SavedItem
           key={card.publicId}

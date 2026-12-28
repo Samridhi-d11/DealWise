@@ -23,8 +23,6 @@ internal static class ProductWords
         "phone storage ram rom memory internal colour color size uk pack set men women mens womens unisex lte dual " +
         "sim");
 
-    internal static FrozenSet<string> Used { get; } = Words("refurbished renewed used preowned unboxed");
-
     // Kinds of product, not names. More can be added as shoppers need them.
     internal static FrozenSet<string> Kinds { get; } = Words(
         "lipstick lipsticks lipbalm lip lips balm gloss liner kajal eyeliner mascara foundation concealer compact " +

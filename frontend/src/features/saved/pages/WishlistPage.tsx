@@ -35,7 +35,7 @@ function Entries({ entries }: { entries: WishlistEntry[] }) {
       </section>
     );
   return (
-    <ul className="dw-card-grid dw-shelf">
+    <ul className="dw-card-grid">
       {entries.map((entry) => (
         <Entry key={entry.variantId} entry={entry} />
       ))}

@@ -3,7 +3,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useFormContext } from 'react-hook-form';
 type Props = Pick<
   ComponentProps<'input'>,
-  'placeholder' | 'autoComplete' | 'type' | 'inputMode' | 'maxLength' | 'list'
+  'placeholder' | 'autoComplete' | 'type' | 'inputMode' | 'maxLength'
 > & {
   name: string;
   label: string;

@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 
 namespace DealWise.Infrastructure.Search;
 
-// One site-restricted Google search per request, without retries.
+// One site-restricted Google search per request.
 public sealed class SerpApiSource(HttpClient client, IOptionsMonitor<ProviderOptions> options) : IProductSource
 {
     public const string Name = "SERPAPI";

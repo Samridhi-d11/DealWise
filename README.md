@@ -1,14 +1,14 @@
 # DealWise
 
-DealWise is a shopping assistant in development for shoppers in India. It will compare the same product variant across retailers and show two figures side by side — **what you pay at checkout** and **what the purchase may cost after cashback and rewards**.
+DealWise is a shopping assistant in development for shoppers in India. It compares the same product variant across retailers and shows two figures side by side — **what you pay at checkout** and **what the purchase may cost after cashback and rewards**.
 
 **Project status** — Accounts, addresses, cards, memberships and card benefits are accepted. Search, savings, lists, wishlist, history, ratings and price history are built and await review. Nothing is deployed. See the [roadmap](docs/ROADMAP.md), [configuration and secrets](docs/development/configuration.md) and [release readiness](docs/development/release-readiness.md).
 
 ## The problem
 
-A lower listing price can become a more expensive purchase once delivery fees, coupon restrictions and card benefits are taken into account. A shopper also needs to know whether the retailer delivers the exact size, colour or model to their PIN code. DealWise aims to bring those details into one comparison.
+A lower listing price can become a more expensive purchase once delivery fees, coupon restrictions and card benefits are taken into account. A shopper also needs to know whether the retailer delivers the exact size, colour or model to their PIN code. DealWise brings those details into one comparison.
 
-## Planned features
+## Features
 
 - **Product search and comparison** — Search by name or product link and compare up to three retailers for the same variant. Flag unconfirmed availability and missing charges.
 - **Personalized savings** — Evaluate eligible coupons, card benefits, memberships and gift cards. Show which offers can be combined and how each affects the total.
@@ -18,7 +18,7 @@ A lower listing price can become a more expensive purchase once delivery fees, c
 
 ## Architecture
 
-The React client calls a single ASP.NET Core API. The backend will retrieve merchant data, validate product matches and calculate eligible discounts. MySQL will store application records and dated price observations.
+The React client calls a single ASP.NET Core API. The backend retrieves merchant data, validates product matches and calculates eligible discounts. MySQL stores application records and dated price observations.
 
 | Layer | Technology | Responsibility |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ The React client calls a single ASP.NET Core API. The backend will retrieve merc
 | Storage | MySQL 8.0 | Profiles, product variants, merchant listings and price history |
 | Quality checks | ESLint, Prettier, Vitest, React Testing Library | Static analysis, formatting and interaction tests |
 
-External data providers are still under evaluation. The [draft roadmap](docs/ROADMAP.md) describes the planned feasibility checks.
+Live search uses SerpApi. Tavily, Gemini and Keepa are optional and add page prices, review summaries and price history. All are off by default, as the [configuration guide](docs/development/configuration.md) explains.
 
 ## Repository structure
 
@@ -38,7 +38,7 @@ The [repository map](docs/decisions/0003-repository-structure.md) explains where
 | [frontend/](frontend/) | React client, shared API layer and test tooling |
 | [frontend/tests/](frontend/tests/) | Test setup and keyboard interaction smoke test |
 | [backend/](backend/) | .NET solution, four application projects and two xUnit projects |
-| [database/](database/README.md) | Data ownership and planned schema artifacts |
+| [database/](database/README.md) | Data ownership, reference data and schema diagrams |
 | [docs/](docs/) | Roadmap, engineering standards and acceptance criteria |
 
 ## Getting started

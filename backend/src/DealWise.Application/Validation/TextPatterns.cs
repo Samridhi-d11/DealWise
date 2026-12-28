@@ -9,7 +9,6 @@ internal static class TextPatterns
     internal const string PersonName = $@"^[{Letters} .'’\-]*\z";
     internal const string PlaceName = $@"^[{Letters} .,'’&()/\-]*\z";
     internal const string AddressText = $@"^[{Letters}\p{{N}} .,'‘’""“”/#&()+:;@_–\-]*\z";
-    internal const string SingleLine = @"^[^\p{Cc}]*\z";
     internal const string Nickname = $@"^(?=.*\p{{L}})[{Letters} .'’\-]+\z";
     internal const string ListName = @"^(?=.*[\p{L}\p{N}])[^\p{Cc}]+\z";
     internal const string HasLetter = @"\p{L}";

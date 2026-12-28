@@ -12,7 +12,7 @@ public sealed class SavingsController : ControllerBase
 {
     private long Owner => User.GetUserId();
 
-    // An empty list means no store has a complete price from the last 24 hours.
+    // An empty list means no store has a price from the last 24 hours.
     [HttpGet("{variant:guid}"), EnableRateLimiting("savings-read")]
     public Task<StoreSaving[]> Compare(Guid variant, [FromServices] CompareSavings savings, CancellationToken token) =>
         savings.ExecuteAsync(Owner, variant, token);
