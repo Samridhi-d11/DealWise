@@ -47,7 +47,22 @@ internal static class ProductChecks
         Assert.Equal(2, await db.Set<PriceObservation>().CountAsync());
         await VerifySampleHistoryAsync(db, id);
         await KeepaChecks.VerifyStorageAsync(db, id);
+        await VerifyRewordedAsync(db, catalog, id, new([listing with { Price = 95 }], "TEST", time.AddDays(1.5)));
         db.ChangeTracker.Clear();
+    }
+
+    // Extra words name the same store page, so its price joins the saved variant instead of being dropped.
+    private static async Task VerifyRewordedAsync(DealWiseDbContext db, IProductCatalog catalog, Guid saved,
+        PriceSnapshot snapshot)
+    {
+        var reworded = ProductText.Parse("Aster N5 Handset Mint 256 GB");
+        var before = await db.Set<PriceObservation>().CountAsync();
+        Assert.Null(await catalog.FindAsync(reworded, reworded.Attributes, default));
+        Assert.Equal(saved, await catalog.RecordAsync(reworded, reworded.Attributes, snapshot, default));
+        Assert.Equal(before + 1, await db.Set<PriceObservation>().CountAsync());
+        Assert.Null(await catalog.FindAsync(reworded, reworded.Attributes, default));
+        var original = ProductText.Parse("Aster N5 Mint 256 GB");
+        Assert.Equal(saved, await catalog.FindAsync(original, original.Attributes, default));
     }
 
     // Invented history is added once, is marked, and stays out of every other price query.

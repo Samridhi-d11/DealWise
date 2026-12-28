@@ -30,10 +30,55 @@ internal sealed class ProductCatalog(DealWiseDbContext db) : IProductCatalog
         }
     }
 
+    public async Task<Guid?> FindAsync(ProductText product, VariantAttributes attributes, CancellationToken token)
+    {
+        var key = attributes.Key;
+        return await (from p in db.Set<Product>()
+                      join v in db.Set<ProductVariant>() on p.Id equals v.ProductId
+                      where p.ProductKey == product.ProductKey && v.VariantKey == key
+                      select (Guid?)v.PublicId).SingleOrDefaultAsync(token);
+    }
+
     private async Task<Guid> SaveAsync(ProductText text, VariantAttributes attributes,
         PriceSnapshot snapshot, CancellationToken token)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(token);
+        var priced = snapshot.Listings.Where(l => l.Price is not null).ToArray();
+        var known = await KnownAsync(priced, token);
+        var variant = await OwnerAsync(text, attributes, known, token)
+            ?? await AddVariantAsync(text, attributes, token);
+        await AddPricesAsync(variant.Id, priced, known, snapshot, token);
+        await transaction.CommitAsync(token);
+        return variant.PublicId;
+    }
+
+    // The unique index starts with the store, so both columns are needed to use it.
+    private Task<List<MerchantListing>> KnownAsync(FoundListing[] listings, CancellationToken token)
+    {
+        var stores = listings.Select(l => l.Link.Store.Id).Distinct().ToArray();
+        var ids = listings.Select(l => l.Link.ExternalId).ToArray();
+        return db.Set<MerchantListing>()
+            .Where(l => stores.Contains(l.MerchantId) && ids.Contains(l.ExternalId)).ToListAsync(token);
+    }
+
+    // The same store pages with the same attributes are the same item, however the search was worded.
+    private async Task<ProductVariant?> OwnerAsync(ProductText text, VariantAttributes attributes,
+        List<MerchantListing> known, CancellationToken token)
+    {
+        var key = attributes.Key;
+        var ids = known.Select(l => l.ProductVariantId).Distinct().ToArray();
+        var owners = await (from v in db.Set<ProductVariant>()
+                            join p in db.Set<Product>() on v.ProductId equals p.Id
+                            where ids.Contains(v.Id) && v.VariantKey == key
+                            orderby v.Id
+                            select new { Variant = v, p.ProductKey }).ToArrayAsync(token);
+        return owners.OrderByDescending(o => o.ProductKey == text.ProductKey)
+            .FirstOrDefault(o => text.IsRewordingOf(o.ProductKey))?.Variant;
+    }
+
+    private async Task<ProductVariant> AddVariantAsync(ProductText text, VariantAttributes attributes,
+        CancellationToken token)
+    {
         var product = await db.Set<Product>().SingleOrDefaultAsync(p => p.ProductKey == text.ProductKey, token);
         if (product is null)
         {
@@ -48,18 +93,14 @@ internal sealed class ProductCatalog(DealWiseDbContext db) : IProductCatalog
             db.Add(variant = new ProductVariant(product.Id, key, attributes.Label));
             await db.SaveChangesAsync(token);
         }
-        await AddPricesAsync(variant.Id, snapshot, token);
-        await transaction.CommitAsync(token);
-        return variant.PublicId;
+        return variant;
     }
 
-    private async Task AddPricesAsync(long variantId, PriceSnapshot snapshot, CancellationToken token)
+    private async Task AddPricesAsync(long variantId, FoundListing[] priced, List<MerchantListing> known,
+        PriceSnapshot snapshot, CancellationToken token)
     {
-        var (reported, provider, observedAt) = snapshot;
-        var listings = reported.Where(l => l.Price is not null).ToArray();
-        var ids = listings.Select(l => l.Link.ExternalId).ToArray();
-        var known = await db.Set<MerchantListing>().Where(l => ids.Contains(l.ExternalId)).ToListAsync(token);
-        var rows = listings.Select(found => (found, row: Find(known, found.Link) ?? Track(found, variantId)))
+        var (_, provider, observedAt) = snapshot;
+        var rows = priced.Select(found => (found, row: Find(known, found.Link) ?? Track(found, variantId)))
             // One page can switch between variants. Keep its history with the variant it was first matched to.
             .Where(x => x.row.ProductVariantId == variantId)
             .DistinctBy(x => (x.row.MerchantId, x.row.ExternalId)).ToArray();
