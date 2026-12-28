@@ -1,4 +1,4 @@
-import axios, { isAxiosError } from 'axios';
+import axios, { isAxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { httpClient, REQUEST_TIMEOUT_MS } from '@/shared/api/httpClient';
 import type { Profile } from '../sessionSlice';
 import type { Credentials } from '../validation/login';
@@ -56,10 +56,15 @@ async function rotate() {
   else await run();
 }
 
-protectedApi.interceptors.request.use((config) => {
+function authorize(config: InternalAxiosRequestConfig) {
   config.headers.set('Authorization', 'Bearer ' + access);
   return config;
-});
+}
+
+// A request that starts during a renewal waits for the new token.
+protectedApi.interceptors.request.use((config) =>
+  renewal ? renewal.then(() => authorize(config)) : authorize(config),
+);
 
 function matchesSession(original: unknown, method?: string) {
   if (!access) return false;
@@ -74,10 +79,10 @@ protectedApi.interceptors.response.use(undefined, async (error: unknown) => {
     throw error;
   }
   config.headers.set('X-Session-Retry', '1');
-  if (config.headers.get('Authorization') === 'Bearer ' + access) {
-    access = undefined;
-    await refresh();
-  }
+  const isCurrent = config.headers.get('Authorization') === 'Bearer ' + access;
+  if (isCurrent) access = undefined;
+  // Requests refused together share one renewal. Without the wait, the later ones sign out.
+  if (isCurrent || renewal) await refresh();
   const original = sessionId(config.headers.get('Authorization'));
   if (!matchesSession(original, config.method)) {
     forget();

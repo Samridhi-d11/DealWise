@@ -13,12 +13,12 @@ test('A shopper sees the membership, the effective price and store reviews', asy
   await signUp(page);
   await page.goto('/cards');
   await page.getByRole('button', { name: 'Add card' }).first().click();
-  await page.getByRole('radio', { name: /Amazon Pay/ }).check({ force: true });
+  await page.getByRole('radio', { name: /Amazon Pay/ }).check();
   await page.getByRole('button', { name: 'Save card' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
   await page.goto('/memberships');
   await page.getByRole('button', { name: 'Add membership' }).first().click();
-  await page.getByRole('radio', { name: /Prime/ }).check({ force: true });
+  await page.getByRole('radio', { name: /Prime/ }).check();
   await page.getByRole('button', { name: 'Save membership' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
 

@@ -43,7 +43,7 @@ The [repository map](docs/decisions/0003-repository-structure.md) explains where
 
 ## Getting started
 
-Follow the [local setup guide](docs/development/local-setup.md) to build both projects, run tests and verify the connection in two terminals. The current workflow requires no database or provider keys.
+Follow the [local setup guide](docs/development/local-setup.md) to set up the database, run tests and start both projects in two terminals. Running the app needs a local MySQL database. Provider keys are optional and turn on live search.
 
 ## Development and testing
 
