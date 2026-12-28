@@ -26,6 +26,7 @@ const welcome = () => screen.findByRole('heading', { name: 'Welcome back' }, { t
 const home = () =>
   screen.findByRole('heading', { name: 'Welcome, Sample Shopper' }, { timeout: 3500 });
 const issue = () => ({ data: { accessToken: crypto.randomUUID() } });
+type AxiosPost = typeof httpClient.post;
 
 beforeAll(async () => {
   const api = axios.create({ adapter });
@@ -51,10 +52,12 @@ function Path() {
   return <span data-testid="current-path">{useLocation().pathname}</span>;
 }
 
-function open(path = '/login', active = false) {
+function open(path = '/login', active = false, answers: ReturnType<AxiosPost>[] = []) {
   const user = userEvent.setup();
   const post = vi.spyOn(httpClient, 'post').mockRejectedValue(denied);
   if (active) post.mockResolvedValueOnce(issue());
+  // Queued before rendering, because the page asks for a token as soon as it mounts.
+  for (const answer of answers) post.mockReturnValueOnce(answer);
   const store = createAppStore();
   render(
     <Provider store={store}>
@@ -224,4 +227,42 @@ test('A session that ends by itself is explained and returns to the same page', 
   await user.type(input('Password'), crypto.randomUUID());
   await user.click(button('Log in'));
   await waitFor(() => expect(screen.getByTestId('current-path')).toHaveTextContent('/home'));
+});
+
+// Home sends several requests together, so they are all refused when the access token expires.
+test('DW-019-AC07 | requests refused together share one refresh and stay signed in', async () => {
+  const token = (version: number) =>
+    `header.${btoa(JSON.stringify({ sid: 'one-session', version }))}.signature`;
+  const answer = adapter.getMockImplementation();
+  adapter.mockImplementation((config) =>
+    config.url !== 'auth/me' && config.headers.get('Authorization') === 'Bearer ' + token(1)
+      ? Promise.reject(Object.assign(new Error('Unauthorized'), denied, { config }))
+      : answer!(config),
+  );
+  let finishRefresh = () => {};
+  const renewal = new Promise<{ data: { accessToken: string } }>((resolve) => {
+    finishRefresh = () => resolve({ data: { accessToken: token(2) } });
+  });
+  const first = Promise.resolve({ data: { accessToken: token(1) } });
+  const { post, store } = open('/home', false, [first, renewal]);
+  await home();
+  await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+  // A request that starts while the token is being renewed waits for the new one.
+  const { protectedApi } = await import('./api/session');
+  const late = protectedApi.get('cards');
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    finishRefresh();
+  });
+  await expect(late).resolves.toMatchObject({ status: 200 });
+  const renewed = () =>
+    adapter.mock.calls
+      .filter(([config]) => config.headers.get('Authorization') === 'Bearer ' + token(2))
+      .map(([config]) => config.url);
+  await waitFor(() =>
+    expect(renewed()).toEqual(expect.arrayContaining(['memberships', 'lists', 'wishlist'])),
+  );
+  expect(post).toHaveBeenCalledTimes(2);
+  expect(store.getState().session.profile).toEqual(userInfo);
+  expect(screen.getByTestId('current-path')).toHaveTextContent('/home');
 });
