@@ -1,4 +1,4 @@
--- GyFTR's gift card discounts, read on 24 December 2026 from each store's page at https://www.gyftr.com.
+-- GyFTR's gift card discounts, read on 28 December 2026 from each store's page at https://www.gyftr.com.
 -- Run in batch mode without --force after hubble-gift-cards.sql.
 -- These rates are open to everyone. GyFTR's separate HDFC shop (/instantvouchers) has higher rates for HDFC cards only, so it is left out.
 -- Only cards that work online are here. Where the rate differs by card value, the lowest is used.
@@ -51,7 +51,7 @@ CREATE TEMPORARY TABLE gyftr_cards AS
     UNION ALL SELECT 'CROSSWORD', 'Crossword', 'crossword', 8, 250, 2000
     UNION ALL SELECT 'CUT_AND_STYLE_LUZO_GIFT_CARD', 'Cut & Style (Luzo)', 'cut-and-style-luzo-gift-card', 10, 250, 10000
     UNION ALL SELECT 'DAILY_OBJECTS', 'Daily Objects', 'daily-objects', 13, 250, 5000
-    UNION ALL SELECT 'DECATHLON', 'Decathlon', 'decathlon', 4, 500, 5000
+    UNION ALL SELECT 'DECATHLON', 'Decathlon', 'decathlon', 4, 500, 10000
     UNION ALL SELECT 'DOMINOS', 'DOMINO''S', 'dominos', 14, 100, 5000
     UNION ALL SELECT 'DUROFLEX', 'DUROFLEX', 'duroflex', 11, 1000, 10000
     UNION ALL SELECT 'EATSURE', 'EatSure', 'eatsure', 10, 250, 2000
@@ -81,7 +81,7 @@ CREATE TEMPORARY TABLE gyftr_cards AS
     UNION ALL SELECT 'HINDUSTAN_TIMES_PREMIUM', 'Hindustan Times Premium', 'hindustan-times-premium', 40, 1199, 1199
     UNION ALL SELECT 'HOME_CENTRE_ONLINE', 'Home Centre Online', 'home-centre-online', 8, 1000, 10000
     UNION ALL SELECT 'HOORA', 'Hoora', 'hoora', 16, 250, 2000
-    UNION ALL SELECT 'HUNKEMOLLER_LUXE_GIFT_CARD', 'Hunkemoller Luxe', 'hunkemoller--luxe-gift-card', 10, 1000, 10000
+    UNION ALL SELECT 'HUNKEMOLLER_LUXE_GIFT_CARD', 'Hunkemoller Luxe', 'hunkemoller--luxe-gift-card', 10, 5000, 5000
     UNION ALL SELECT 'IGP', 'IGP', 'igp', 18, 500, 2000
     UNION ALL SELECT 'IKEA', 'Ikea', 'ikea', 6, 1000, 10000
     UNION ALL SELECT 'IXIGO_FLIGHT', 'ixigo Flights & Hotels', 'ixigo-flight', 7, 500, 10000
@@ -108,15 +108,15 @@ CREATE TEMPORARY TABLE gyftr_cards AS
     UNION ALL SELECT 'LOHONO_STAYS', 'Lohono Stays', 'lohono-stays', 11, 500, 10000
     UNION ALL SELECT 'LOOKS_LUZO_GIFT_CARD', 'Looks (Luzo)', 'looks-luzo-gift-card', 9, 250, 10000
     UNION ALL SELECT 'LUNCH_BOX', 'Lunch Box', 'lunch-box', 10, 250, 2000
-    UNION ALL SELECT 'LUXE_GIFT_CARD_ARMANI_EXCHANGE', 'Armani Exchange Luxe', 'luxe-gift-card-armani-exchange', 10, 1000, 5000
-    UNION ALL SELECT 'LUXE_GIFT_CARD_BROOKS_BROTHERS', 'Brooks Brothers Luxe', 'luxe-gift-card-brooks-brothers', 10, 1000, 10000
-    UNION ALL SELECT 'LUXE_GIFT_CARD_DIESEL', 'Diesel Luxe', 'luxe-gift-card-diesel', 10, 1000, 10000
-    UNION ALL SELECT 'LUXE_GIFT_CARD_GAS', 'GAS Luxe', 'luxe-gift-card-gas', 10, 1000, 10000
-    UNION ALL SELECT 'LUXE_GIFT_CARD_HAMLEYS', 'Hamleys Luxe', 'luxe-gift-card-hamleys', 10, 1000, 10000
-    UNION ALL SELECT 'LUXE_GIFT_CARD_MOTHERCARE', 'Mothercare Luxe', 'luxe-gift-card-mothercare', 10, 1000, 10000
-    UNION ALL SELECT 'LUXE_GIFT_CARD_SATYA_PAUL', 'Satya Paul Luxe', 'luxe-gift-card-satya-paul', 10, 1000, 5000
-    UNION ALL SELECT 'LUXE_GIFT_CARD_STEVE_MADDEN', 'Steve Madden Luxe', 'luxe-gift-card-steve-madden', 10, 1000, 10000
-    UNION ALL SELECT 'LUXE_GIFT_CARD_SUPERDRY', 'Superdry Luxe', 'luxe-gift-card-superdry', 10, 1000, 10000
+    UNION ALL SELECT 'LUXE_GIFT_CARD_ARMANI_EXCHANGE', 'Armani Exchange Luxe', 'luxe-gift-card-armani-exchange', 10, 5000, 5000
+    UNION ALL SELECT 'LUXE_GIFT_CARD_BROOKS_BROTHERS', 'Brooks Brothers Luxe', 'luxe-gift-card-brooks-brothers', 10, 5000, 5000
+    UNION ALL SELECT 'LUXE_GIFT_CARD_DIESEL', 'Diesel Luxe', 'luxe-gift-card-diesel', 10, 5000, 5000
+    UNION ALL SELECT 'LUXE_GIFT_CARD_GAS', 'GAS Luxe', 'luxe-gift-card-gas', 10, 5000, 5000
+    UNION ALL SELECT 'LUXE_GIFT_CARD_HAMLEYS', 'Hamleys Luxe', 'luxe-gift-card-hamleys', 10, 5000, 5000
+    UNION ALL SELECT 'LUXE_GIFT_CARD_MOTHERCARE', 'Mothercare Luxe', 'luxe-gift-card-mothercare', 10, 5000, 5000
+    UNION ALL SELECT 'LUXE_GIFT_CARD_SATYA_PAUL', 'Satya Paul Luxe', 'luxe-gift-card-satya-paul', 10, 5000, 5000
+    UNION ALL SELECT 'LUXE_GIFT_CARD_STEVE_MADDEN', 'Steve Madden Luxe', 'luxe-gift-card-steve-madden', 10, 5000, 5000
+    UNION ALL SELECT 'LUXE_GIFT_CARD_SUPERDRY', 'Superdry Luxe', 'luxe-gift-card-superdry', 10, 5000, 5000
     UNION ALL SELECT 'LUZO', 'LUZO - Salons, Spas, Clinics', 'luzo', 15, 250, 10000
     UNION ALL SELECT 'MAKEMYTRIP', 'MakeMyTrip e-Pay', 'makemytrip-e-pay', 7.5, 500, 10000
     UNION ALL SELECT 'MAKEMYTRIP_BUS', 'MakeMyTrip Bus e-Pay', 'makemytrip-bus-e-pay', 7, 500, 10000
@@ -125,7 +125,7 @@ CREATE TEMPORARY TABLE gyftr_cards AS
     UNION ALL SELECT 'MAKEMYTRIP_HOTEL', 'MakeMyTrip Hotel e-Pay', 'makemytrip-hotel-e-pay', 14, 1000, 20000
     UNION ALL SELECT 'MAKEMYTRIP_INTERNATIONAL_E_PAY', 'MakeMyTrip International e-Pay', 'makemytrip-international-e-pay', 6, 500, 10000
     UNION ALL SELECT 'MAKEMYTRIP_RAIL', 'MakeMyTrip Rail e-Pay', 'makemytrip-rail-e-pay', 3, 500, 10000
-    UNION ALL SELECT 'MALABAR_DIAMONDS', 'Malabar Diamonds', 'malabar-diamonds', 5.5, 2000, 50000
+    UNION ALL SELECT 'MALABAR_DIAMONDS', 'Malabar Diamonds', 'malabar-diamonds', 5.5, 2000, 25000
     UNION ALL SELECT 'MALABAR_GOLD_COIN', 'Malabar Gold Coin', 'malabar-gold-coin', 3, 2000, 10000
     UNION ALL SELECT 'MALABAR_JEWELLERY', 'Malabar Jewellery', 'malabar-jewellery', 4, 2000, 50000
     UNION ALL SELECT 'MAMAEARTH', 'Mamaearth', 'mamaearth', 17, 100, 2000
@@ -135,7 +135,7 @@ CREATE TEMPORARY TABLE gyftr_cards AS
     UNION ALL SELECT 'MILKBASKET', 'Milkbasket', 'milkbasket', 3, 100, 2000
     UNION ALL SELECT 'MMTC_PAMP_GOLD_COIN', 'MMTC- PAMP GOLD COIN', 'mmtc-pamp-gold-coin', 1.25, 1000, 10000
     UNION ALL SELECT 'MMTC_PAMP_SILVER_COIN', 'MMTC- PAMP SILVER COIN', 'mmtc-pamp-silver-coin', 3, 1000, 10000
-    UNION ALL SELECT 'MUJI', 'MUJI Luxe', 'muji', 10, 1000, 10000
+    UNION ALL SELECT 'MUJI', 'MUJI Luxe', 'muji', 10, 5000, 5000
     UNION ALL SELECT 'MUTHOOT_GOLD', 'Muthoot Gold Voucher', 'muthoot-gold-voucher', 2, 2000, 5000
     UNION ALL SELECT 'MYNTRA', 'Myntra', 'myntra', 3, 500, 10000
     UNION ALL SELECT 'NATURALS_LUZO_GIFT_CARD', 'Naturals (Luzo)', 'naturals-luzo-gift-card', 9, 250, 10000
@@ -157,7 +157,7 @@ CREATE TEMPORARY TABLE gyftr_cards AS
     UNION ALL SELECT 'PIZZA_HUT', 'Pizza Hut', 'pizza-hut', 8.5, 100, 2000
     UNION ALL SELECT 'POINTS_FOR_GOOD', 'Points for Good', 'points-for-good', 3, 100, 500
     UNION ALL SELECT 'PORTER', 'Porter Packers and Movers', 'porter', 11, 1000, 10000
-    UNION ALL SELECT 'POTTERY_BARN_LUXE_GIFT_CARD', 'Pottery Barn Luxe', 'pottery-barn--luxe-gift-card', 10, 1000, 5000
+    UNION ALL SELECT 'POTTERY_BARN_LUXE_GIFT_CARD', 'Pottery Barn Luxe', 'pottery-barn--luxe-gift-card', 10, 5000, 5000
     UNION ALL SELECT 'PRESTIGE_GIFTING_DELIGHTS', 'Prestige Gifting Delights', 'prestige-gifting-delights', 13, 100, 5000
     UNION ALL SELECT 'PRONTO', 'Pronto', 'pronto', 18, 100, 2000
     UNION ALL SELECT 'PURE_HOME_LIVING', 'Pure Home + Living', 'pure-home-living', 10, 250, 10000
@@ -167,7 +167,7 @@ CREATE TEMPORARY TABLE gyftr_cards AS
     UNION ALL SELECT 'RAREZ', 'Rare''z', 'rarez', 10, 500, 10000
     UNION ALL SELECT 'RARE_ONES', 'Rare Ones', 'rare-ones', 10, 500, 10000
     UNION ALL SELECT 'RARE_RABBIT', 'Rare Rabbit', 'rare-rabbit', 10, 500, 10000
-    UNION ALL SELECT 'RITU_KUMAR', 'RITU KUMAR Luxe', 'ritu-kumar', 10, 1000, 10000
+    UNION ALL SELECT 'RITU_KUMAR', 'RITU KUMAR Luxe', 'ritu-kumar', 10, 5000, 5000
     UNION ALL SELECT 'SALTY', 'Salty', 'salty', 27, 250, 5000
     UNION ALL SELECT 'SHIVA_ORGANIC', 'Shiva Organic', 'shiva-organic', 16, 500, 500
     UNION ALL SELECT 'SHOPY_VISION', 'Shopy Vision', 'shopy-vision', 10, 500, 5000
@@ -197,7 +197,7 @@ CREATE TEMPORARY TABLE gyftr_cards AS
     UNION ALL SELECT 'THE_HOUSE_OF_RARE', 'The House of Rare', 'the-house-of-rare', 10, 500, 2000
     UNION ALL SELECT 'THE_MAN_COMPANY', 'The Man Company', 'the-man-company', 16, 250, 2000
     UNION ALL SELECT 'TONI_AND_GUY_LUZO_GIFT_CARD', 'Toni & Guy (Luzo)', 'toni-and-guy-luzo-gift-card', 9, 250, 10000
-    UNION ALL SELECT 'TUMI', 'TUMI Luxe', 'tumi', 10, 1000, 10000
+    UNION ALL SELECT 'TUMI', 'TUMI Luxe', 'tumi', 10, 5000, 5000
     UNION ALL SELECT 'TYPSY_BEAUTY', 'Typsy Beauty', 'typsy-beauty', 18, 250, 2000
     UNION ALL SELECT 'UBER', 'Uber', 'uber', 3, 100, 1000
     UNION ALL SELECT 'URBAN_COMPANY', 'Urban Company', 'urban-company', 3, 250, 10000
@@ -205,7 +205,7 @@ CREATE TEMPORARY TABLE gyftr_cards AS
     UNION ALL SELECT 'VINZBERRY', 'Vinzberry', 'vinzberry', 22, 250, 2500
     UNION ALL SELECT 'WELLBEING_NUTRITION', 'Wellbeing Nutrition', 'wellbeing-nutrition', 14, 500, 5000
     UNION ALL SELECT 'WENDYS', 'Wendy''s', 'wendy''s', 10, 500, 2000
-    UNION ALL SELECT 'WEST_ELM', 'WEST ELM Luxe', 'west-elm', 10, 1000, 10000
+    UNION ALL SELECT 'WEST_ELM', 'WEST ELM Luxe', 'west-elm', 10, 5000, 5000
     UNION ALL SELECT 'WHAT_S_UP_WELLNESS', 'What''s Up Wellness', 'whats-up-wellness', 15, 250, 2500
     UNION ALL SELECT 'WONDERCHEF', 'Wonderchef', 'wonderchef', 12, 500, 10000
     UNION ALL SELECT 'WOODLAND', 'Woodland', 'woodland', 10, 250, 5000
@@ -221,16 +221,16 @@ SELECT store_code, store_name, CONCAT('https://www.gyftr.com/', page), 1, UTC_TI
 FROM gyftr_cards
 ON DUPLICATE KEY UPDATE merchants.id = merchants.id;
 
--- The unconfirmed rates from 23 December end where these begin.
-UPDATE voucher_offers SET valid_until = '2026-12-24', updated_at = UTC_TIMESTAMP(6)
-WHERE seller = 'GyFTR' AND valid_from < '2026-12-24' AND valid_until > '2026-12-24';
+-- Earlier rates end where these begin.
+UPDATE voucher_offers SET valid_until = '2026-12-28', updated_at = UTC_TIMESTAMP(6)
+WHERE seller = 'GyFTR' AND valid_from < '2026-12-28' AND valid_until > '2026-12-28';
 
 INSERT INTO voucher_offers (merchant_id, code, seller, discount_percent, denomination, maximum_face_value,
     allows_coupons, valid_from, valid_until, source_url, verified_at, created_at)
 SELECT m.id, CONCAT('GYFTR_', c.store_code), 'GyFTR', c.percent, c.smallest, c.largest, 0,
-    '2026-12-24', '2027-01-24', CONCAT('https://www.gyftr.com/', c.page), '2026-12-24', UTC_TIMESTAMP(6)
+    '2026-12-28', '2027-01-28', CONCAT('https://www.gyftr.com/', c.page), '2026-12-28', UTC_TIMESTAMP(6)
 FROM gyftr_cards c JOIN merchants m ON m.code = c.store_code
 ON DUPLICATE KEY UPDATE voucher_offers.id = voucher_offers.id;
 COMMIT;
 DROP TEMPORARY TABLE gyftr_cards;
-SELECT COUNT(*) AS gyftr_offers FROM voucher_offers WHERE seller = 'GyFTR' AND valid_from = '2026-12-24';
+SELECT COUNT(*) AS gyftr_offers FROM voucher_offers WHERE seller = 'GyFTR' AND valid_from = '2026-12-28';

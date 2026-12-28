@@ -162,4 +162,7 @@ Apply migration `AddVoucherConditions` (after approval), then import `database/r
 `initial-cards.sql`. It adds Hubble and GyFTR discounts read on
 23 December 2026, valid for one month. Only rates read on the seller's brand page are counted in savings estimates.
 Then run `hubble-gift-cards.sql` and `gyftr-gift-cards.sql`, in that order, for both sellers' rates read on
-24 December 2026.
+28 December 2026.
+
+After the card reward files, run `card-benefits-recheck.sql`. It records the 28 December 2026 recheck of card rates and bank
+offers, and ends two Flipkart offers that apply only to EMI payments.
