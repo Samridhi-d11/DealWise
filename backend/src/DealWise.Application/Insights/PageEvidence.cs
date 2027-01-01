@@ -7,7 +7,7 @@ namespace DealWise.Application.Insights;
 public static partial class PageEvidence
 {
     private const int MaximumTopics = 6, MaximumOffers = 6, ShortestQuote = 8, LongestQuote = 300,
-        LongestName = 40, LongestTitle = 160, LongestSummary = 400;
+        LongestName = 40, LongestTitle = 160;
 
     public static PageInsight Check(string page, PageClaims claims)
     {
@@ -16,8 +16,7 @@ public static partial class PageEvidence
             .DistinctBy(t => t.Name.ToUpperInvariant()).Take(MaximumTopics).ToArray();
         var offers = (claims.Offers ?? []).Select(o => Offer(text, o)).OfType<FoundOffer>()
             .DistinctBy(o => (o.Code, o.Evidence)).Take(MaximumOffers).ToArray();
-        // A summary without a single proven topic has nothing behind it.
-        var reviews = topics.Length == 0 ? null : new ReviewSummary(Summary(text, claims.Summary), true, topics, []);
+        var reviews = topics.Length == 0 ? null : new ReviewSummary(TopicSummary.Write(topics), true, topics, []);
         return new PageInsight(reviews, offers);
     }
 
@@ -46,9 +45,6 @@ public static partial class PageEvidence
 
     private static T? Known<T>(string? name) where T : struct, Enum =>
         Enum.TryParse<T>(name, true, out var value) && Enum.IsDefined(value) ? value : null;
-
-    private static string? Summary(string page, string? summary) =>
-        Short(summary, LongestSummary) is { } text && Amounts(text).IsSubsetOf(Amounts(page)) ? text : null;
 
     private static string? Quote(string page, string? quote) =>
         Short(quote, LongestQuote) is { Length: >= ShortestQuote } text

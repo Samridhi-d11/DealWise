@@ -33,6 +33,9 @@ test('A shopper sees the membership, the effective price and store reviews', asy
   await page.getByRole('button', { name: 'Check reviews and offers' }).click();
   const insights = page.getByRole('region', { name: 'Reviews and store offers' });
   await expect(insights.getByText('SAMPLE250').first()).toBeVisible();
+  await expect(
+    insights.getByText(/Some buyers liked the battery and disliked the camera\./).first(),
+  ).toBeVisible();
   await expect(insights.getByText(/hasn’t checked the terms/)).toBeVisible();
   // Offers found on a page never change the savings.
   await expect(amazon).toContainText('Effective price₹38,949.05');

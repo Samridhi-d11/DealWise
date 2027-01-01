@@ -11,20 +11,18 @@ public sealed class PageEvidenceTests
         two days. Review: The camera is weak at night.
         """;
 
-    private static PageInsight Check(ClaimedTopic?[]? topics = null, ClaimedOffer?[]? offers = null,
-        string? summary = null) =>
-        PageEvidence.Check(Page, new PageClaims(summary, topics, offers));
+    private static PageInsight Check(ClaimedTopic?[]? topics = null, ClaimedOffer?[]? offers = null) =>
+        PageEvidence.Check(Page, new PageClaims(topics, offers));
 
     [Fact]
     public void Keeps_topics_whose_quote_is_on_the_page()
     {
         var reviews = Check(
             [new("Battery", "positive", "battery lasts two days"),
-                new("Camera", "Negative", "The camera is weak at night.")],
-            summary: "Long battery life, weak night photos.").Reviews!;
+                new("Camera", "Negative", "The camera is weak at night.")]).Reviews!;
         Assert.Equal([Sentiment.Positive, Sentiment.Negative], reviews.Topics.Select(t => t.Sentiment));
         Assert.True(reviews.WrittenByAi);
-        Assert.Equal("Long battery life, weak night photos.", reviews.Summary);
+        Assert.Equal("Some buyers liked the battery and disliked the camera.", reviews.Summary);
     }
 
     [Theory]
@@ -35,12 +33,18 @@ public sealed class PageEvidenceTests
     [InlineData("Battery", "Positive", "days")]
     [InlineData(null, null, null)]
     public void Drops_unproven_topics_and_the_summary_with_them(string? name, string? sentiment, string? quote) =>
-        Assert.Null(Check([new(name, sentiment, quote), null], summary: "Everyone loves it.").Reviews);
+        Assert.Null(Check([new(name, sentiment, quote), null]).Reviews);
 
     [Fact]
-    public void A_summary_with_a_number_missing_from_the_page_is_dropped() =>
-        Assert.Null(Check([new("Battery", "Positive", "Battery lasts two days")], summary: "Rated 4.9 by buyers.")
-            .Reviews!.Summary);
+    public void A_summary_names_only_proven_topics()
+    {
+        const string quote = "Battery lasts two days";
+        var summary = Check([new("Battery life", "Positive", quote), new("USB port", "Positive", quote),
+            new("Fit", "Mixed", quote), new("Price", "Negative", quote),
+            new("Screen", "Positive", "The screen is brilliant.")]).Reviews!.Summary;
+        Assert.Equal("Some buyers liked the battery life and USB port, had mixed views on the fit and disliked the price.",
+            summary);
+    }
 
     [Fact]
     public void Offer_amounts_and_codes_must_be_in_the_quote()
