@@ -63,11 +63,11 @@ internal static class ListChecks
         // Two phones cost more than the budget, so the plan reports the smallest payment instead.
         var plan = (await client.GetFromJsonAsync<BasketView>(route + "/plan"))!;
         Assert.True(plan.IsExact);
-        Assert.False(plan.Best!.WithinBudget);
+        Assert.Equal(false, plan.Best!.WithinBudget);
         Assert.Empty(plan.Unpriced);
         await client.PutAsJsonAsync(route, new ListInput("Festival", null));
         plan = (await client.GetFromJsonAsync<BasketView>(route + "/plan"))!;
-        Assert.True(plan.Best!.WithinBudget);
+        Assert.Equal(true, plan.Best!.WithinBudget);
         Assert.Equal(plan.Best.Payable, plan.Orders.Sum(o => o.Payable));
         Assert.True(plan.Best.Effective <= plan.OneStore!.Effective);
     }

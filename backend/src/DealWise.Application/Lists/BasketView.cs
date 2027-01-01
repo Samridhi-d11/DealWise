@@ -9,8 +9,9 @@ public sealed record PlannedOrder(string Merchant, PlannedItem[] Items, decimal 
     decimal Payable, decimal Effective, string? Card, SavingStep[] Steps, StoreMembership[] Memberships,
     bool DeliveryConfirmed, decimal? UnvaluedPoints);
 
-public sealed record PlanTotal(string[] Merchants, decimal Payable, decimal Later, decimal Effective, bool WithinBudget,
-    bool DeliveryConfirmed);
+// WithinBudget is null when the known costs fit but a delivery charge is missing, because that charge may not fit.
+public sealed record PlanTotal(string[] Merchants, decimal Payable, decimal Later, decimal Effective,
+    bool? WithinBudget, bool DeliveryConfirmed);
 
 // Unpriced items have no price from the last 24 hours and are left out of every total.
 public sealed record BasketView(PlanTotal? Best, PlanTotal? OneStore, bool IsExact, bool SharedLimit,

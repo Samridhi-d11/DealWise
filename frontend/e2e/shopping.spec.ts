@@ -55,6 +55,23 @@ test('A shopper plans a list within a budget', async ({ page }) => {
   await expect(page.getByText('Effective price').first()).toBeVisible();
 });
 
+test('A budget is not confirmed while delivery is unknown', async ({ page }) => {
+  await signUp(page);
+  await page.goto('/lists');
+  await page.getByRole('button', { name: 'Add list' }).first().click();
+  await page.getByLabel('List name').fill('Gifts');
+  await page.getByLabel(/Budget/).fill('5000');
+  await page.getByRole('button', { name: 'Save list' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await search(page, 'pebble buds 2 black');
+  await page.getByRole('button', { name: 'Add to list' }).click();
+  await expect(page.getByText(/Added/)).toBeVisible();
+  await page.goto('/lists');
+  await page.getByRole('link', { name: /Gifts/ }).click();
+  await expect(page.getByText(/can’t confirm your ₹5,000 budget/)).toBeVisible();
+  await expect(page.getByText(/left in your/)).toBeHidden();
+});
+
 test('Searching asks for the exact variant before comparing', async ({ page }) => {
   await signUp(page);
   await search(page, 'aster n5 mint 12gb ram');

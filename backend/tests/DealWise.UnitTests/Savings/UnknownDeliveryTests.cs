@@ -42,6 +42,28 @@ public sealed class UnknownDeliveryTests
             plan.Orders.Select(o => (o.Merchant, o.DeliveryConfirmed)));
     }
 
+    [Theory]
+    [InlineData(1489, false)]
+    [InlineData(1490, null)]
+    [InlineData(5000, null)]
+    [InlineData(null, true)]
+    public async Task A_budget_is_never_confirmed_without_every_delivery_charge(int? budget, bool? expected)
+    {
+        var plan = (await new PlanBasket(new Lists(budget), new Reader(), new Wallets(), TimeProvider.System)
+            .ExecuteAsync(1, Guid.NewGuid(), default))!;
+        Assert.Equal(expected, plan.Best!.WithinBudget);
+    }
+
+    [Theory]
+    [InlineData(1039, false)]
+    [InlineData(1040, true)]
+    public async Task A_budget_is_confirmed_when_every_charge_is_known(int budget, bool expected)
+    {
+        var plan = (await new PlanBasket(new Lists(budget, Phone), new Reader(), new Wallets(), TimeProvider.System)
+            .ExecuteAsync(1, Guid.NewGuid(), default))!;
+        Assert.Equal(expected, plan.Best!.WithinBudget);
+    }
+
     [Fact]
     public async Task The_wishlist_marks_a_price_before_delivery()
     {
@@ -82,11 +104,12 @@ public sealed class UnknownDeliveryTests
             throw new NotSupportedException();
     }
 
-    private sealed class Lists : IListStore
+    private sealed class Lists(decimal? budget = null, params Guid[] only) : IListStore
     {
         public Task<ListDetails?> ReadAsync(long owner, Guid list, CancellationToken token) =>
             Task.FromResult<ListDetails?>(
-            new(list, "Fixture", null, [new(Phone, "Phone", "", 1), new(Buds, "Buds", "", 1)]));
+            new(list, "Fixture", budget, new ListItem[] { new(Phone, "Phone", "", 1), new(Buds, "Buds", "", 1) }
+                .Where(i => only.Length == 0 || only.Contains(i.VariantId)).ToArray()));
 
         public Task<ListSummary[]> ListAsync(long owner, CancellationToken token) => throw new NotSupportedException();
         public Task<Guid?> CreateAsync(long owner, ListInput input, CancellationToken token) =>

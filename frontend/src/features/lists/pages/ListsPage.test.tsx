@@ -141,11 +141,16 @@ test('Says when delivery is not confirmed and links to the gift card', async () 
   };
   open({
     ...plan,
-    best: { ...best, deliveryConfirmed: false },
+    best: { ...best, withinBudget: null, deliveryConfirmed: false },
     orders: [{ ...order, deliveryConfirmed: false, steps: [voucher] }],
   });
   expect(await find(/to pay today, before delivery that isn’t confirmed/)).toBeVisible();
-  expect(screen.getByText(/₹50,000 budget, before delivery that isn’t confirmed\./)).toBeVisible();
+  expect(
+    screen.getByText(
+      'We can’t confirm your ₹50,000 budget until delivery is known. ₹6,501 is left for delivery.',
+    ),
+  ).toBeVisible();
+  expect(screen.queryByText(/left in your/)).not.toBeInTheDocument();
   expect(screen.getByText('Pay today, before delivery')).toBeVisible();
   expect(screen.getByText('Delivery').nextSibling).toHaveTextContent('Not confirmed');
   expect(screen.queryByText(/Splitting the order saves/)).not.toBeInTheDocument();

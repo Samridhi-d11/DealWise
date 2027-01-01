@@ -10,7 +10,8 @@ const total = z.object({
   payable: z.number(),
   later: z.number(),
   effective: z.number(),
-  withinBudget: z.boolean(),
+  // Null when the known costs fit but a delivery charge is missing.
+  withinBudget: z.boolean().nullable(),
   deliveryConfirmed: z.boolean(),
 });
 const order = z.object({

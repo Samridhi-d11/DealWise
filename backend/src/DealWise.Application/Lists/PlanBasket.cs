@@ -26,9 +26,11 @@ public sealed class PlanBasket(IListStore lists, ISavingsReader reader, IWalletR
         var best = solver.Solve(token);
         var oneStore = solver.SolveOneStore();
         var names = found.DistinctBy(p => p.MerchantId).ToDictionary(p => p.MerchantId, p => p.Merchant);
-        return new BasketView(Total(best, names, prices), oneStore is null ? null : Total(oneStore, names, prices),
+        return new BasketView(Total(best), oneStore is null ? null : Total(oneStore),
             best.IsExact, best.Plan.Orders.Sum(o => o.Plan.Later) > best.Plan.Later,
             best.Plan.Orders.Select(o => Describe(o, priced, prices, view)).ToArray(), unpriced);
+
+        PlanTotal Total(BasketResult result) => Summarize(result, names, prices, list.Budget is not null);
     }
 
     // The cheapest usable price of each product at each store. A price without its delivery charge is used only
@@ -44,11 +46,16 @@ public sealed class PlanBasket(IListStore lists, ISavingsReader reader, IWalletR
             prices.Select(p => new ItemPrice(p.MerchantId, p.Price, p.Delivery ?? 0)).ToArray(),
             prices.Select(p => p.Kind).FirstOrDefault(kind => kind is not null));
 
-    private static PlanTotal Total(BasketResult result, Dictionary<long, string> names,
-        ILookup<Guid, CurrentPrice> prices) => new(
-        result.Plan.Orders.Select(o => names[o.MerchantId]).ToArray(), result.Plan.Payable, result.Plan.Later,
-        result.Plan.Effective, result.WithinBudget,
-        result.Plan.Orders.SelectMany(o => o.Items).All(item => prices[item.Id].All(p => p.IsComplete)));
+    private static PlanTotal Summarize(BasketResult result, Dictionary<long, string> names,
+        ILookup<Guid, CurrentPrice> prices, bool hasBudget)
+    {
+        var plan = result.Plan;
+        var isComplete = plan.Orders.SelectMany(o => o.Items).All(item => prices[item.Id].All(p => p.IsComplete));
+        // Known costs that already exceed the budget stay over it, whatever delivery adds.
+        bool? withinBudget = hasBudget && result.WithinBudget && !isComplete ? null : result.WithinBudget;
+        return new PlanTotal(plan.Orders.Select(o => names[o.MerchantId]).ToArray(), plan.Payable, plan.Later,
+            plan.Effective, withinBudget, isComplete);
+    }
 
     private static PlannedOrder Describe(StoreOrder order, Dictionary<Guid, ListItem> items,
         ILookup<Guid, CurrentPrice> prices, ShopperView view)
