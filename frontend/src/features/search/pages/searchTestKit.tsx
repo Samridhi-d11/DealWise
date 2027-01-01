@@ -50,6 +50,7 @@ export const found: SearchResult = {
   offers: [cheaper, offer],
   choices: [],
   suggestion: null,
+  isOutdated: false,
 };
 
 const noHistory: PriceHistory = {

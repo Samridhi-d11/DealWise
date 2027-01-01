@@ -29,6 +29,7 @@ const result = z.object({
   offers: offer.array(),
   choices: z.object({ label: z.string(), query: z.string() }).array(),
   suggestion: z.string().nullable(),
+  isOutdated: z.boolean(),
 });
 export type StoreOffer = z.infer<typeof offer>;
 export type SearchResult = z.infer<typeof result>;
