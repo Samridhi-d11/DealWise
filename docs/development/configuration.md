@@ -40,7 +40,7 @@ With the local database configured, set Jwt:SigningKey in DealWise.Api User Secr
     ConvertTo-Json -Compress | dotnet user-secrets set --project backend/src/DealWise.Api
 ```
 
-Use /login or /signup in the Vite app. The protected /home route displays the current account and supports logout. The connection overview is at /system in development. Login, refresh and logout use POST under /api/v1/auth with the X-DealWise header set to 1. GET /api/v1/auth/me requires a bearer token and an active session. Keep requests on the same origin via Vite. The browser holds access tokens in memory. Refresh cookies are HttpOnly and use SameSite Strict. Each refresh replaces the cookie and retains the original session deadline. Logout revokes that session. Five consecutive failed passwords lock the account for 15 minutes.
+Use /login or /signup in the Vite app. The protected /home route displays the current account and supports logout. The connection overview is at /system in development. Signup, login, refresh and logout use POST under /api/v1/auth with the X-DealWise header set to 1. GET /api/v1/auth/me requires a bearer token and an active session. Keep requests on the same origin via Vite. The browser holds access tokens in memory. Refresh cookies are HttpOnly and use SameSite Strict. Each refresh replaces the cookie and retains the original session deadline. Logout revokes that session. Five consecutive failed passwords lock the account for 15 minutes.
 
 ## Local MySQL (DW-018)
 

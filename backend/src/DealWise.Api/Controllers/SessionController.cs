@@ -20,7 +20,7 @@ public sealed class SessionController(
     [HttpPost("login"), EnableRateLimiting("sign-in")]
     public async Task<IActionResult> Login(LoginRequest request, CancellationToken token)
     {
-        if (!TrustedRequest()) return StatusCode(403);
+        if (!Request.IsTrusted()) return StatusCode(403);
         if (sessions is null) return StatusCode(503);
         await validator.ValidateAndThrowAsync(request, token);
         var session = await sessions.LoginAsync(request, HttpContext.TraceIdentifier, token);
@@ -30,7 +30,7 @@ public sealed class SessionController(
     [HttpPost("refresh"), EnableRateLimiting("session")]
     public async Task<IActionResult> Refresh(CancellationToken token)
     {
-        if (!TrustedRequest()) return StatusCode(403);
+        if (!Request.IsTrusted()) return StatusCode(403);
         if (sessions is null) return StatusCode(503);
         if (Request.Cookies[CookieName] is not { Length: SecretLength } secret) return Unauthorized();
         var session = await sessions.RefreshAsync(secret, token);
@@ -42,7 +42,7 @@ public sealed class SessionController(
     [HttpPost("logout")]
     public async Task<IActionResult> Logout(CancellationToken token)
     {
-        if (!TrustedRequest()) return StatusCode(403);
+        if (!Request.IsTrusted()) return StatusCode(403);
         if (sessions is null) return StatusCode(503);
         if (Request.Cookies[CookieName] is { Length: SecretLength } secret)
             await sessions.LogoutAsync(secret, HttpContext.TraceIdentifier, token);
@@ -55,7 +55,7 @@ public sealed class SessionController(
     public async Task<IActionResult> ChangePassword(ChangePasswordRequest request,
         [FromServices] IValidator<ChangePasswordRequest> passwordValidator, CancellationToken token)
     {
-        if (!TrustedRequest()) return StatusCode(403);
+        if (!Request.IsTrusted()) return StatusCode(403);
         var store = HttpContext.RequestServices.GetService<IProfileStore>();
         if (store is null) return StatusCode(503);
         await passwordValidator.ValidateAndThrowAsync(request, token);
@@ -72,10 +72,6 @@ public sealed class SessionController(
     [Authorize]
     [HttpGet("me")]
     public ActionResult<AccountProfile> Me() => Ok(HttpContext.Items[typeof(AccountProfile)]);
-
-    // Custom header requires a preflight outside this origin. No cross-origin requests are allowed.
-    private bool TrustedRequest() => Request.Headers["X-DealWise"] == "1" &&
-        (!Request.Headers.TryGetValue("Sec-Fetch-Site", out var site) || site == "same-origin");
 
     private CookieOptions CookieSettings() => new()
     {

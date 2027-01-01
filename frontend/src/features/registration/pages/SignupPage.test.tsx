@@ -123,6 +123,7 @@ test('DW-016-AC05 | valid signup is sent once without confirmation, then logs th
   expect(post).toHaveBeenCalledWith(
     'auth/register',
     expect.objectContaining({ email, addressType: 2, postalCode: '560001' }),
+    { headers: { 'X-DealWise': '1' } },
   );
   expect(post.mock.calls[0]?.[1]).not.toHaveProperty('confirmPassword');
   finish();
