@@ -1,0 +1,42 @@
+name: Technical task
+description: Plan infrastructure, tooling or maintenance work.
+title: "[DW-###] "
+body:
+  - type: markdown
+    attributes:
+      value: Replace DW-### with the assigned task ID if known. Use synthetic examples and redact sensitive details.
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective
+      description: What problem does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: scope-and-exclusions
+    attributes:
+      label: Scope and exclusions
+      description: Identify affected paths, dependencies and alternatives.
+    validations:
+      required: true
+  - type: textarea
+    id: impact-and-recovery
+    attributes:
+      label: Impact and recovery
+      description: Describe risks, compatibility and how to undo the change.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance-checks
+    attributes:
+      label: Acceptance checks
+      description: Give commands or manual steps and expected results.
+    validations:
+      required: true
+  - type: textarea
+    id: api-and-database-impact
+    attributes:
+      label: API and database impact
+      description: Identify contract or schema changes. Enter None if unaffected.
+    validations:
+      required: true
