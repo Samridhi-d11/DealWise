@@ -29,6 +29,7 @@ internal static class RegistrationChecks
             services.AddSingleton<IInsightSource, SampleInsights>();
         }));
         using var client = app.CreateClient();
+        client.DefaultRequestHeaders.Add("X-DealWise", "1");
         var request = Sample("signup@example.invalid", "560001");
         using var created = await client.PostAsJsonAsync(Route, request);
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);

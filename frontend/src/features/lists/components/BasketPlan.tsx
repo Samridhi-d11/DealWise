@@ -83,20 +83,18 @@ type BudgetProps = { best: PlanTotal; budget: number; partial: boolean };
 function budgetNote({ best, budget, partial }: BudgetProps) {
   const difference = formatMoney(Math.abs(budget - best.payable));
   const limit = `your ${formatMoney(budget)} budget`;
-  if (!best.withinBudget)
+  if (best.withinBudget === false)
     return `${difference} over ${limit}. This is the lowest payment we found.`;
-  const missing = [
-    !best.deliveryConfirmed && 'delivery that isn’t confirmed',
-    partial && 'the products without a price',
-  ].filter(Boolean);
-  const exceptions = missing.length ? `, before ${missing.join(' and ')}` : '';
-  return `${difference} left in ${limit}${exceptions}.`;
+  const unpriced = 'the products without a price';
+  if (best.withinBudget === null)
+    return `We can’t confirm ${limit} until delivery is known. ${difference} is left for delivery${partial ? ` and ${unpriced}` : ''}.`;
+  return `${difference} left in ${limit}${partial ? `, before ${unpriced}` : ''}.`;
 }
 
 function Budget(props: BudgetProps) {
   const { best, budget } = props;
   return (
-    <div className="dw-budget" data-over={!best.withinBudget}>
+    <div className="dw-budget" data-over={best.withinBudget === false}>
       <div className="dw-meter" aria-hidden="true">
         <i style={{ width: `${Math.min(100, (best.payable / budget) * 100)}%` }} />
       </div>
@@ -134,6 +132,9 @@ function Notes({ plan }: { plan: Plan }) {
       )}
       {plan.sharedLimit && (
         <p>These orders share one card’s reward limit, so the total counts that limit once.</p>
+      )}
+      {plan.best !== null && plan.best.later > 0 && (
+        <p>Card rewards are estimates. They assume your full reward limit is still available.</p>
       )}
       <p>
         Prices can change. Delivery is added up per product, so a store may charge less for one

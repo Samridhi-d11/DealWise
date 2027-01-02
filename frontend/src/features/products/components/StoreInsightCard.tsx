@@ -39,7 +39,9 @@ function Reviews({ reviews }: { reviews: NonNullable<StoreInsight['reviews']> })
         <p className="mt-3 text-sm">
           {reviews.summary}{' '}
           <span className="text-muted-foreground">
-            {reviews.writtenByAi ? 'Written by AI from the reviews below.' : 'The store’s summary.'}
+            {reviews.writtenByAi
+              ? 'From topics AI found in the reviews below.'
+              : 'The store’s summary.'}
           </span>
         </p>
       )}

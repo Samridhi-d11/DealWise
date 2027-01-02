@@ -31,7 +31,8 @@ erDiagram
   isn't confirmed is read too and labelled. Shown pages are kept in memory for 24 hours.
 - Amazon topics, counts and offers come from SerpApi. Other pages are read by Tavily and then by Gemini.
 - Gemini only points at text. C# drops every topic or offer whose quote is not on the page, and every amount or
-  coupon code that is not inside its quote. An AI summary is labelled and needs at least one proven topic.
+  coupon code that is not inside its quote. The summary is written by C# from
+  the proven topics only, never by the AI, and is labelled.
 - Offers found this way are unchecked, so they never change a price, a saving or a plan. Only imported offers with
   verified terms do.
 - Nothing is saved to the database. The review_sources, product_reviews, sentiment_analyses and sentiment_sources

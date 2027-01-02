@@ -11,7 +11,7 @@ public sealed class SampleInsights : IInsightSource
         Customer review: Photos look washed out in low light.
         """;
 
-    private static readonly PageClaims Claims = new("Buyers like the battery but find low-light photos weak.",
+    private static readonly PageClaims Claims = new(
         [
             new("Battery", nameof(Sentiment.Positive), "The battery easily lasts a full day."),
             new("Camera", nameof(Sentiment.Negative), "Photos look washed out in low light.")

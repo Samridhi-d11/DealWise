@@ -9,5 +9,7 @@ public sealed record StoreOffer(string MerchantCode, string Merchant, string Tit
 
 public sealed record VariantChoice(string Label, string Query);
 
+// IsOutdated marks an earlier answer, shown because the stores could not be checked now.
 public sealed record SearchResult(string Product, string Variant, Guid? VariantId, bool IsSample,
-    DateTime ObservedAt, bool HasWinner, StoreOffer[] Offers, VariantChoice[] Choices, string? Suggestion = null);
+    DateTime ObservedAt, bool HasWinner, StoreOffer[] Offers, VariantChoice[] Choices, string? Suggestion = null,
+    bool IsOutdated = false);

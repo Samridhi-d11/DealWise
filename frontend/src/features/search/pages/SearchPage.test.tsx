@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { button, failed, find, found, offer, openPage } from './searchTestKit';
 
@@ -80,6 +80,19 @@ test('Failures explain the cause and can be retried', async () => {
   expect(await find(/couldn’t check stores/)).toBeVisible();
   await user.click(button('Retry'));
   expect(await find(/No matching listing for Aster N5/)).toBeVisible();
+});
+test('Earlier results are labelled when stores cannot be checked, and can be refreshed', async () => {
+  let attempt = 0;
+  const { user } = openPage('/search?q=aster', () => {
+    attempt += 1;
+    return { ...found, variantId: null, isOutdated: attempt === 1 };
+  });
+  expect(await find('Couldn’t refresh prices.')).toBeVisible();
+  expect(screen.getByText(/the results from 22 Dec 2026/)).toBeVisible();
+  expect(screen.getByText('Lowest total')).toBeVisible();
+  await user.click(button('Try again'));
+  await waitFor(() => expect(screen.queryByText('Couldn’t refresh prices.')).toBeNull());
+  expect(await find('Lowest total')).toBeVisible();
 });
 
 test('A short query from the address bar is explained', async () => {

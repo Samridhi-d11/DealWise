@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router-dom';
 import { RecentSearches } from '@/features/saved/components/RecentSearches';
 import { Button } from '@/shared/components/ui/button';
+import { formatMoment } from '@/shared/utils/dates';
 import { isSearchable } from '@/shared/validation/text';
 import { searchFailure, useSearchQuery } from '../api/searchApi';
 import { Comparison } from '../components/Comparison';
@@ -47,6 +48,17 @@ function Results({ query, saved, search }: Props) {
         <p className="dw-notice">
           <strong>Sample data.</strong> These products and prices are invented for testing.
         </p>
+      )}
+      {currentData.isOutdated && (
+        <div className="dw-notice" role="status">
+          <p>
+            <strong>Couldn’t refresh prices.</strong> We couldn’t check stores right now, so these
+            are the results from {formatMoment(currentData.observedAt)}.
+          </p>
+          <Button className="mt-3" variant="outline" onClick={() => void refetch()}>
+            Try again
+          </Button>
+        </div>
       )}
       <Comparison result={currentData} search={search} />
     </>

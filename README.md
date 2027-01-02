@@ -2,7 +2,7 @@
 
 DealWise is a shopping assistant in development for shoppers in India. It compares the same product variant across retailers and shows two figures side by side — **what you pay at checkout** and **what the purchase may cost after cashback and rewards**.
 
-**Project status** — Accounts, addresses, cards, memberships and card benefits are accepted. Search, savings, lists, wishlist, history, ratings and price history are built and await review. Nothing is deployed. See the [roadmap](docs/ROADMAP.md), [configuration and secrets](docs/development/configuration.md) and [release readiness](docs/development/release-readiness.md).
+**Project status** — All the features listed below are built and merged. Nothing is deployed. See the [roadmap](docs/ROADMAP.md), [configuration and secrets](docs/development/configuration.md) and [release readiness](docs/development/release-readiness.md).
 
 ## The problem
 
@@ -10,11 +10,31 @@ A lower listing price can become a more expensive purchase once delivery fees, c
 
 ## Features
 
-- **Product search and comparison** — Search by name or product link and compare up to three retailers for the same variant. Flag unconfirmed availability and missing charges.
-- **Personalized savings** — Evaluate eligible coupons, card benefits, memberships and gift cards. Show which offers can be combined and how each affects the total.
-- **Shopping lists** — Compare a single-store basket with split orders while respecting the amount the shopper can pay today.
-- **Purchase timing** — Show the lowest and highest observed prices over the past 12 months, the percentage above the low and any gaps in historical coverage.
-- **Product research** — Compare retailer ratings and review summaries. Save products to a wishlist or revisit earlier searches.
+**Shopping**
+
+- **Product search and comparison** — Search by product name or store link and compare up to three stores for the same variant. A broad search asks which product or size you mean. Unconfirmed variants, stock and delivery charges are flagged. If stores can't be checked, results from the last 24 hours are shown with their time.
+- **Best way to pay** — See what you pay today and the effective price at each store, using your cards and memberships, coupons, bank offers and gift cards. Offers are combined only when their terms allow it.
+- **Reviews and store offers** — See what buyers liked and disliked, with quotes from the reviews, and the coupons and bank offers on each store page. Store ratings appear beside prices.
+- **Price history** — See the lowest and highest prices seen in the last 12 months, a chart, how far today's price is above the lowest, and advice on whether to wait. Days without a price are stated.
+- **Shopping lists** — Plan a whole list from one store or split between stores, within a budget. The budget is not confirmed while a delivery charge is unknown.
+- **Wishlist** — Save products and see their latest price.
+- **Search history** — Repeat, remove or clear your last 50 searches.
+
+**Wallet**
+
+- **Cards** — Save the credit and debit cards you own by name, with an optional nickname. Card numbers, CVVs and PINs are never asked for.
+- **Memberships** — Record store memberships such as Amazon Prime with an expiry date, because some card rates need one.
+- **Card benefits** — Compare what each saved card could earn at a store for a given amount, with links to the bank's terms.
+- **Gift cards** — Find discounted store gift cards from Hubble and GyFTR by store and amount. Matching gift cards also appear beside a price comparison.
+
+**Account**
+
+- **Signup and login** — Create an account, log in, stay logged in with Remember me and log out.
+- **Profile** — Edit your personal details and change your password.
+- **Addresses** — Save delivery addresses and choose a default. An optional PIN code lookup fills in the city and state.
+- **Home page** — Start a search, finish setting up, and open recent searches, lists and the wishlist.
+
+Not built yet: resetting a forgotten password, and checking delivery to a PIN code.
 
 ## Architecture
 

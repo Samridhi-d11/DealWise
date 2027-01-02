@@ -40,7 +40,7 @@ With the local database configured, set Jwt:SigningKey in DealWise.Api User Secr
     ConvertTo-Json -Compress | dotnet user-secrets set --project backend/src/DealWise.Api
 ```
 
-Use /login or /signup in the Vite app. The protected /home route displays the current account and supports logout. The connection overview is at /system in development. Login, refresh and logout use POST under /api/v1/auth with the X-DealWise header set to 1. GET /api/v1/auth/me requires a bearer token and an active session. Keep requests on the same origin via Vite. The browser holds access tokens in memory. Refresh cookies are HttpOnly and use SameSite Strict. Each refresh replaces the cookie and retains the original session deadline. Logout revokes that session. Five consecutive failed passwords lock the account for 15 minutes.
+Use /login or /signup in the Vite app. The protected /home route displays the current account and supports logout. The connection overview is at /system in development. Signup, login, refresh and logout use POST under /api/v1/auth with the X-DealWise header set to 1. GET /api/v1/auth/me requires a bearer token and an active session. Keep requests on the same origin via Vite. The browser holds access tokens in memory. Refresh cookies are HttpOnly and use SameSite Strict. Each refresh replaces the cookie and retains the original session deadline. Logout revokes that session. Five consecutive failed passwords lock the account for 15 minutes.
 
 ## Local MySQL (DW-018)
 
@@ -119,7 +119,8 @@ Use `-Provider Tavily` or `-Provider Gemini` for the optional ones.
 | `PriceHistory:Sample` | Invented earlier prices, marked as sample on screen and stored as provider DEMO. Development only |
 | `Providers:Sample:Enabled` | Invented products for local review. Development only and ignored when SerpApi is enabled |
 
-Identical searches are served from memory for 15 minutes. Each account can search 15 times a minute.
+Identical searches are served from memory for 15 minutes. When SerpApi fails, a search that found stores in the last
+24 hours is shown again with its original time and a notice. These backups are lost when the API restarts. Each account can search 15 times a minute.
 Only the typed product text is sent to a provider. Accounts, addresses and PIN codes never are.
 **Check reviews and offers** runs only when the shopper presses it. It uses one SerpApi credit for the Amazon page,
 one Tavily extraction for the other stores and one Gemini request for each of those pages, up to six stores in all.

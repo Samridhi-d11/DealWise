@@ -54,7 +54,7 @@ test('Reads store pages only when asked and marks offers as unchecked', async ()
   expect(asked()).toBe(0);
   await user.click(button('Check reviews and offers'));
   const amazon = within((await screen.findByRole('heading', { name: 'Amazon' })).closest('li')!);
-  expect(amazon.getByText(/Buyers like the battery\./)).toHaveTextContent('Written by AI');
+  expect(amazon.getByText(/Buyers like the battery\./)).toHaveTextContent('topics AI found');
   expect(amazon.getByText('Battery').closest('li')).toHaveTextContent('Liked in 1,200 reviews');
   expect(amazon.getByText('Camera').closest('li')).toHaveTextContent('Camera: Disliked');
   expect(amazon.getByText('SAVE250').closest('li')).toHaveTextContent('On orders from ₹5,000.');

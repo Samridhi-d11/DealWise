@@ -13,13 +13,11 @@ public sealed class GeminiAnalyst(GeminiClient gemini) : IPageAnalyst
         Skip the seller's own description. offers: coupons, bank offers and promotions for this product.
         Every quote must be copied exactly from the text, in one piece, at most 300 characters.
         code, saving and minimumOrder must appear inside the quote, otherwise use null.
-        summary: one or two plain sentences about the reviews only, or null when the page has no reviews.
         Return empty lists when the page has no reviews or offers. Never guess.
         """;
 
     private static readonly object Schema = Object(new
     {
-        summary = Text(true),
         topics = List(Object(new
         {
             name = Text(), sentiment = Choice<Sentiment>(), quote = Text()
@@ -29,7 +27,7 @@ public sealed class GeminiAnalyst(GeminiClient gemini) : IPageAnalyst
             kind = Choice<OfferKind>(), title = Text(), code = Text(true), saving = Number, minimumOrder = Number,
             quote = Text()
         }, "kind", "title", "code", "saving", "minimumOrder", "quote"))
-    }, "summary", "topics", "offers");
+    }, "topics", "offers");
 
     public Task<PageClaims?> ReadAsync(string text, CancellationToken token) =>
         gemini.AskAsync<PageClaims>(Instructions, text[..Math.Min(text.Length, LongestPage)], Schema, token);
