@@ -96,6 +96,7 @@ test('Shows a split plan with today’s payment apart from later rewards', async
   expect(amazon.getByText('Amazon Prime')).toBeVisible();
   expect(amazon.getByText('Effective price').nextSibling).toHaveTextContent('₹40,499');
   expect(screen.queryByText(/a cheaper one may exist/)).not.toBeInTheDocument();
+  expect(screen.getByText(/assume your full reward limit is still available/)).toBeVisible();
 });
 test('Never calls a split that costs more a saving', async () => {
   open({

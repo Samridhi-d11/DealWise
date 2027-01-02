@@ -133,6 +133,9 @@ function Notes({ plan }: { plan: Plan }) {
       {plan.sharedLimit && (
         <p>These orders share one card’s reward limit, so the total counts that limit once.</p>
       )}
+      {plan.best !== null && plan.best.later > 0 && (
+        <p>Card rewards are estimates. They assume your full reward limit is still available.</p>
+      )}
       <p>
         Prices can change. Delivery is added up per product, so a store may charge less for one
         combined order.
